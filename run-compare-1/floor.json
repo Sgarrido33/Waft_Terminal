@@ -1,0 +1,19 @@
+{
+  "name": "floor",
+  "when": "2026-12-24T22:46:32",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "gpu": [
+    "Microsoft Hyper-V Video"
+  ],
+  "latencyMs": {
+    "n": 120,
+    "min": 3.7,
+    "p50": 16.9,
+    "p90": 42.6,
+    "p99": 46.5,
+    "max": 65.3
+  },
+  "lost": 0,
+  "note": "row 76-85, x 20"
+}

@@ -1,0 +1,23 @@
+26582697 9 C:\Users\runneradmin\AppData\Local\Warp_Alt
+    25859072 C:\Users\runneradmin\AppData\Local\Warp_Alt\warp_alt.exe
+    624640 C:\Users\runneradmin\AppData\Local\Warp_Alt\terax-cli.exe
+    81915 C:\Users\runneradmin\AppData\Local\Warp_Alt\uninstall.exe
+    11537 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\LICENSE.txt
+    1282 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\xterm-js.txt
+    1118 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\ghostty.txt
+    1086 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\restty.txt
+    1083 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\ghostty-web.txt
+    964 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\NOTICE.txt
+989230805 72 C:\Users\runneradmin\AppData\Local\Programs\t3code
+    265086055 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\server.asar
+    247769264 C:\Users\runneradmin\AppData\Local\Programs\t3code\T3 Code (Beta).exe
+    199887452 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\wsl-runtime.tar.gz
+    43368112 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\server.asar.unpacked\node_modules\@transcribe-cpp\win32-x64-cpu-vulkan\ggml-vulkan.dll
+    31739056 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\server.asar.unpacked\node_modules\onnxruntime-node\bin\napi-v6\win32\x64\onnxruntime.dll
+    25760432 C:\Users\runneradmin\AppData\Local\Programs\t3code\dxcompiler.dll
+    21895435 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\app.asar
+    20488091 C:\Users\runneradmin\AppData\Local\Programs\t3code\LICENSES.chromium.html
+    18529968 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\server.asar.unpacked\node_modules\onnxruntime-node\bin\napi-v6\win32\x64\DirectML.dll
+    17988784 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\server.asar.unpacked\node_modules\onnxruntime-node\bin\napi-v6\win32\x64\dxcompiler.dll
+    12260949 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources.pak
+    12027568 C:\Users\runneradmin\AppData\Local\Programs\t3code\resources\server.asar.unpacked\node_modules\@ff-labs\fff-bin-win32-x64\fff_c.dll
