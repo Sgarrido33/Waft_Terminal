@@ -21,8 +21,9 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 110
     env:
+      VARIANTS: ${{ contains(github.event.head_commit.message, '[variants]') }}
       BASELINE: ${{ inputs.baseline || contains(github.event.head_commit.message, '[baseline]') }}
     steps:
       - uses: actions/checkout@v6
@@ -47,7 +48,16 @@ jobs:
         shell: bash
       - run: pnpm install --frozen-lockfile
 
+      # Git's bash puts its own link.exe, a file tool, before the MSVC linker.
+      - name: Choose the MSVC linker
+        shell: pwsh
+        run: |
+          $linker = Get-Command link.exe -All | Where-Object Source -Like '*\VC\Tools\MSVC\*' | Select-Object -First 1
+          if (!$linker) { throw 'The MSVC linker is not in PATH' }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$($linker.Source)" | Add-Content $env:GITHUB_ENV
+
       - name: Build the installer
+        id: build
         shell: bash
         env:
           CI: 'true'
@@ -67,7 +77,7 @@ jobs:
         id: measure
         continue-on-error: true
         shell: pwsh
-        timeout-minutes: 25
+        timeout-minutes: 45
         run: |
           $setup = (Get-ChildItem out/*-setup.exe)[0].FullName
           Start-Process $setup '/S' -Wait
@@ -78,6 +88,12 @@ jobs:
           Measure-App @{ Name = 'floor' }
           Measure-App @{ Name = 'conhost-pwsh'; Exe = 'conhost.exe'; Arguments = 'pwsh.exe -NoLogo'; Starts = 2 }
           Measure-App @{ Name = 'warp_alt'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt' }
+          if ($env:VARIANTS -eq 'true') {
+            # Tauri's own switches come first, because the last --disable-features wins.
+            $quiet = '--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,AutofillServerCommunication,msEdgeShoppingUI --disable-background-networking --disable-component-update --disable-extensions --disable-sync --no-first-run'
+            Measure-App @{ Name = 'v1-quiet'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt'; Browser = $quiet }
+            Measure-App @{ Name = 'v2-gpu-in-process'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt'; Browser = "$quiet --in-process-gpu" }
+          }
           if ($env:BASELINE -eq 'true') {
             Invoke-WebRequest https://github.com/crynta/terax-ai/releases/download/v1.0.1/Terax_1.0.1_x64-setup.exe -OutFile terax-setup.exe
             Start-Process ./terax-setup.exe '/S' -Wait
@@ -86,10 +102,49 @@ jobs:
           }
           Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.warpalt/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content results/app.log
 
+      # The results stay in the repository, so they can be compared over time.
+      - name: Save the results
+        if: always()
+        shell: bash
+        run: .github/save-results.sh build ${{ steps.build.outcome }} measure ${{ steps.measure.outcome }}
+
+  tests:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          components: clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - uses: ./.github/actions/native-vt
+        with:
+          platform: windows-latest
+          target: x86_64-pc-windows-msvc
+      - run: mkdir results
+        shell: bash
+      - run: pnpm install --frozen-lockfile
+
+      # Git's bash puts its own link.exe, a file tool, before the MSVC linker.
+      - name: Choose the MSVC linker
+        shell: pwsh
+        run: |
+          $linker = Get-Command link.exe -All | Where-Object Source -Like '*\VC\Tools\MSVC\*' | Select-Object -First 1
+          if (!$linker) { throw 'The MSVC linker is not in PATH' }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$($linker.Source)" | Add-Content $env:GITHUB_ENV
+
       - name: Rust tests on Windows
         id: tests
-        if: always() && github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')
-        continue-on-error: true
         shell: bash
         working-directory: src-tauri
         run: |
@@ -100,11 +155,4 @@ jobs:
       - name: Save the results
         if: always()
         shell: bash
-        run: |
-          printf 'commit %s\nrun %s\nbuild %s\nmeasure %s\ntests %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ job.status }}" "${{ steps.measure.outcome }}" "${{ steps.tests.outcome }}" > results/summary.txt
-          [ -f results/build.log ] && tail -n 400 results/build.log > b && mv b results/build.log
-          git config user.name Sgarrido33
-          git config user.email 103430365+Sgarrido33@users.noreply.github.com
-          git fetch origin ci-results && git worktree add ../ci -B ci-results origin/ci-results || git worktree add --orphan -b ci-results ../ci
-          mkdir -p "../ci/run-$GITHUB_RUN_NUMBER" && cp -r results/. "../ci/run-$GITHUB_RUN_NUMBER/"
-          cd ../ci && git add -A && git commit -qm "chore: results of run $GITHUB_RUN_NUMBER" && git push origin ci-results
+        run: .github/save-results.sh tests ${{ steps.tests.outcome }}

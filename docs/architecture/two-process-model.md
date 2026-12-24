@@ -45,6 +45,7 @@ Output streams over the `terax-pty` custom URI scheme (one held `poll` request p
 #### Tree
 
 - `list_subdirs` - list subdirectories
+- `list_drives` - list the disks (Windows)
 - `fs_read_dir` - read a directory
 
 #### File

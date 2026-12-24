@@ -6,6 +6,8 @@ param(
   [string]$Exe,
   [string]$Arguments = '',
   [string]$Identifier = '',
+  # Extra WebView2 switches, to compare them on the same build.
+  [string]$Browser = '',
   [string]$Out = 'measurements',
   [int]$Starts = 5,
   [int]$Keys = 120,
@@ -13,8 +15,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
-Add-Type -Path "$PSScriptRoot/Probe.cs" -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Collections, System.Drawing.Common, System.Drawing.Primitives, System.Windows.Forms.Primitives, System.ComponentModel.Primitives, System.Diagnostics.Process, System.Threading, System.Threading.Thread, System.Runtime.InteropServices, Microsoft.Win32.Primitives, System.Private.Windows.GdiPlus -ErrorAction SilentlyContinue
-if (-not ('Probe' -as [type])) { Add-Type -Path "$PSScriptRoot/Probe.cs" -ReferencedAssemblies System.Windows.Forms, System.Drawing }
+# The parts of Windows Forms are split differently in each version of .NET.
+$parts = Get-ChildItem $PSHOME -Filter *.dll | Where-Object Name -Match '^System\.(Windows\.Forms|Drawing|Private\.Windows)[\w.]*\.dll$'
+$basic = 'System.Collections', 'System.ComponentModel.Primitives', 'System.Diagnostics.Process', 'System.Threading', 'System.Threading.Thread', 'System.Runtime.InteropServices', 'System.Runtime', 'System.Linq', 'Microsoft.Win32.Primitives'
+Add-Type -Path "$PSScriptRoot/Probe.cs" -ReferencedAssemblies (@($parts.FullName) + $basic)
 [Probe]::Init()
 
 function Tree([int]$root) {
@@ -50,6 +54,7 @@ if ($Name -eq 'floor') {
   $result.latencyMs = Stats ($all | Where-Object { $_ -ge 0 }); $result.lost = @($all | Where-Object { $_ -lt 0 }).Count; $result.note = $note
 }
 else {
+  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $Browser; $result.browser = $Browser
   if ($Identifier) {
     # Skips the welcome screen, as after the first start.
     $dir = Join-Path $env:APPDATA $Identifier; New-Item -ItemType Directory -Force $dir | Out-Null
