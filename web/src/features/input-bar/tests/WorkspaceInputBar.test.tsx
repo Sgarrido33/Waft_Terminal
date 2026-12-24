@@ -24,6 +24,7 @@ it("keeps a block tab footer open and renders live OS, directory, branch and she
   const [branch, setBranch] = createSignal("main");
   const { getByText, getByTitle, container } = render(() => (
     <WorkspaceInputBar
+      onCd={() => {}}
       native
       block
       terminal
@@ -55,6 +56,7 @@ it("updates the shell component without remounting it for leaf changes", () => {
   );
   const ui = render(() => (
     <WorkspaceInputBar
+      onCd={() => {}}
       native={false}
       block
       terminal
@@ -118,6 +120,7 @@ it("folds away outside a block tab, but keeps what was typed", () => {
   const [focused, setFocused] = createSignal(true);
   const ui = render(() => (
     <WorkspaceInputBar
+      onCd={() => {}}
       native={false}
       block={block()}
       focused={focused()}
@@ -160,6 +163,7 @@ it("tracks late terminal startup, replacement and the active pane", async () => 
     .mockResolvedValueOnce("C:\\Windows\\pwsh.exe");
   const view = render(() => (
     <WorkspaceInputBar
+      onCd={() => {}}
       native
       terminal
       block

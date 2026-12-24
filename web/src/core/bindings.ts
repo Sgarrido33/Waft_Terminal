@@ -128,6 +128,8 @@ export const commands = {
 	 *  Hidden entries are filtered by dot-prefix only.
 	 */
 	listSubdirs: (path: string, showHidden: boolean, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("list_subdirs", { path, showHidden, workspace }, options),
+	/**  The disks of this computer, such as `C:/`. Empty outside Windows. */
+	listDrives: (options?: InvokeOptions) => __TAURI_INVOKE<string[]>("list_drives", undefined, options),
 	/**
 	 *  Lists immediate children of `path`. Dirs first, then files, each sorted
 	 *  with `natural_cmp` (numeric-aware, case-insensitive). Dot-prefixed entries
@@ -3513,7 +3515,7 @@ export type ShellInfo = {
 	integrated: boolean,
 };
 
-export type ShortcutId = "terminal.clear" | "commandPalette.open" | "commandPalette.files" | "commandPalette.content" | "settings.open" | "tab.new" | "tab.newBlock" | "tab.newPrivate" | "tab.newPreview" | "tab.newEditor" | "tab.close" | "pane.splitRight" | "pane.splitDown" | "pane.focusNext" | "pane.focusPrev" | "pane.swapLeft" | "pane.swapRight" | "pane.swapUp" | "pane.swapDown" | "pane.source" | "agents.focus" | "review.toggle" | "blocks.prev" | "blocks.next" | "tab.next" | "tab.prev" | "tab.selectByIndex" | "space.next" | "space.prev" | "space.overview" | "explorer.search" | "search.focus" | "agent.focusAttention" | "sidebar.toggle" | "explorer.focus" | "explorer.toggleHidden" | "view.zoomIn" | "view.zoomOut" | "view.zoomReset" | "view.zenMode" | "editor.undo" | "editor.redo" | "editor.save" | "editor.codeComplete";
+export type ShortcutId = "terminal.clear" | "commandPalette.open" | "commandPalette.files" | "commandPalette.content" | "settings.open" | "tab.new" | "tab.newBlock" | "tab.newPrivate" | "tab.newPreview" | "tab.newEditor" | "tab.close" | "pane.splitRight" | "pane.splitDown" | "pane.focusNext" | "pane.focusPrev" | "pane.swapLeft" | "pane.swapRight" | "pane.swapUp" | "pane.swapDown" | "pane.source" | "agents.focus" | "review.toggle" | "terminal.folders" | "blocks.prev" | "blocks.next" | "tab.next" | "tab.prev" | "tab.selectByIndex" | "space.next" | "space.prev" | "space.overview" | "explorer.search" | "search.focus" | "agent.focusAttention" | "sidebar.toggle" | "explorer.focus" | "explorer.toggleHidden" | "view.zoomIn" | "view.zoomOut" | "view.zoomReset" | "view.zenMode" | "editor.undo" | "editor.redo" | "editor.save" | "editor.codeComplete";
 
 export type SidebarView = "source-control" | "explorer" | "other";
 

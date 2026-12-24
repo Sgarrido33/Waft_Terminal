@@ -168,6 +168,24 @@ pub async fn list_subdirs(
     blocking(move || subdirs(path, show_hidden, workspace)).await
 }
 
+/// The disks of this computer, such as `C:/`. Empty outside Windows.
+#[tauri::command]
+#[specta::specta]
+pub async fn list_drives() -> Result<Vec<String>, String> {
+    #[cfg(windows)]
+    let mask = unsafe { windows_sys::Win32::Storage::FileSystem::GetLogicalDrives() };
+    #[cfg(not(windows))]
+    let mask = 0;
+    Ok(drives(mask))
+}
+
+fn drives(mask: u32) -> Vec<String> {
+    (0..26u8)
+        .filter(|bit| mask & (1 << bit) != 0)
+        .map(|bit| format!("{}:/", (b'A' + bit) as char))
+        .collect()
+}
+
 pub fn subdirs(
     path: String,
     show_hidden: bool,
@@ -201,6 +219,12 @@ pub fn subdirs(
 mod tests {
     use super::natural_cmp;
     use std::cmp::Ordering;
+
+    #[test]
+    fn drives_follow_the_bits_of_the_mask() {
+        assert_eq!(super::drives(0b1100), ["C:/", "D:/"]);
+        assert!(super::drives(0).is_empty());
+    }
 
     fn sorted(mut v: Vec<&str>) -> Vec<&str> {
         v.sort_by(|a, b| natural_cmp(a, b));

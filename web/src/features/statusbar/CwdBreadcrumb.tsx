@@ -1,5 +1,6 @@
 import { MenuItem } from "@/ui/menu-items";
-import { commands, type WorkspaceEnv } from "@/core/commands";
+import type { WorkspaceEnv } from "@/core/commands";
+import { FolderButton } from "@/features/folders";
 import { DropdownMenu } from "@/ui/menu-popup";
 import { type Segment, segmentsFromCwd } from "@/features/statusbar/pathUtils";
 import { Badge } from "@/ui/badge";
@@ -17,7 +18,7 @@ import {
   Home03Icon,
   MoreHorizontalIcon,
 } from "@hugeicons/core-free-icons";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 
 export function CwdBreadcrumb(props: {
   cwd: string | null;
@@ -26,6 +27,7 @@ export function CwdBreadcrumb(props: {
   onCd: (path: string) => void;
   showHidden?: boolean;
   environment?: WorkspaceEnv | null;
+  registerFolders?(button: HTMLButtonElement): void;
 }) {
   const file = createMemo(() => {
     const path = props.filePath?.replace(/\\/g, "/");
@@ -114,12 +116,23 @@ export function CwdBreadcrumb(props: {
             <Show
               when={file()}
               fallback={
-                <CurrentDirectory
-                  segment={segments()[segments().length - 1]}
-                  onCd={props.onCd}
+                <FolderButton
+                  path={segments()[segments().length - 1].fullPath}
+                  home={props.home}
                   environment={props.environment}
                   showHidden={props.showHidden}
-                />
+                  onCd={props.onCd}
+                  register={props.registerFolders}
+                  title="Go to folder"
+                  class="flex cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-foreground hover:bg-accent"
+                >
+                  <SegmentLabel segment={segments()[segments().length - 1]} />
+                  <Icon
+                    icon={ArrowDown01Icon}
+                    class="size-3 opacity-70"
+                    strokeWidth={2}
+                  />
+                </FolderButton>
               }
             >
               {(activeFile) => (
@@ -169,121 +182,5 @@ function BreadcrumbSegment(props: {
       </BreadcrumbItem>
       <BreadcrumbSeparator class={`[&>svg]:size-3 ${props.class ?? ""}`} />
     </>
-  );
-}
-
-function CurrentDirectory(props: {
-  segment: Segment;
-  onCd: (path: string) => void;
-  showHidden?: boolean;
-  environment?: WorkspaceEnv | null;
-}) {
-  return (
-    <DropdownMenu
-      label="Subfolders"
-      side="top"
-      class="[--menu-content-max-height:18rem]"
-      trigger={(trigger) => (
-        <button
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={trigger.open() ? "true" : "false"}
-          aria-controls={trigger.open() ? trigger.id : undefined}
-          id={trigger.triggerId}
-          onKeyDown={trigger.onKeyDown}
-          onClick={trigger.toggle}
-          class="flex cursor-pointer items-center gap-1 rounded-sm px-1 py-0.5 text-foreground hover:bg-accent"
-        >
-          <SegmentLabel segment={props.segment} />
-          <Icon
-            icon={ArrowDown01Icon}
-            class="size-3 opacity-70"
-            strokeWidth={2}
-          />
-        </button>
-      )}
-    >
-      {() => (
-        <DirectoryEntries
-          path={props.segment.fullPath}
-          showHidden={props.showHidden ?? false}
-          environment={props.environment ?? null}
-          onSelect={props.onCd}
-        />
-      )}
-    </DropdownMenu>
-  );
-}
-
-function DirectoryEntries(props: {
-  path: string;
-  showHidden: boolean;
-  environment: WorkspaceEnv | null;
-  onSelect: (path: string) => void;
-}) {
-  const [result, setResult] = createSignal<string[] | string>();
-  createEffect(
-    () => ({
-      path: props.path,
-      showHidden: props.showHidden,
-      environment: props.environment,
-    }),
-    ({ path, showHidden, environment }) => {
-      let active = true;
-      setResult(undefined);
-      void commands.listSubdirs(path, showHidden, environment).then(
-        (children) => {
-          if (active) setResult(children);
-        },
-        (error: unknown) => {
-          if (active) setResult(String(error));
-        },
-      );
-      return () => {
-        active = false;
-      };
-    },
-  );
-  const names = () => {
-    const entries = result();
-    return Array.isArray(entries) ? entries : [];
-  };
-  const message = () => {
-    const entries = result();
-    return typeof entries === "string"
-      ? entries
-      : entries
-        ? "No subfolders"
-        : "Loading…";
-  };
-  return (
-    <Show
-      when={names().length}
-      fallback={
-        <div role="status" class="px-2 py-1.5 text-xs text-muted-foreground">
-          {message()}
-        </div>
-      }
-    >
-      <For each={names()}>
-        {(name) => (
-          <MenuItem
-            onSelect={() => {
-              const path = props.path;
-              props.onSelect(
-                path.endsWith("/") ? path + name : `${path}/${name}`,
-              );
-            }}
-          >
-            <Icon
-              icon={Folder01Icon}
-              class="size-3.5 text-muted-foreground"
-              strokeWidth={1.75}
-            />
-            {name}
-          </MenuItem>
-        )}
-      </For>
-    </Show>
   );
 }

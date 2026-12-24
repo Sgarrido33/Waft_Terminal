@@ -37,20 +37,19 @@ it("loads native subfolders for the active workspace and keeps the path topic au
   const project = view.getByRole("button", { name: "project" });
   project.click();
   flush();
-  const src = await screen.findByRole("menuitem", { name: "src" });
+  await screen.findByRole("option", { name: "src" });
   expect(native.listSubdirs).toHaveBeenCalledWith("/home/dev/project", true, {
     kind: "wsl",
     distro: "Debian",
   });
-  fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowDown" });
-  expect(document.activeElement).toBe(src);
-  fireEvent.keyDown(src, { key: "Escape" });
+  const input = screen.getByRole("combobox", { name: "Folder" });
+  await vi.waitFor(() => expect(document.activeElement).toBe(input));
+  fireEvent.keyDown(input, { key: "Escape" });
   flush();
-  expect(screen.queryByRole("menu")).toBeNull();
-  expect(document.activeElement).toBe(project);
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   project.click();
   flush();
-  (await screen.findByRole("menuitem", { name: "src" })).click();
+  (await screen.findByRole("option", { name: "src" })).click();
   flush();
   expect(onCd).toHaveBeenCalledWith("/home/dev/project/src");
   expect(view.getByRole("button", { name: "project" })).toBeDefined();

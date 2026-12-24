@@ -30,6 +30,7 @@ export type ShortcutId =
   | "agents.focus"
   | "review.toggle"
   | "terminal.clear"
+  | "terminal.folders"
   | "blocks.prev"
   | "blocks.next"
   | "search.focus"

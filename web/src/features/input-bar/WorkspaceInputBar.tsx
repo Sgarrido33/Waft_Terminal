@@ -1,4 +1,5 @@
-import { commands } from "@/core/commands";
+import { FolderButton } from "@/features/folders";
+import { commands, type WorkspaceEnv } from "@/core/commands";
 import { Icon } from "@/ui/Icon";
 import {
   CommandLineIcon,
@@ -67,6 +68,9 @@ export function WorkspaceInputBar(props: {
   cwd: string | null;
   home: string | null;
   branch?: string | null;
+  environment?: WorkspaceEnv | null;
+  showHidden?: boolean;
+  onCd(path: string): void;
 }) {
   const shellPrompt = () =>
     props.block && props.prompt && props.leafId !== undefined
@@ -133,11 +137,25 @@ export function WorkspaceInputBar(props: {
                   )}
                   <Show when={props.cwd}>
                     {(cwd) => (
-                      <Chip
+                      <FolderButton
+                        path={cwd()}
+                        home={props.home}
+                        environment={props.environment}
+                        showHidden={props.showHidden}
+                        onCd={props.onCd}
                         title={cwd()}
-                        label={homeRelativePath(cwd(), props.home)}
-                        icon={Folder01Icon}
-                      />
+                        class="inline-flex h-[22px] cursor-pointer items-center gap-1.5 rounded-md border border-border/40 bg-foreground/[0.03] px-2 text-[11px] leading-none text-foreground/75 hover:bg-accent hover:text-foreground aria-expanded:bg-accent"
+                      >
+                        <Icon
+                          icon={Folder01Icon}
+                          size={11}
+                          strokeWidth={1.75}
+                          class="shrink-0 text-foreground/60"
+                        />
+                        <span class="max-w-[24rem] truncate font-medium">
+                          {homeRelativePath(cwd(), props.home)}
+                        </span>
+                      </FolderButton>
                     )}
                   </Show>
                   <Show when={props.branch}>

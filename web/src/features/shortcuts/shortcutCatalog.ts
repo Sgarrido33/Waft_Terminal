@@ -126,6 +126,11 @@ const SHORTCUT_META: Omit<Shortcut, "defaultBindings">[] = [
     group: "Panes",
   },
   {
+    id: "terminal.folders",
+    label: "Go to folder",
+    group: "Terminal",
+  },
+  {
     id: "blocks.prev",
     label: "Previous command block",
     group: "Terminal",

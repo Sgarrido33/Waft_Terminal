@@ -50,6 +50,8 @@ pub enum ShortcutId {
     AgentsFocus,
     #[serde(rename = "review.toggle")]
     ReviewToggle,
+    #[serde(rename = "terminal.folders")]
+    TerminalFolders,
     #[serde(rename = "blocks.prev")]
     BlocksPrev,
     #[serde(rename = "blocks.next")]

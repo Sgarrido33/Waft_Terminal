@@ -19,6 +19,7 @@ export function StatusBar(props: {
   showHidden?: boolean;
   environment?: WorkspaceEnv | null;
   onWorkspaceChange?: (env: WorkspaceEnv) => void;
+  registerFolders?(button: HTMLButtonElement): void;
   privateActive: boolean;
   diagnostics?: Diagnostics;
   lspStatus?: Element;
@@ -47,6 +48,7 @@ export function StatusBar(props: {
           showHidden={props.showHidden}
           environment={props.environment}
           onCd={props.onCd}
+          registerFolders={props.registerFolders}
         />
         {props.tabMenu}
         {props.lspStatus}

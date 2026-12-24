@@ -318,6 +318,7 @@ command_group!(
         pty::pty_session_shell,
         pty::pty_list_shells,
         fs::tree::list_subdirs,
+        fs::tree::list_drives,
         fs::tree::fs_read_dir,
         fs::file::fs_read_file,
         fs::assets::asset_grant,

@@ -41,6 +41,7 @@ pane.swapDown: Alt+Cmd+ArrowDown
 pane.source: Cmd+g
 agents.focus: Cmd+l
 review.toggle: Shift+Cmd+r
+terminal.folders: Shift+Cmd+j
 blocks.prev: Cmd+ArrowUp
 blocks.next: Cmd+ArrowDown
 tab.next: Ctrl+Tab

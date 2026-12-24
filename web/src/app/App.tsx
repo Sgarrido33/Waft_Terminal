@@ -658,7 +658,15 @@ export function App(props: {
   const settings = (section: string | null = null) => {
     void commands.openSettingsWindow(section).catch(reportError);
   };
+  let folders: HTMLButtonElement | undefined;
+  const goToFolder = (path: string) => {
+    const terminal = paneRuntime.terminal();
+    if (terminal?.cd) void runPaneAction(() => terminal.cd?.(path));
+  };
   const shellHandlers: ShortcutHandlers = {
+    "terminal.folders": () => {
+      if (folders?.isConnected) folders.click();
+    },
     "tab.new": () => terminal(),
     "tab.newBlock": () => terminal(true),
     "tab.newPrivate": () => terminal(false, true),
@@ -1108,6 +1116,9 @@ export function App(props: {
                 prompt={terminalFeature?.Prompt}
                 leafId={activeTerminal()?.activeLeafId}
                 ptyId={paneRuntime.terminal()?.ptyId}
+                environment={environment()}
+                showHidden={prefs?.value?.showHidden}
+                onCd={goToFolder}
                 focused
               />
             </div>
@@ -1177,9 +1188,9 @@ export function App(props: {
                 })
                 .catch(reportError);
           }}
-          onCd={(path) => {
-            const terminal = paneRuntime.terminal();
-            if (terminal?.cd) void runPaneAction(() => terminal.cd?.(path));
+          onCd={goToFolder}
+          registerFolders={(button) => {
+            folders = button;
           }}
           privateActive={
             active()?.kind === "terminal" &&
