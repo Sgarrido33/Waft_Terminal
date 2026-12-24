@@ -102,14 +102,15 @@ mod precise {
         fn default() -> Self {
             let event = unsafe { CreateEventW(null(), 0, 0, null()) };
             assert!(!event.is_null(), "no event for the terminal hub");
-            let timer = unsafe {
+            let coarse = std::env::var("WARP_ALT_EXP").is_ok_and(|v| v.contains("coarse"));
+            let timer = if coarse { std::ptr::null_mut() } else { unsafe {
                 CreateWaitableTimerExW(
                     null(),
                     null(),
                     CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                     TIMER_ALL_ACCESS,
                 )
-            };
+            } };
             Self { event, timer }
         }
     }

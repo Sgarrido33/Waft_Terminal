@@ -55,6 +55,8 @@ impl PresentationClass {
     }
 }
 
+static ECHO0: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
 /// How long the oldest pending byte may wait before the PTY is due.
 pub(super) fn coalesce_delay(
     class: PresentationClass,
@@ -68,6 +70,8 @@ pub(super) fn coalesce_delay(
         PresentationClass::Focused => {
             if since_last_send.is_some_and(|elapsed| elapsed <= SUSTAINED_WINDOW) {
                 SUSTAINED_COALESCE
+            } else if *ECHO0.get_or_init(|| std::env::var("WARP_ALT_EXP").is_ok_and(|v| v.contains("echo0"))) {
+                Duration::ZERO
             } else {
                 INTERACTIVE_COALESCE
             }

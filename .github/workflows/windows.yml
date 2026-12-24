@@ -2,7 +2,7 @@ name: Windows
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'perf/**']
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
     inputs:
@@ -87,20 +87,13 @@ jobs:
             try { ./scripts/windows/measure.ps1 @with -Out results } catch { "$($with.Name): $_`n$($_.ScriptStackTrace)" | Tee-Object -Append results/measure-errors.txt } }
           Measure-App @{ Name = 'floor' }
           Measure-App @{ Name = 'conhost-pwsh'; Exe = 'conhost.exe'; Arguments = 'pwsh.exe -NoLogo'; Starts = 2 }
-          $apps = @(@{ Name = 'warp_alt'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt' })
-          if ($env:VARIANTS -eq 'true') {
-            # Tauri's own switches come first, because the last --disable-features wins.
-            $quiet = '--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,AutofillServerCommunication,msEdgeShoppingUI --disable-background-networking --disable-component-update --disable-extensions --disable-sync --no-first-run'
-            $apps += $apps[0] + @{ Browser = $quiet }; $apps[-1].Name = 'v1-quiet'
-            $apps += $apps[0] + @{ Browser = "$quiet --in-process-gpu" }; $apps[-1].Name = 'v2-gpu-in-process'
+          $app = @{ Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt'; OnlyLatency = $true; Starts = 1; Keys = 240 }
+          foreach ($round in 1..3) {
+            Measure-App ($app + @{ Name = "coarse-r$round"; Environment = @{ WARP_ALT_EXP = 'coarse' } })
+            Measure-App ($app + @{ Name = "precise-r$round" })
+            Measure-App ($app + @{ Name = "precise-echo0-r$round"; Environment = @{ WARP_ALT_EXP = 'echo0' } })
+            Measure-App ($app + @{ Name = "precise-echo0-novsync-r$round"; Environment = @{ WARP_ALT_EXP = 'echo0' }; Browser = '--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-gpu-vsync --disable-frame-rate-limit' })
           }
-          if ($env:BASELINE -eq 'true') {
-            Invoke-WebRequest https://github.com/crynta/terax-ai/releases/download/v1.0.1/Terax_1.0.1_x64-setup.exe -OutFile terax-setup.exe
-            Start-Process ./terax-setup.exe '/S' -Wait
-            $apps += @{ Name = 'terax-1.0.1'; Exe = (Join-Path $env:LOCALAPPDATA 'Terax/terax.exe'); Identifier = 'app.crynta.terax' }
-          }
-          # Two rounds in turns, to tell a difference from the noise of the machine.
-          foreach ($round in 1..2) { foreach ($app in $apps) { $with = $app.Clone(); $with.Name += "-r$round"; Measure-App $with } }
           Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.warpalt/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content results/app.log
 
       # The results stay in the repository, so they can be compared over time.
