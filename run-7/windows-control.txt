@@ -1,0 +1,305 @@
+﻿    46 STARTED C:\Users\runneradmin\AppData\Local\Terax\terax.exe
+    55 PROCESS terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204 < hosted-compute-agent:8620
+   117 PROCESS msedgewebview2.exe:7096 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+   163 PROCESS msedgewebview2.exe:2844 < msedgewebview2.exe:7096 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+   290 PROCESS msedgewebview2.exe:2516 < msedgewebview2.exe:7096 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+   290 PROCESS msedgewebview2.exe:4700 < msedgewebview2.exe:7096 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+   415 PROCESS msedgewebview2.exe:3428 < msedgewebview2.exe:7096 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+   476 PROCESS msedgewebview2.exe:5372 < msedgewebview2.exe:7096 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2351 PROCESS git.exe:4480 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  2351 PROCESS git.exe:2308 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  2351 PROCESS git.exe:7016 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  2351 PROCESS claude.exe:4580 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  2371 SHOW 131602 800x600 class=Tauri Window title=[Warp_Alt] terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204 < hosted-compute-agent:8620
+  2578 PROCESS conhost.exe:8524 < git.exe:4480 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2578 PROCESS conhost.exe:4056 < git.exe:2308 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2578 PROCESS conhost.exe:4752 < git.exe:7016 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2578 PROCESS conhost.exe:5124 < claude.exe:4580 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2777 PROCESS git.exe:4624 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  2777 PROCESS OpenConsole.exe:8532 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  2777 PROCESS git.exe:7756 < git.exe:2308 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2777 PROCESS git.exe:5556 < git.exe:4480 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2777 PROCESS conhost.exe:9180 < git.exe:4624 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  2777 PROCESS git.exe:900 < git.exe:7016 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3001 PROCESS conhost.exe:8692 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3001 PROCESS pwsh.exe:2724 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3001 SHOW 393566 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  3005 SHOW 66114 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:8532 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  3057 PROCESS git.exe:8332 < git.exe:4624 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3057 PROCESS git.exe:7920 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3096 PROCESS conhost.exe:6784 < git.exe:7920 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3114 PROCESS git.exe:7056 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3148 PROCESS git.exe:2916 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3148 PROCESS conhost.exe:8680 < git.exe:7056 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3148 PROCESS git.exe:8776 < git.exe:7920 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3148 PROCESS conhost.exe:3564 < git.exe:2916 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3309 PROCESS git.exe:1276 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3309 PROCESS git.exe:6488 < git.exe:2916 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3309 PROCESS git.exe:3116 < git.exe:7056 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3309 PROCESS conhost.exe:9152 < git.exe:1276 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3439 HIDE 66114
+  3439 HIDE 393566
+  3511 PROCESS git.exe:8504 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3543 PROCESS claude.exe:2988 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3543 PROCESS conhost.exe:1644 < git.exe:8504 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3543 PROCESS git.exe:7740 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3543 PROCESS conhost.exe:7228 < claude.exe:2988 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3543 PROCESS conhost.exe:4356 < git.exe:7740 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3543 PROCESS git.exe:4812 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3543 PROCESS git.exe:6896 < git.exe:1276 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3566 PROCESS conhost.exe:1272 < git.exe:4812 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3631 PROCESS git.exe:1256 < git.exe:8504 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3631 PROCESS OpenConsole.exe:6372 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  3631 PROCESS git.exe:1392 < git.exe:7740 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3796 PROCESS git.exe:7820 < git.exe:4812 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3799 SHOW 393392 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  3801 SHOW 66136 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:6372 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  3889 PROCESS git.exe:5000 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3889 PROCESS conhost.exe:3100 < git.exe:5000 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3914 PROCESS git.exe:8020 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  3935 PROCESS conhost.exe:2320 < git.exe:8020 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  3935 PROCESS git.exe:4496 < git.exe:5000 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4023 PROCESS git.exe:4772 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4023 PROCESS git.exe:7548 < git.exe:8020 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4122 HIDE 66136
+  4122 HIDE 393392
+  4124 PROCESS git.exe:4288 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4124 PROCESS conhost.exe:6900 < git.exe:4772 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4124 PROCESS conhost.exe:844 < git.exe:4288 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4124 PROCESS git.exe:3156 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4177 PROCESS conhost.exe:7388 < git.exe:3156 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4177 PROCESS git.exe:1532 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4177 PROCESS claude.exe:6592 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4215 PROCESS conhost.exe:7320 < git.exe:1532 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4215 PROCESS git.exe:9048 < git.exe:4772 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4215 PROCESS conhost.exe:6300 < claude.exe:6592 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4215 PROCESS git.exe:9032 < git.exe:4288 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4247 PROCESS git.exe:5620 < git.exe:3156 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4331 PROCESS git.exe:6192 < git.exe:1532 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4331 PROCESS OpenConsole.exe:6728 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  4462 SHOW 197184 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  4465 SHOW 197214 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:6728 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  4566 PROCESS git.exe:1840 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4590 PROCESS conhost.exe:9012 < git.exe:1840 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4636 PROCESS git.exe:4588 < git.exe:1840 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4662 PROCESS wsl.exe:5892 < provjobd.exe789581589:1020 < hosted-compute-agent:8620 < svchost.exe:2368 < services.exe:864 < wininit.exe:768
+  4703 PROCESS wsl.exe:716 < wsl.exe:5892 < provjobd.exe789581589:1020 < hosted-compute-agent:8620 < svchost.exe:2368 < services.exe:864
+  4831 HIDE 197214
+  4831 HIDE 197184
+  4894 PROCESS claude.exe:5660 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4913 PROCESS conhost.exe:2856 < claude.exe:5660 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4913 PROCESS git.exe:4708 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  4913 PROCESS conhost.exe:3088 < git.exe:4708 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  4992 PROCESS OpenConsole.exe:7852 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  5173 PROCESS git.exe:5508 < git.exe:4708 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  5173 SHOW 328288 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  5317 PROCESS git.exe:1848 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  5317 PROCESS conhost.exe:7732 < git.exe:1848 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  5332 PROCESS git.exe:8112 < git.exe:1848 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  5817 PROCESS git.exe:8392 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  5817 PROCESS conhost.exe:8372 < git.exe:8392 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  5831 PROCESS git.exe:8448 < git.exe:8392 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  8352 HIDE 328288
+  8361 PROCESS svchost.exe:1216 < services.exe:864 < wininit.exe:768
+  8362 PROCESS claude.exe:6148 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  8391 PROCESS conhost.exe:8268 < claude.exe:6148 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  8411 PROCESS OpenConsole.exe:2884 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  8558 SHOW 459360 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  8560 SHOW 983620 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:2884 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  8645 PROCESS git.exe:6992 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  8670 PROCESS conhost.exe:6368 < git.exe:6992 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  8693 PROCESS git.exe:6440 < git.exe:6992 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  8868 HIDE 983620
+  8868 HIDE 459360
+  8930 PROCESS claude.exe:4620 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  8930 PROCESS conhost.exe:8508 < claude.exe:4620 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  8989 PROCESS OpenConsole.exe:1116 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  9091 SHOW 459316 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  9130 SHOW 721500 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:1116 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  9371 HIDE 721500
+  9374 HIDE 459316
+  9472 PROCESS claude.exe:2308 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  9493 PROCESS conhost.exe:900 < claude.exe:2308 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  9504 PROCESS OpenConsole.exe:7984 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  9619 SHOW 590388 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  9648 SHOW 852144 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:7984 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+  9932 HIDE 852144
+  9932 HIDE 590388
+  9972 PROCESS claude.exe:6820 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+  9972 PROCESS conhost.exe:8332 < claude.exe:6820 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+  9999 PROCESS OpenConsole.exe:9180 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 10110 SHOW 721460 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 10146 SHOW 917680 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:9180 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 10415 HIDE 917680
+ 10415 HIDE 721460
+ 10472 PROCESS claude.exe:5680 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 10472 PROCESS conhost.exe:5400 < claude.exe:5680 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 10498 PROCESS OpenConsole.exe:6784 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 10655 SHOW 852532 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 10661 SHOW 852576 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:6784 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 10834 PROCESS git.exe:7720 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 10834 PROCESS conhost.exe:1884 < git.exe:7720 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 10851 PROCESS git.exe:7776 < git.exe:7720 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 10925 HIDE 852576
+ 10925 HIDE 852532
+ 10983 PROCESS claude.exe:3564 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 10994 PROCESS conhost.exe:8116 < claude.exe:3564 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 11031 PROCESS OpenConsole.exe:6756 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 11200 SHOW 852578 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 11203 SHOW 918112 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:6756 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 11505 HIDE 918112
+ 11505 HIDE 852578
+ 11550 PROCESS claude.exe:4488 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 11582 PROCESS OpenConsole.exe:5404 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 11685 SHOW 1901124 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 11721 SHOW 787038 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:5404 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 11984 HIDE 787038
+ 11984 HIDE 1901124
+ 12035 PROCESS claude.exe:4356 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 12042 PROCESS conhost.exe:4496 < claude.exe:4356 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 12068 PROCESS OpenConsole.exe:1076 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 12212 SHOW 1966660 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 12214 SHOW 852574 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:1076 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 12472 HIDE 852574
+ 12472 HIDE 1966660
+ 12522 PROCESS claude.exe:9172 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 12538 PROCESS conhost.exe:7656 < claude.exe:9172 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 12553 PROCESS OpenConsole.exe:9140 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 12664 SHOW 2032196 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 12696 SHOW 918110 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:9140 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 12894 PROCESS git.exe:8904 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 12894 PROCESS conhost.exe:2156 < git.exe:8904 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 12960 HIDE 918110
+ 12960 HIDE 2032196
+ 12977 PROCESS git.exe:6568 < git.exe:8904 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 13027 PROCESS claude.exe:6900 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 13041 PROCESS conhost.exe:1344 < claude.exe:6900 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 13081 PROCESS OpenConsole.exe:6156 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 13180 SHOW 2097732 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 13227 SHOW 983646 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:6156 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 13550 HIDE 983646
+ 13554 HIDE 2097732
+ 13596 PROCESS claude.exe:8368 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 13613 PROCESS conhost.exe:5368 < claude.exe:8368 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 13648 PROCESS OpenConsole.exe:8928 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 13758 SHOW 2163268 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 13793 SHOW 1049182 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:8928 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 14061 HIDE 1049182
+ 14061 HIDE 2163268
+ 14115 PROCESS claude.exe:4764 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 14128 PROCESS conhost.exe:7200 < claude.exe:4764 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 14147 PROCESS OpenConsole.exe:4588 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 14302 SHOW 2228804 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 14333 SHOW 1114718 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:4588 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 14603 HIDE 1114718
+ 14603 HIDE 2228804
+ 14660 PROCESS claude.exe:5508 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 14676 PROCESS conhost.exe:8456 < claude.exe:5508 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 14693 PROCESS OpenConsole.exe:716 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 14814 SHOW 2294340 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 14844 SHOW 1180254 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:716 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 15022 PROCESS conhost.exe:9200 < git.exe:1848 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 15037 PROCESS git.exe:8948 < git.exe:1848 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 15130 HIDE 1180254
+ 15130 HIDE 2294340
+ 15204 PROCESS claude.exe:8392 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 15204 PROCESS conhost.exe:732 < claude.exe:8392 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 15239 PROCESS OpenConsole.exe:2568 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 15367 SHOW 2359876 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 18458 HIDE 2359876
+ 18464 PROCESS claude.exe:5108 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 18473 PROCESS conhost.exe:3504 < claude.exe:5108 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 18508 PROCESS OpenConsole.exe:7592 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 18650 SHOW 2425412 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 18652 SHOW 1311326 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:7592 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 18863 PROCESS git.exe:2480 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 18863 PROCESS conhost.exe:5568 < git.exe:2480 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 18879 PROCESS git.exe:6680 < git.exe:2480 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 18956 HIDE 1311326
+ 18956 HIDE 2425412
+ 19019 PROCESS claude.exe:184 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 19061 PROCESS OpenConsole.exe:8684 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 19219 SHOW 2490948 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 19222 SHOW 1376862 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:8684 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 19531 HIDE 1376862
+ 19531 HIDE 2490948
+ 19585 PROCESS claude.exe:6172 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 19585 PROCESS conhost.exe:4932 < claude.exe:6172 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 19606 PROCESS OpenConsole.exe:4168 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 19765 SHOW 2556484 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 19768 SHOW 1442398 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:4168 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 20025 HIDE 1442398
+ 20025 HIDE 2556484
+ 20080 PROCESS claude.exe:6940 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 20080 PROCESS conhost.exe:5764 < claude.exe:6940 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 20111 PROCESS OpenConsole.exe:8 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 20244 SHOW 2622020 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 23314 HIDE 2622020
+ 23336 PROCESS claude.exe:6328 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 23336 PROCESS conhost.exe:3884 < claude.exe:6328 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 23347 PROCESS OpenConsole.exe:6820 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 23527 SHOW 2687556 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 23529 SHOW 1573470 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:6820 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 23708 PROCESS git.exe:5324 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 23708 PROCESS conhost.exe:3596 < git.exe:5324 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 23724 PROCESS git.exe:6784 < git.exe:5324 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 23818 HIDE 1573470
+ 23818 HIDE 2687556
+ 23881 PROCESS claude.exe:6196 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 23899 PROCESS conhost.exe:8320 < claude.exe:6196 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 23921 PROCESS OpenConsole.exe:3464 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 24117 SHOW 2753092 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 24119 SHOW 1639006 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:3464 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 24423 HIDE 1639006
+ 24423 HIDE 2753092
+ 24475 PROCESS claude.exe:6664 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 24505 PROCESS OpenConsole.exe:4644 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 24654 SHOW 2818628 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 24664 SHOW 1704542 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:4644 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 24938 HIDE 1704542
+ 24938 HIDE 2818628
+ 25003 PROCESS claude.exe:9008 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 25003 PROCESS conhost.exe:3408 < claude.exe:9008 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 25018 PROCESS OpenConsole.exe:2140 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 25131 SHOW 2884164 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 25169 SHOW 1770078 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:2140 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 25439 HIDE 1770078
+ 25439 HIDE 2884164
+ 25504 PROCESS claude.exe:324 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 25504 PROCESS conhost.exe:7904 < claude.exe:324 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 25523 PROCESS OpenConsole.exe:8036 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 25644 SHOW 2949700 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 25666 SHOW 1835614 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:8036 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 25927 PROCESS git.exe:2092 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 25929 HIDE 1835614
+ 25929 HIDE 2949700
+ 25966 PROCESS conhost.exe:8020 < git.exe:2092 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 25992 PROCESS claude.exe:4108 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 25992 PROCESS conhost.exe:7076 < claude.exe:4108 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 25992 PROCESS git.exe:7072 < git.exe:2092 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 26033 PROCESS OpenConsole.exe:1924 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 26175 SHOW 3015236 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[C:\Users\RUNNER~1\AppData\Local\Temp\check-app.crynta.terax\claude.exe] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 26183 SHOW 1901150 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:1924 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 26483 HIDE 1901150
+ 26483 HIDE 3015236
+ 26535 PROCESS claude.exe:3384 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 26535 PROCESS conhost.exe:3516 < claude.exe:3384 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 26552 PROCESS OpenConsole.exe:1540 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 26673 SHOW 3080772 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 26708 SHOW 1966686 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:1540 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 26998 HIDE 1966686
+ 26998 HIDE 3080772
+ 27066 PROCESS claude.exe:2992 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 27066 PROCESS conhost.exe:8452 < claude.exe:2992 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 27082 PROCESS OpenConsole.exe:8368 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 27231 SHOW 3146308 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 27233 SHOW 2032222 0x0 class=PseudoConsoleWindow title=[] OpenConsole.exe:8368 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 27486 HIDE 2032222
+ 27486 HIDE 3146308
+ 27552 PROCESS claude.exe:6728 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 27552 PROCESS conhost.exe:5820 < claude.exe:6728 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 27583 PROCESS OpenConsole.exe:580 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 27719 SHOW 3211844 1044x635 class=CASCADIA_HOSTING_WINDOW_CLASS title=[Terminal] WindowsTerminal.exe:6204 < svchost.exe:1012 < services.exe:864 < wininit.exe:768
+ 27900 PROCESS git.exe:2544 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068 < Runner.Listener.exe:9204
+ 27900 PROCESS conhost.exe:8516 < git.exe:2544 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068
+ 27925 PROCESS git.exe:1812 < git.exe:2544 < terax.exe:1832 < powershell.exe:7464 < pwsh.exe:1592 < Runner.Worker.exe:8068

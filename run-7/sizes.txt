@@ -1,0 +1,5 @@
+-rwxr-xr-x 2 runneradmin 197121 25824256 Dec 24 13:57 src-tauri/target/release/warp_alt.exe
+
+out:
+total 9036
+-rwxr-xr-x 1 runneradmin 197121 9251853 Dec 24 13:57 Warp_Alt_0.1.0_x64-setup.exe
