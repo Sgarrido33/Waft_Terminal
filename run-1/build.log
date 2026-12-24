@@ -1,0 +1,61 @@
+$ tauri "build" "--bundles" "nsis"
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `pnpm build:cli && pnpm build`
+$ node scripts/build-cli.mjs --release
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m cfg-if v1.0.4
+[1m[92m  Downloaded[0m fastrand v2.4.1
+[1m[92m  Downloaded[0m dirs-sys v0.5.0
+[1m[92m  Downloaded[0m serde_derive v1.0.229
+[1m[92m  Downloaded[0m proc-macro2 v1.0.106
+[1m[92m  Downloaded[0m windows-link v0.2.1
+[1m[92m  Downloaded[0m getrandom v0.4.3
+[1m[92m  Downloaded[0m unicode-ident v1.0.24
+[1m[92m  Downloaded[0m memchr v2.8.3
+[1m[92m  Downloaded[0m syn v3.0.3
+[1m[92m  Downloaded[0m dirs v7.0.0
+[1m[92m  Downloaded[0m once_cell v1.21.4
+[1m[92m  Downloaded[0m serde_json v1.0.154
+[1m[92m  Downloaded[0m option-ext v0.2.0
+[1m[92m  Downloaded[0m windows-link v0.101.0
+[1m[92m  Downloaded[0m itoa v1.0.18
+[1m[92m  Downloaded[0m quote v1.0.45
+[1m[92m  Downloaded[0m serde v1.0.229
+[1m[92m  Downloaded[0m tempfile v3.27.0
+[1m[92m  Downloaded[0m serde_core v1.0.229
+[1m[92m  Downloaded[0m zmij v1.0.21
+[1m[92m  Downloaded[0m windows-sys v0.61.2
+[1m[92m  Downloaded[0m windows-sys v0.101.0
+[1m[92m   Compiling[0m proc-macro2 v1.0.106
+[1m[92m   Compiling[0m unicode-ident v1.0.24
+[1m[92m   Compiling[0m quote v1.0.45
+[1m[91merror[0m[1m[97m: linking with `link.exe` failed: exit code: 1[0m
+  [1m[96m|[0m
+  [1m[96m= [0m[1m[97mnote[0m: "C:\\Program Files\\Git\\usr\\bin\\link.exe" "/NOLOGO" "D:\\a\\Warp_Alt\\Warp_Alt\\src-tauri\\target\\release\\build\\proc-macro2-2fd509690f828922\\rustcOe4e1l\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:D:\\a\\Warp_Alt\\Warp_Alt\\src-tauri\\target\\release\\build\\proc-macro2-2fd509690f828922\\build_script_build-2fd509690f828922.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  [1m[96m= [0m[1m[97mnote[0m: some arguments are omitted. use `--verbose` to show all linker arguments
+  [1m[96m= [0m[1m[97mnote[0m: /usr/bin/link: extra operand 'D:\\a\\Warp_Alt\\Warp_Alt\\src-tauri\\target\\release\\build\\proc-macro2-2fd509690f828922\\build_script_build-2fd509690f828922.build_script_build.c85287e1c8483777-cgu.0.rcgu.o'
+          Try '/usr/bin/link --help' for more information.
+          
+
+[1m[92mnote[0m[1m[97m: `link.exe` returned an unexpected error[0m
+
+[1m[92mnote[0m[1m[97m: the Visual Studio build tools may need to be repaired using the Visual Studio installer[0m
+
+[1m[92mnote[0m[1m[97m: or a necessary component may be missing from the "C++ build tools" workload[0m
+
+[1m[91merror[0m: could not compile `proc-macro2` (build script) due to 1 previous error
+[1m[93mwarning[0m: build failed, waiting for other jobs to finish...
+[1m[91merror[0m[1m[97m: linking with `link.exe` failed: exit code: 1[0m
+  [1m[96m|[0m
+  [1m[96m= [0m[1m[97mnote[0m: "C:\\Program Files\\Git\\usr\\bin\\link.exe" "/NOLOGO" "D:\\a\\Warp_Alt\\Warp_Alt\\src-tauri\\target\\release\\build\\quote-33667397b014f3e6\\rustcbHuE1R\\symbols.o" "<2 object files omitted>" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-msvc\\lib/{libstd-*,libpanic_unwind-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libunwind-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "kernel32.lib" "kernel32.lib" "kernel32.lib" "ntdll.lib" "userenv.lib" "ws2_32.lib" "dbghelp.lib" "/defaultlib:msvcrt" "/NXCOMPAT" "/OUT:D:\\a\\Warp_Alt\\Warp_Alt\\src-tauri\\target\\release\\build\\quote-33667397b014f3e6\\build_script_build-33667397b014f3e6.exe" "/OPT:REF,NOICF" "/DEBUG" "/PDBALTPATH:%_PDB%" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\intrinsic.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\liballoc.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libcore.natvis" "/NATVIS:<sysroot>\\lib\\rustlib\\etc\\libstd.natvis"
+  [1m[96m= [0m[1m[97mnote[0m: some arguments are omitted. use `--verbose` to show all linker arguments
+  [1m[96m= [0m[1m[97mnote[0m: /usr/bin/link: extra operand 'D:\\a\\Warp_Alt\\Warp_Alt\\src-tauri\\target\\release\\build\\quote-33667397b014f3e6\\build_script_build-33667397b014f3e6.build_script_build.699b4b41179f2754-cgu.0.rcgu.o'
+          Try '/usr/bin/link --help' for more information.
+          
+
+[1m[91merror[0m: could not compile `quote` (build script) due to 1 previous error
+[ELIFECYCLE] Command failed with exit code 101.
+beforeBuildCommand `pnpm build:cli && pnpm build` failed with exit code 101
+       Error beforeBuildCommand `pnpm build:cli && pnpm build` failed with exit code 101
+[ELIFECYCLE] Command failed with exit code 1.
