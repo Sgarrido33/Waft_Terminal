@@ -1,0 +1,14 @@
+<!doctype html>
+<title>web floor</title>
+<style>
+  body { margin: 0; background: #fff; color: #111; font: 16px Consolas, monospace; }
+  p { margin: 40px 20px; white-space: pre; }
+</style>
+<p></p>
+<script>
+  const line = document.querySelector("p");
+  addEventListener("keydown", ({ key }) => {
+    if (key === "Backspace") line.textContent = line.textContent.slice(0, -1);
+    else if (key.length === 1) line.textContent += key;
+  });
+</script>

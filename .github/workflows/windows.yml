@@ -100,7 +100,12 @@ jobs:
             $apps += @{ Name = 'terax-1.0.1'; Exe = (Join-Path $env:LOCALAPPDATA 'Terax/terax.exe'); Identifier = 'app.crynta.terax' }
           }
           # Two rounds in turns, to tell a difference from the noise of the machine.
-          foreach ($round in 1..2) { foreach ($app in $apps) { $with = $app.Clone(); $with.Name += "-r$round"; Measure-App $with } }
+          foreach ($round in 1..2) {
+            foreach ($app in $apps) { $with = $app.Clone(); $with.Name += "-r$round"; Measure-App $with }
+            # A page that only shows the key: the least that an app made with web parts can take.
+            $page = ([uri](Resolve-Path scripts/windows/web-floor.html).Path).AbsoluteUri
+            Measure-App @{ Name = "web-floor-r$round"; Exe = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; Arguments = "--app=$page --no-first-run --user-data-dir=$env:TEMP\web-floor"; Starts = 1; OnlyLatency = $true }
+          }
           Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.warpalt/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content results/app.log
 
       # The results stay in the repository, so they can be compared over time.

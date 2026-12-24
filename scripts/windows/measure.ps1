@@ -87,7 +87,9 @@ else {
   }
   $result.windowMs = Stats $firstMs; $result.paintedMs = Stats $paintedMs; $result.readyMs = Stats $readyMs
   [Probe]::Place($h, 960, 640); Start-Sleep 2
-  $result.foreground = [Probe]::Front($h); [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Probe]::Check($h)
+  $result.foreground = [Probe]::Front($h); # A click selects text in a console window.
+  if ($Name -notlike 'conhost*') { [Probe]::Click($h, 0.7, 0.5) }
+  Start-Sleep 1; [Probe]::Check($h)
   [Probe]::Shot($h, "$Out/$Name-1-start.png")
   $note = ''; $all = [Probe]::Latency($h, $Keys, $Gap, [ref]$note)
   $result.latencyMs = Stats ($all | Where-Object { $_ -ge 0 }); $result.lost = @($all | Where-Object { $_ -lt 0 }).Count; $result.note = $note

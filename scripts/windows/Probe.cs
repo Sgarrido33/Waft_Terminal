@@ -142,14 +142,24 @@ public static class Probe
         using (var a = new Area(r.L, r.T, w, hh))
         {
             int[] before = (int[])a.Read().Clone(); Key(0x58); Thread.Sleep(600); int[] after = a.Read();
-            for (int y = 0; y < hh; y++) for (int x = 0; x < w; x++) if (before[y * w + x] != after[y * w + x])
-            { if (top < 0) { top = y; left = x; } bottom = y; left = Math.Min(left, x); }
+            // The echo is the row with the most changed pixels. Something else, such
+            // as a counter in a side panel, may change in the same moment.
+            var rows = new int[hh]; int best = 0;
+            for (int y = 0; y < hh; y++) for (int x = 0; x < w; x++) if (before[y * w + x] != after[y * w + x]) rows[y]++;
+            for (int y = 1; y < hh; y++) if (rows[y] > rows[best]) best = y;
+            if (rows[best] > 0)
+            {
+                top = bottom = best;
+                while (top > 0 && best - top < 20 && rows[top - 1] > 0) top--;
+                while (bottom < hh - 1 && bottom - best < 20 && rows[bottom + 1] > 0) bottom++;
+                left = w; for (int y = top; y <= bottom; y++) for (int x = 0; x < w; x++) if (before[y * w + x] != after[y * w + x]) left = Math.Min(left, x);
+            }
         }
         if (top < 0) { note = "no echo"; return new double[0]; }
         note = "row " + top + "-" + bottom + ", x " + left;
         var result = new List<double>(); var rnd = new Random(7); var clock = new Stopwatch();
         int perLine = 40, typed = 1;
-        using (var a = new Area(r.L + left, r.T + top, Math.Min(w - left, 640), Math.Max(4, Math.Min(bottom - top + 1, 40))))
+        using (var a = new Area(r.L + left, r.T + top, w - left - 12, Math.Max(4, Math.Min(bottom - top + 1, 40))))
             while (result.Count < count)
             {
                 Thread.Sleep(gap + rnd.Next(0, 17)); int[] was = (int[])a.Read().Clone();
