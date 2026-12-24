@@ -1,0 +1,74 @@
+name: Compare
+
+# Measures the last Warp_Alt installer and T3 Code on the same machine.
+on:
+  push:
+    branches: ['bench/**']
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      T3_VERSION: 0.1.17
+      DO_NOT_TRACK: 1
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install both
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          mkdir results, setup/warp, setup/t3 | Out-Null
+          git fetch -q --depth 1 origin installer/run-8
+          git archive -o setup/warp.zip FETCH_HEAD; Expand-Archive setup/warp.zip setup/warp
+          gh release download "v$env:T3_VERSION" -R pingdotgg/t3code -p '*-x64.exe' -D setup/t3
+          Get-ChildItem setup -Recurse -Filter *.exe | ForEach-Object { "$($_.Length) $((Get-FileHash $_).Hash) $($_.Name)" } | Tee-Object results/installers.txt
+          foreach ($setup in Get-ChildItem setup -Recurse -Filter *.exe) { Start-Process $setup.FullName '/S' -Wait }
+          Start-Sleep 5
+          $warp = Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe'
+          $t3 = Get-ChildItem "$env:LOCALAPPDATA/Programs", $env:ProgramFiles -Recurse -Depth 2 -Filter 't3*.exe' -ErrorAction SilentlyContinue | Where-Object Length -gt 50MB | Select-Object -First 1
+          foreach ($folder in (Split-Path $warp), $t3.DirectoryName) {
+            $files = Get-ChildItem $folder -Recurse -File; "$(($files | Measure-Object Length -Sum).Sum) $($files.Count) $folder" | Tee-Object -Append results/installed.txt
+            $files | Sort-Object Length -Descending | Select-Object -First 12 | ForEach-Object { "    $($_.Length) $($_.FullName)" } | Add-Content results/installed.txt
+          }
+          Get-Process -Name 't3*', 'warp_alt' -ErrorAction SilentlyContinue | Stop-Process -Force
+          "WARP=$warp", "T3=$($t3.FullName)" | Add-Content $env:GITHUB_ENV
+
+      - name: Measure
+        id: measure
+        continue-on-error: true
+        shell: pwsh
+        timeout-minutes: 32
+        run: |
+          function Measure-App { param([hashtable]$with)
+            try { ./scripts/windows/measure.ps1 @with -Out results } catch { "$($with.Name): $_`n$($_.ScriptStackTrace)" | Tee-Object -Append results/measure-errors.txt } }
+          # Starts from nothing, without the welcome page, which asks for an agent.
+          function Reset-T3 {
+            Get-Process -Name 't3*' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+            Remove-Item "$HOME/.t3", "$env:APPDATA/t3code" -Recurse -Force -ErrorAction SilentlyContinue
+            mkdir -Force "$HOME/.t3/userdata", "$env:TEMP/one", "$env:TEMP/two" | Out-Null
+            '{"onboardingCompletedAt":"2026-12-24T00:00:00.000Z"}' | Set-Content -Encoding utf8NoBOM "$HOME/.t3/userdata/client-settings.json"
+            foreach ($name in 'one', 'two') { npx -y "t3@$env:T3_VERSION" project add "$env:TEMP/$name" *>> results/t3-setup.log }
+          }
+          $warp = @{ Exe = $env:WARP; Identifier = 'io.github.sgarrido33.warpalt'; Starts = 3 }
+          $t3 = @{ Exe = $env:T3; Folder = (Split-Path $env:T3); Starts = 3
+            # A thread without a project, then its terminal.
+            Open = { [Probe]::Send('^%n'); Start-Sleep 5; [Probe]::Send('^j'); Start-Sleep 8 }
+            NewTab = { [Probe]::Send('^n') } }
+          Measure-App @{ Name = 'floor' }
+          foreach ($round in 1..2) {
+            Measure-App ($warp + @{ Name = "warp_alt-r$round" })
+            Reset-T3
+            Measure-App ($t3 + @{ Name = "t3code-r$round" })
+            Get-Process -Name 't3*' -ErrorAction SilentlyContinue | Stop-Process -Force
+          }
+
+      - name: Save the results
+        if: always()
+        shell: bash
+        run: GITHUB_RUN_NUMBER=compare-$GITHUB_RUN_NUMBER .github/save-results.sh compare ${{ steps.measure.outcome }}

@@ -102,6 +102,7 @@ public static class Probe
         mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); Thread.Sleep(80);
         SetCursorPos(2, 2);
     }
+    public static void Send(string keys) { SendKeys.SendWait(keys); }
     public static void Key(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
     public static void Type(string s) { foreach (char c in s) { SendKeys.SendWait(c == ' ' ? " " : "{" + c + "}"); Thread.Sleep(15); } }
 

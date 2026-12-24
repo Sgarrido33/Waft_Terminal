@@ -14,7 +14,12 @@ param(
   [string]$Out = 'measurements',
   [int]$Starts = 4,
   [int]$Keys = 120,
-  [int]$Gap = 60
+  [int]$Gap = 60,
+  # For an app that does not start in a terminal: how to get to one, how to open
+  # one more, and the folder of its programs, to count the ones it detaches.
+  [scriptblock]$Open,
+  [scriptblock]$NewTab,
+  [string]$Folder = ''
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -32,6 +37,7 @@ function Tree([int]$root) {
 }
 function Usage([int]$root) {
   $ids = Tree $root
+  if ($Folder) { Get-CimInstance Win32_Process -Property ProcessId, ExecutablePath | Where-Object { $_.ExecutablePath -like "$Folder\*" } | ForEach-Object { [void]$ids.Add($_.ProcessId) } }
   $perf = Get-CimInstance Win32_PerfRawData_PerfProc_Process | Where-Object { $ids.Contains([uint32]$_.IDProcess) }
   $cpu = 0.0; foreach ($i in $ids) { $q = Get-Process -Id $i -ErrorAction SilentlyContinue; if ($q) { $cpu += $q.TotalProcessorTime.TotalMilliseconds } }
   $own = $perf | Where-Object { $Name -like 'conhost*' -or $_.Name -notmatch '^(pwsh|powershell|cmd|conhost|OpenConsole)' }
@@ -88,7 +94,7 @@ else {
   $result.windowMs = Stats $firstMs; $result.paintedMs = Stats $paintedMs; $result.readyMs = Stats $readyMs
   [Probe]::Place($h, 960, 640); Start-Sleep 2
   $result.foreground = [Probe]::Front($h); # A click selects text in a console window.
-  if ($Name -notlike 'conhost*') { [Probe]::Click($h, 0.7, 0.5) }
+  if ($Name -notlike 'conhost*') { if ($Open) { & $Open } else { [Probe]::Click($h, 0.7, 0.5) } }
   Start-Sleep 1; [Probe]::Check($h)
   [Probe]::Shot($h, "$Out/$Name-1-start.png")
   $note = ''; $all = [Probe]::Latency($h, $Keys, $Gap, [ref]$note)
@@ -105,9 +111,9 @@ else {
   foreach ($n in 1..2) { Start-Sleep 10; $b = Usage $p.Id; $probes += $b }
   $result.memory = $b; $result.memoryMB = Stats ($probes | ForEach-Object { $_.privateMB })
   $result.idleCpuPercent = [math]::Round(($b.cpuMs - $a.cpuMs) / 200, 2)
-  if ($Identifier) {
+  if ($Identifier -or $NewTab) {
     # Three more tabs, each with its shell, as with several agents.
-    foreach ($n in 1..3) { [Probe]::Chord(0x54); Start-Sleep 3 }
+    foreach ($n in 1..3) { if ($NewTab) { & $NewTab } else { [Probe]::Chord(0x54) }; Start-Sleep 3 }
     [Probe]::Shot($h, "$Out/$Name-tabs.png"); Start-Sleep 8; $result.memoryFourTabs = Usage $p.Id
   }
   # 200,000 lines. The shell itself writes the time down, so a run that never
@@ -115,7 +121,7 @@ else {
   [Probe]::Check($h); $mark = Join-Path $env:TEMP 'mark.txt'; Remove-Item $mark -ErrorAction SilentlyContinue
   $line = '$t=[datetime]::Now;1..200000;([datetime]::Now-$t).TotalMilliseconds>$env:TEMP/mark.txt'
   [Probe]::Type($line); $clock = [Diagnostics.Stopwatch]::StartNew(); [Probe]::Key(0x0D)
-  while (-not (Test-Path $mark) -and $clock.ElapsedMilliseconds -lt 60000) { Start-Sleep -Milliseconds 50 }
+  while (-not (Test-Path $mark) -and $clock.ElapsedMilliseconds -lt 150000) { Start-Sleep -Milliseconds 50 }
   if (Test-Path $mark) {
     Start-Sleep 1; $result.output200kLinesMs = [math]::Round([double]::Parse((Get-Content $mark -Raw).Trim(), [cultureinfo]::CurrentCulture))
     Start-Sleep 5; $result.memoryAfterOutput = Usage $p.Id
