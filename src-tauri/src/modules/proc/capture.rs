@@ -153,6 +153,9 @@ pub(crate) fn run_with_cancellation(
         return Err(cancellation());
     }
 
+    // Here and not in each caller: one that forgot it opened a console window
+    // on Windows for every run.
+    super::hide_console(cmd);
     let group = if cancelled.is_some() {
         Some(Arc::new(ProcessGroup::spawn(cmd)?))
     } else {
@@ -430,3 +433,38 @@ mod tests {
 #[cfg(all(test, unix))]
 #[path = "tests/cancellable_capture.rs"]
 mod cancellable_capture_tests;
+
+#[cfg(all(test, windows))]
+mod windows_tests {
+    use super::*;
+    use std::process::Stdio;
+
+    // A child without a console of its own gets that of the test runner, so
+    // its console window is only missing when it was asked to be.
+    #[test]
+    fn a_captured_command_has_no_console_window() {
+        let mut cmd = Command::new("powershell.exe");
+        cmd.args([
+            "-NoProfile",
+            "-Command",
+            "(Add-Type -PassThru -Name W -MemberDefinition \
+             '[DllImport(\"kernel32.dll\")] public static extern IntPtr GetConsoleWindow();'\
+             )::GetConsoleWindow().ToInt64()",
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+        let limits = Limits {
+            stdout: 4096,
+            stderr: 4096,
+            stop_on_stdout_cap: false,
+        };
+        let out = run(&mut cmd, Duration::from_secs(60), limits).unwrap();
+        assert_eq!(
+            String::from_utf8_lossy(&out.stdout).trim(),
+            "0",
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+}

@@ -1,5 +1,9 @@
 //! One setup state for both settings and alerts. No sign-in prompts or auth-file reads.
 use super::*;
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant, SystemTime};
 
 #[derive(Serialize, specta::Type, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -38,6 +42,7 @@ pub struct OpenSession {
     pub exact: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Availability {
     Missing,
     Old,
@@ -70,7 +75,51 @@ pub(super) fn availability(agent: &str) -> Availability {
     let Some(binary) = crate::modules::lsp::env::resolve_new_binary(agent) else {
         return Availability::Missing;
     };
-    probe(agent, &binary)
+    let modified = std::fs::metadata(&binary)
+        .and_then(|meta| meta.modified())
+        .ok();
+    PROBES.get((binary.clone(), modified), Instant::now(), || {
+        probe(agent, &binary)
+    })
+}
+
+/// The answers of `--version`. The setup is read again each time the window
+/// gets the focus, and starting a whole agent for each of those is not free.
+static PROBES: Probes = Probes(Mutex::new(BTreeMap::new()));
+
+type Program = (PathBuf, Option<SystemTime>);
+
+struct Probes(Mutex<BTreeMap<Program, (Instant, Availability)>>);
+
+impl Probes {
+    fn get(
+        &self,
+        program: Program,
+        now: Instant,
+        probe: impl FnOnce() -> Availability,
+    ) -> Availability {
+        // Held during the probe, so that two windows do not ask twice.
+        let mut known = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((at, found)) = known.get(&program) {
+            if now.saturating_duration_since(*at) < fresh_for(*found) {
+                return *found;
+            }
+        }
+        let found = probe();
+        known.retain(|(path, _), _| *path != program.0);
+        known.insert(program, (now, found));
+        found
+    }
+}
+
+/// A launcher such as `claude.cmd` stays the same file when the agent behind it
+/// is updated, so no answer is kept for good, and a bad one only for a moment.
+fn fresh_for(found: Availability) -> Duration {
+    Duration::from_secs(if found == Availability::Ready {
+        600
+    } else {
+        20
+    })
 }
 
 fn probe(agent: &str, binary: &std::path::Path) -> Availability {
@@ -354,5 +403,34 @@ mod tests {
         std::fs::write(&cli, "#!/bin/sh\n[ \"$1\" = --version ] || exit 1\n[ \"$HOME\" = \"$CODEX_HOME\" ] || exit 2\n[ \"$HOME\" = \"$CLAUDE_CONFIG_DIR\" ] || exit 3\n[ -z \"$(ls -A \"$HOME\")\" ] || exit 4\necho 'codex-cli 0.178.0'\n").unwrap();
         std::fs::set_permissions(&cli, std::fs::Permissions::from_mode(0o700)).unwrap();
         assert!(matches!(probe("codex", &cli), Availability::Ready));
+    }
+
+    #[test]
+    fn a_program_is_asked_once_until_it_changes_or_the_answer_is_old() {
+        let probes = Probes(Mutex::new(BTreeMap::new()));
+        let program = |second| {
+            let at = SystemTime::UNIX_EPOCH + Duration::from_secs(second);
+            (PathBuf::from("claude"), Some(at))
+        };
+        let start = Instant::now();
+        let asked = std::cell::Cell::new(0);
+        let get = |file, after, answer| {
+            probes.get(program(file), start + Duration::from_secs(after), || {
+                asked.set(asked.get() + 1);
+                answer
+            })
+        };
+        // The window gets the focus again and again.
+        for second in 0..45 {
+            assert_eq!(get(1, second, Availability::Ready), Availability::Ready);
+        }
+        assert_eq!(asked.get(), 1);
+        // An update of the program, and one behind an unchanged launcher.
+        assert_eq!(get(2, 46, Availability::Old), Availability::Old);
+        assert_eq!(get(2, 50, Availability::Ready), Availability::Old);
+        assert_eq!(get(2, 67, Availability::Ready), Availability::Ready);
+        assert_eq!(asked.get(), 3);
+        get(2, 67 + 601, Availability::Ready);
+        assert_eq!(asked.get(), 4);
     }
 }
