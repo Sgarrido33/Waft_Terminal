@@ -8,7 +8,6 @@ pub mod settings;
 pub mod settings_store;
 pub mod shortcuts;
 pub mod themes;
-pub mod updater;
 pub mod workspace;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};

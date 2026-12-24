@@ -15,7 +15,7 @@ use std::{
 //   -I"$TERAX_GHOSTTY_SRC/include" -DGHOSTTY_STATIC
 const VERSION: &str = "1.1.0";
 /// Of Ghostty itself, from its build.zig.zon. Without it the build asks Git and
-/// takes a release tag of Terax for its own.
+/// takes a release tag of Warp_Alt for its own.
 const GHOSTTY_VERSION: &str = "1.4.1-dev";
 const ZIG_VERSION: &str = "0.17.1";
 

@@ -9,7 +9,7 @@
 # ...) cannot break it; the user's files are sourced outside of it.
 
 {
-  # Terax's directory is still ZDOTDIR here (see zshenv.zsh). /etc/zshrc on
+  # Warp_Alt's directory is still ZDOTDIR here (see zshenv.zsh). /etc/zshrc on
   # macOS derives HISTFILE from it, so move that to the user's directory.
   _terax_zdotdir="${ZDOTDIR-}"
   _terax_user_zdotdir="${TERAX_USER_ZDOTDIR:-${HOME-}}"
@@ -40,7 +40,7 @@ _terax_zshrc_setup() {
   __TERAX_HOOKS_LOADED=1
   autoload -Uz add-zsh-hook 2>/dev/null
 
-  # ZDOTDIR has two faces. While a command runs it is exported as Terax's
+  # ZDOTDIR has two faces. While a command runs it is exported as Warp_Alt's
   # directory, so a shell that command starts (exec zsh, a nested zsh, zsh -l)
   # reads the integration scripts again; at the prompt, in hooks and in widgets
   # it is the user's own value (or unset), so code that reads $ZDOTDIR lazily
@@ -133,7 +133,7 @@ _terax_zshrc_setup() {
 
   # While a command runs ZDOTDIR stays the user's, so a typed `vim $ZDOTDIR/.zshrc`
   # expands to their file. Only a command line that starts a zsh exports
-  # Terax's directory, so that shell reads the integration; the next precmd
+  # Warp_Alt's directory, so that shell reads the integration; the next precmd
   # puts the user's value back.
   _terax_zdotdir_command() {
     emulate -L zsh

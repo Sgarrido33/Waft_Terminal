@@ -348,7 +348,7 @@ impl State {
                         return self.observe(
                             Input::WorkerBlocked {
                                 agent,
-                                error: crate::error(Code::AgentUnavailable, "Terax withheld the assignment but could not confirm the worker stopped. Check Claude Code before retrying."),
+                                error: crate::error(Code::AgentUnavailable, "Warp_Alt withheld the assignment but could not confirm the worker stopped. Check Claude Code before retrying."),
                             },
                             now,
                             effects,

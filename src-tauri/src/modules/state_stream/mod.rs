@@ -17,7 +17,6 @@ const KEEPALIVE: Duration = Duration::from_secs(25);
 pub(crate) trait TopicDemand {
     fn set_demand(&self, label: &str, topic: &str, subscribed: bool) -> bool;
     fn close_window(&self, label: &str);
-    fn close_ai(&self, _label: &str) {}
 }
 
 impl TopicDemand for tauri::AppHandle {
@@ -49,11 +48,6 @@ impl TopicDemand for tauri::AppHandle {
         scm::close_window(self, label);
     }
 
-    fn close_ai(&self, label: &str) {
-        if let Some(runtime) = self.try_state::<super::ai::RuntimeState>() {
-            runtime.close_window(label);
-        }
-    }
 }
 
 #[derive(Default)]
@@ -75,8 +69,6 @@ struct Documents {
 
 struct DocumentState {
     generation: u64,
-    active_ai_topics: BTreeSet<String>,
-    completed_ai_topic: Option<String>,
 }
 
 #[derive(Clone)]
@@ -183,112 +175,32 @@ impl StateStream {
         Ok(format!("{token:016x}"))
     }
 
-    fn with_document_state<T>(
-        &self,
-        document: &Document,
-        work: impl FnOnce(&mut DocumentState) -> T,
-    ) -> Result<T, &'static str> {
-        let mut lifecycle = self.lifecycle();
-        let state = lifecycle
-            .by_label
-            .get_mut(&document.label)
-            .filter(|state| state.generation == document.generation)
-            .ok_or("state stream document is no longer current")?;
-        Ok(work(state))
-    }
-
-    // AI reservation takes the runtime registry after the document lock, as
-    // page retirement does. The callback must not perform I/O.
-    pub(crate) fn with_document<T>(
-        &self,
-        document: &Document,
-        work: impl FnOnce() -> T,
-    ) -> Result<T, &'static str> {
-        self.with_document_state(document, |_| work())
-    }
-
-    pub(crate) fn begin_ai_turn(
-        &self,
-        document: &Document,
-        topic: &str,
-        initial: Change,
-    ) -> Result<(), &'static str> {
-        self.with_document_state(document, |state| {
-            if state.completed_ai_topic.as_deref() == Some(topic) {
-                state.completed_ai_topic = None;
-            }
-            state.active_ai_topics.insert(topic.to_owned());
-            self.hub.publish_for(&document.label, [(topic, initial)]);
-        })
-    }
-
-    pub(crate) fn publish_ai_turn(&self, document: &Document, topic: &str, change: Change) {
-        let _ = self.with_document_state(document, |state| {
-            if state.active_ai_topics.contains(topic) {
-                self.hub.publish_for(&document.label, [(topic, change)]);
-            }
-        });
-    }
-
-    pub(crate) fn finish_ai_turn(&self, document: &Document, topic: &str) {
-        let _ = self.with_document_state(document, |state| {
-            if state.active_ai_topics.remove(topic) {
-                if let Some(previous) = state.completed_ai_topic.replace(topic.to_owned()) {
-                    self.hub.forget_private_topic(&document.label, &previous);
-                }
-            }
-        });
-    }
-
-    pub(crate) fn forget_ai_turn(&self, topic: &str) {
-        let mut lifecycle = self.lifecycle();
-        for (label, state) in &mut lifecycle.by_label {
-            if state.completed_ai_topic.as_deref() == Some(topic) {
-                state.completed_ai_topic = None;
-                self.hub.forget_private_topic(label, topic);
-            }
-        }
-    }
-
     pub(crate) fn page_started(&self, label: &str, demand: &impl TopicDemand) {
         let mut lifecycle = self.lifecycle();
         lifecycle.generation += 1;
         let generation = lifecycle.generation;
-        let previous = lifecycle.by_label.insert(
+        lifecycle.by_label.insert(
             label.to_owned(),
             DocumentState {
                 generation,
-                active_ai_topics: BTreeSet::new(),
-                completed_ai_topic: None,
             },
         );
-        self.revoke_document(label, previous, demand);
+        self.revoke_document(label, demand);
     }
 
     pub(crate) fn close(&self, label: &str, demand: &impl TopicDemand) {
         let mut lifecycle = self.lifecycle();
-        let previous = lifecycle.by_label.remove(label);
-        self.revoke_document(label, previous, demand);
+        lifecycle.by_label.remove(label);
+        self.revoke_document(label, demand);
     }
 
     fn revoke_document(
         &self,
         label: &str,
-        state: Option<DocumentState>,
         demand: &impl TopicDemand,
     ) {
         self.tokens.revoke(label);
         Self::detach_demand(label, self.hub.close_window(label), demand);
-        demand.close_ai(label);
-        if let Some(state) = state {
-            for topic in state
-                .active_ai_topics
-                .into_iter()
-                .chain(state.completed_ai_topic)
-            {
-                self.hub.forget_private_topic(label, &topic);
-            }
-        }
     }
 
     fn detach_demand(label: &str, topics: BTreeSet<String>, demand: &impl TopicDemand) {

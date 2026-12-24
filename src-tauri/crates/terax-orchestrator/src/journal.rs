@@ -212,7 +212,7 @@ impl State {
             };
             error(
                 Code::Internal,
-                format!("Terax could not save this, {reason}. Check the disk and try again."),
+                format!("Warp_Alt could not save this, {reason}. Check the disk and try again."),
             )
         })
     }
@@ -263,7 +263,7 @@ impl State {
             if done && a.phase == AgentPhase::Lost {
                 a.phase = AgentPhase::Stopped;
             }
-            // Its terminal closed with Terax. The same session can come back
+            // Its terminal closed with Warp_Alt. The same session can come back
             // in a new one and take its results and workers over.
             if r.typed && r.endpoint.as_deref() == Some("claude:pane") && !ended(a.phase) {
                 a.phase = AgentPhase::Stopped;
@@ -288,7 +288,7 @@ impl State {
                 } else {
                     a.observed = Observed::Stale {
                         since: now,
-                        reason: "Terax has not heard from this agent since it opened.".into(),
+                        reason: "Warp_Alt has not heard from this agent since it opened.".into(),
                     };
                 }
             }

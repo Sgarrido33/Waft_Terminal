@@ -108,11 +108,8 @@ it.each([
   expect(screen.getByText(label)).toBeDefined();
 });
 
-it("copies command and native output, restores prompt focus, and forwards attachments", async () => {
-  const onAttachToChat = vi.fn();
-  render(() => (
-    <TerminalBlockOverlay leafId={7} visible onAttachToChat={onAttachToChat} />
-  ));
+it("copies command and native output, restores prompt focus", async () => {
+  render(() => <TerminalBlockOverlay leafId={7} visible />);
   flush();
 
   await chooseAction("Copy command and output");
@@ -120,11 +117,6 @@ it("copies command and native output, restores prompt focus, and forwards attach
     expect(mocks.copy).toHaveBeenCalledWith("$ ls\nfoo\nbar"),
   );
   expect(mocks.state.focus).toHaveBeenCalledOnce();
-
-  await chooseAction("Ask Terax about this");
-  await waitFor(() =>
-    expect(onAttachToChat).toHaveBeenCalledWith("$ ls\nfoo\nbar"),
-  );
 
   fireEvent.click(screen.getByRole("button", { name: "Block actions" }));
   flush();
@@ -136,7 +128,7 @@ it("copies command and native output, restores prompt focus, and forwards attach
   );
   flush();
   expect(screen.queryByRole("menu")).toBeNull();
-  expect(mocks.state.focus).toHaveBeenCalledTimes(3);
+  expect(mocks.state.focus).toHaveBeenCalledTimes(2);
 
   await chooseAction("Run again");
   expect(mocks.submit).toHaveBeenCalledWith(7, "ls");

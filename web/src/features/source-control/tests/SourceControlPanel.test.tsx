@@ -8,13 +8,7 @@ import {
 import { onFileRefresh, onRepositoryChanged } from "@/core/gitChanges";
 import { SourceControlPanel } from "@/features/source-control/SourceControlPanel";
 import { readTerminalClipboard } from "@/features/terminal/lib/terminalClipboard";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { createSignal, createStore, flush, untrack } from "solid-js";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
@@ -124,10 +118,6 @@ function panel(
   next: Partial<ScmSummary_Serialize> = {},
   currentFile = file,
   workspace: WorkspaceEnv | null = null,
-  generateCommitMessage?: (
-    repo: string,
-    workspace: WorkspaceEnv | null,
-  ) => Promise<string>,
 ) {
   const [model, setModel] = createStore({
     summary: { value: { ...summary, ...next } },
@@ -149,7 +139,6 @@ function panel(
       workspace={workspace}
       onOpenFile={openFile}
       onOpenDiff={openDiff}
-      generateCommitMessage={generateCommitMessage}
     />
   ));
   flush();
@@ -202,59 +191,6 @@ it("uses topic changes to update rows and opens the matching staged or unstaged 
   expect(unstage).toHaveBeenCalledWith("/repo", [file.path], null);
   await settle();
   expect(ui.getByRole("alert").textContent).toBe("index locked");
-});
-
-it("generates a staged commit message in the repository workspace", async () => {
-  const env: WorkspaceEnv = { kind: "wsl", distro: "Debian" };
-  const generate = vi.fn(async () => "Update staged files");
-  const ui = panel({}, file, env, generate);
-  const button = ui.getByRole<HTMLButtonElement>("button", {
-    name: "Generate commit message",
-  });
-  expect(button.disabled).toBe(true);
-  const generateTip = ui.getByRole("group", {
-    name: "Generate commit message",
-  });
-  expect(generateTip.tabIndex).toBe(0);
-  generateTip.focus();
-  expect((await screen.findByRole("tooltip")).textContent).toBe(
-    "Stage changes to generate a commit message (Ctrl+G)",
-  );
-  expect(generateTip.getAttribute("aria-describedby")).toBe(
-    screen.getByRole("tooltip").id,
-  );
-  fireEvent.keyDown(generateTip, { key: "Escape" });
-  await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
-
-  const commitButton = ui.getByRole<HTMLButtonElement>("button", {
-    name: "Commit all 1",
-  });
-  expect(commitButton.disabled).toBe(true);
-  const commitTip = ui.getByRole("group", {
-    name: "Enter a commit message to enable commit.",
-  });
-  fireEvent.pointerEnter(commitTip, { pointerType: "mouse" });
-  expect((await screen.findByRole("tooltip")).textContent).toBe(
-    "Enter a commit message to enable commit.",
-  );
-  fireEvent.pointerLeave(commitTip, { pointerType: "mouse" });
-  await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
-
-  ui.setModel((draft) => {
-    draft.summary.value.stagedCount = 1;
-  });
-  flush();
-  expect(button.disabled).toBe(false);
-  fireEvent.keyDown(ui.getByRole("textbox", { name: "Commit message" }), {
-    key: "G",
-    ctrlKey: true,
-  });
-  await settle();
-  expect(generate).toHaveBeenCalledExactlyOnceWith("/repo", env);
-  expect(
-    ui.getByRole<HTMLTextAreaElement>("textbox", { name: "Commit message" })
-      .value,
-  ).toBe("Update staged files");
 });
 
 it("confirms file discard and preserves the draft on a failed commit", async () => {
@@ -492,12 +428,6 @@ it("retains the current repository draft and selection through opening a diff an
   flush();
   expect(draft().value).toBe("Keep this draft");
   expect(ui.getByRole("option").getAttribute("aria-selected")).toBe("true");
-  expect(
-    ui.getByRole<HTMLButtonElement>("button", {
-      name: "Generate commit message",
-    }).disabled,
-  ).toBe(true);
-
   fireEvent.click(ui.getByRole("button", { name: "Commit" }));
   ui.setVisible(false);
   flush();

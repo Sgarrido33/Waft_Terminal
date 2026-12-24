@@ -1,0 +1,20 @@
+Warp_Alt
+Copyright 2026 Sgarrido33
+
+This product is based on Terax 1.0.1 (https://github.com/crynta/terax-ai,
+commit 359f492), Copyright 2026 Crynta, licensed under the Apache License,
+Version 2.0. The full text of the license is in the LICENSE file.
+
+Changes made to the original work:
+- Removed the built-in AI assistant, voice input, AI autocomplete, AI commit
+  messages, model and API key settings, and the code that talked to AI services.
+- Removed the automatic updater, so this program never replaces itself with a
+  Terax release.
+- Changed the name, icon, application identifier, texts and installer.
+- Replaced the build workflows with one for Windows.
+Later changes are recorded in the Git history of this repository.
+
+Warp_Alt is not affiliated with, or endorsed by, Crynta, Terax or Warp.
+
+Third-party terminal code (Ghostty, ghostty-web, restty and xterm.js) keeps its
+own licenses, which are installed in the "licenses" folder.

@@ -44,7 +44,7 @@ struct RuntimeInfo {
 
 impl RuntimeInfo {
     /// The CLI at the path that every start of this build shares. An agent
-    /// that outlives this Terax still finds it there, and through it the next.
+    /// that outlives this Warp_Alt still finds it there, and through it the next.
     fn lasting_cli(&self) -> Option<PathBuf> {
         let path = self.instance.as_ref()?.with_file_name("terax");
         is_cli_candidate(&path).then_some(path)
@@ -320,9 +320,9 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
             }
             sweep_stale_endpoints(&dir);
             // Before any setup too: a session may start now, get its hooks
-            // later and still be there after this Terax has closed.
+            // later and still be there after this Warp_Alt has closed.
             if let Err(e) = install_bridge(&dir) {
-                log::warn!("Could not place the Terax CLI: {e}");
+                log::warn!("Could not place the Warp_Alt CLI: {e}");
             }
             let path = dir.join(format!("{}.json", std::process::id()));
             write_descriptor(&path, &endpoint)?;
@@ -678,7 +678,7 @@ fn background_answer(
     }
 }
 
-/// A hook of a session that went on after its Terax, or its pane, had closed.
+/// A hook of a session that went on after its Warp_Alt, or its pane, had closed.
 /// The bridge token says that the same person runs this build. It names no
 /// pane, so what the hook may do rests on the verified process alone.
 fn outlived_hook(
@@ -994,7 +994,7 @@ fn forward_to_frontend(
         return ControlResponse::failure(
             request.id,
             "frontend_not_ready",
-            "Terax is still restoring its workspace; try again shortly",
+            "Warp_Alt is still restoring its workspace; try again shortly",
         );
     }
 
@@ -1047,7 +1047,7 @@ fn forward_to_frontend(
         return ControlResponse::failure(
             id,
             "frontend_unavailable",
-            format!("could not reach Terax UI: {error}"),
+            format!("could not reach Warp_Alt UI: {error}"),
         );
     }
 
@@ -1071,12 +1071,12 @@ fn forward_to_frontend(
                 .lock()
                 .expect("control pending poisoned")
                 .remove(&id);
-            ControlResponse::failure(id, "frontend_timeout", "Terax UI did not respond in time")
+            ControlResponse::failure(id, "frontend_timeout", "Warp_Alt UI did not respond in time")
         }
         Err(mpsc::RecvTimeoutError::Disconnected) => ControlResponse::failure(
             id,
             "frontend_unavailable",
-            "Terax UI response channel closed",
+            "Warp_Alt UI response channel closed",
         ),
     }
 }
@@ -1147,21 +1147,21 @@ pub(super) fn bridge_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     };
     Ok(dirs::data_local_dir()
         .ok_or("Cannot find local data directory")?
-        .join("Terax/bridges")
+        .join("Warp_Alt/bridges")
         .join(build))
 }
 
 /// Keep the installed command outside the bundle. Atomic replacement leaves
 /// existing stdio servers alive while new threads get the updated binary.
 pub(super) fn install_bridge(dir: &Path) -> Result<(), String> {
-    let source = find_bundled_cli().ok_or("Bundled Terax CLI is missing")?;
+    let source = find_bundled_cli().ok_or("Bundled Warp_Alt CLI is missing")?;
     install_bridge_from(dir, &source)
 }
 
 fn install_bridge_from(dir: &Path, source: &Path) -> Result<(), String> {
     let target = dir.join("terax");
     if dir.is_symlink() || target.is_symlink() {
-        return Err("The Terax launcher location is linked; it was not replaced.".into());
+        return Err("The Warp_Alt launcher location is linked; it was not replaced.".into());
     }
     if same_program(&target, source) {
         return Ok(());
@@ -1199,7 +1199,7 @@ fn same_program(target: &Path, source: &Path) -> bool {
         .is_some_and(|(old, new)| old == new)
 }
 
-/// A Terax that did not close properly leaves its address behind.
+/// A Warp_Alt that did not close properly leaves its address behind.
 fn sweep_stale_endpoints(dir: &Path) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let name = entry.file_name();

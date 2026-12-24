@@ -1,4 +1,4 @@
-//! The agent that ran in a pane when Terax closed. Only that exact session is
+//! The agent that ran in a pane when Warp_Alt closed. Only that exact session is
 //! looked up, so this works with other sessions hidden.
 
 use super::*;

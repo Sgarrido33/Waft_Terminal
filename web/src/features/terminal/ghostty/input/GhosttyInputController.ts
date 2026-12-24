@@ -181,7 +181,7 @@ export class GhosttyInputController {
       (error: unknown) => {
         if (this.disposed) return;
         if (retry) this.loadCold(name, load, use, false);
-        else console.warn(`Terax: ${name} failed to load`, error);
+        else console.warn(`Warp_Alt: ${name} failed to load`, error);
       },
     );
   }

@@ -1,8 +1,5 @@
 import { MenuItem } from "@/ui/menu-items";
-import type { Settings_Serialize } from "@/core/commands";
-import { useTopic } from "@/core/state";
 import { DropdownMenu } from "@/ui/menu-popup";
-import { shortcutLabel } from "@/features/shortcuts";
 import { Icon } from "@/ui/Icon";
 import { toast } from "@/ui/toast";
 import { homeRelativePath } from "@/core/homeRelativePath";
@@ -18,14 +15,12 @@ import {
   MoreHorizontalIcon,
   Refresh01Icon,
   Search01Icon,
-  SparklesIcon,
 } from "@hugeicons/core-free-icons";
 import type {
   BlockMatch,
   PositionedBlock,
   VisibleBlocks,
 } from "@/features/terminal/block/lib/blockTypes";
-import { capAttachOutput } from "@/features/terminal/block/lib/outputCap";
 import {
   ensureGhosttyBlocks,
   type GhosttyBlockSession,
@@ -36,7 +31,6 @@ import {
   submitToGhosttySession,
 } from "@/features/terminal/ghostty/ghosttySession";
 import { writeTerminalClipboard } from "@/features/terminal/lib/terminalClipboard";
-import { isTauri } from "@tauri-apps/api/core";
 import { homeDir } from "@tauri-apps/api/path";
 import {
   type Accessor,
@@ -126,7 +120,6 @@ function getHomeDirectory() {
 export default function TerminalBlockOverlay(props: {
   leafId: number;
   visible: boolean;
-  onAttachToChat?: (text: string) => void;
 }) {
   const leafId = untrack(() => props.leafId);
   const state = ensureGhosttyBlocks(leafId);
@@ -190,9 +183,6 @@ export default function TerminalBlockOverlay(props: {
       setSearchId(id);
     },
     onRestoreFocus: restoreFocus,
-    get onAttachToChat() {
-      return props.onAttachToChat;
-    },
   };
 
   return (
@@ -269,7 +259,6 @@ function Toolbar(props: {
   onRunAgain: (command: string) => void;
   onSearch: (id: string) => void;
   onRestoreFocus: () => void;
-  onAttachToChat?: (text: string) => void;
 }) {
   const duration = () => {
     const block = props.block();
@@ -359,23 +348,6 @@ function Toolbar(props: {
                 copy(
                   readOutput().then((output) => `$ ${command}\n${output}`),
                   "Block copied",
-                );
-              }}
-            />
-            <BlockAction
-              icon={SparklesIcon}
-              label="Ask Terax about this"
-              disabled={!props.onAttachToChat}
-              onClick={() => {
-                const command = props.block().command;
-                void readOutput().then(
-                  (output) => {
-                    const capped = capAttachOutput(output);
-                    props.onAttachToChat?.(
-                      capped ? `$ ${command}\n${capped}` : `$ ${command}`,
-                    );
-                  },
-                  () => toast.error("Could not read this block"),
                 );
               }}
             />
@@ -519,9 +491,6 @@ function SearchButton(props: {
 }
 
 function Watermark(props: { state: GhosttyBlockSession }) {
-  const topic = isTauri()
-    ? (useTopic("settings") as { value?: Settings_Serialize })
-    : undefined;
   const [status, setStatus] = createSignal<WatermarkState>("hidden");
   const [gone, setGone] = createSignal(false);
   createEffect(gone, (removed) => {
@@ -558,10 +527,6 @@ function Watermark(props: { state: GhosttyBlockSession }) {
         <div class="grid grid-cols-[auto_auto] items-center gap-x-12 gap-y-3 text-[13px]">
           <Hint label="Browse your command history" keys="↑" />
           <Hint label="Autocomplete paths and commands" keys="Tab" />
-          <Hint
-            label="Ask Terax"
-            keys={shortcutLabel("ai.toggle", topic?.value?.shortcuts)}
-          />
         </div>
       </div>
     </Show>

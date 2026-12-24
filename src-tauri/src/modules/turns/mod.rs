@@ -258,7 +258,7 @@ impl Turns {
         cwd: &str,
         edges: Vec<Edge>,
     ) -> Option<Outcome> {
-        // A folder that is not in Git, or not open in Terax, has no marks.
+        // A folder that is not in Git, or not open in Warp_Alt, has no marks.
         let repo = open_worktree(registry, cwd, &WorkspaceEnv::Local).ok()?;
         let root = display_path(&repo.local_path);
         let tired = {

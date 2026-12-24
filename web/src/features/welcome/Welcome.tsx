@@ -12,7 +12,7 @@ import {
   untrack,
 } from "solid-js";
 import { AgentButtons, AgentList, createAgents } from "./AgentSetup";
-import { Hello, Moved, Ready } from "./Intro";
+import { Hello, Ready } from "./Intro";
 import { TOUR, Tour } from "./Tour";
 import "./welcome.css";
 
@@ -77,12 +77,8 @@ export default function Welcome(props: {
       : step() === 2
         ? agents.title()
         : step() === 1
-          ? kind === "new"
-            ? "What you can do"
-            : "What's new"
-          : kind === "new"
-            ? "Welcome to Terax"
-            : "Terax 1.0";
+          ? "What you can do"
+          : "Welcome to Warp_Alt";
   return (
     <Show when={!closed()}>
       <Dialog
@@ -107,7 +103,7 @@ export default function Welcome(props: {
         <div ref={main} tabindex={-1} class="wl-main" data-step={step()}>
           <Switch>
             <Match when={step() === 0}>
-              {kind === "new" ? <Hello /> : <Moved />}
+              <Hello />
             </Match>
             <Match when={step() === 1}>
               <Tour at={part()} onPick={setPart} />
@@ -155,7 +151,7 @@ export default function Welcome(props: {
               />
             </Match>
             <Match when={step() === 3}>
-              <Button onClick={answer}>Open Terax</Button>
+              <Button onClick={answer}>Open Warp_Alt</Button>
             </Match>
           </Switch>
         </div>

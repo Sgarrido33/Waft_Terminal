@@ -1,9 +1,6 @@
 import type { KeyBinding, ShortcutId, Tab } from "@/core/commands";
 import { resolveShortcut } from "@/features/shortcuts/lib/resolveShortcut";
-import {
-  shouldDisableAskSelection,
-  shouldDisablePaneSwapShortcut,
-} from "@/features/shortcuts/lib/shortcutScope";
+import { shouldDisablePaneSwapShortcut } from "@/features/shortcuts/lib/shortcutScope";
 import {
   getBindingTokens,
   SHORTCUTS,
@@ -102,7 +99,6 @@ export function shellShortcutDisabled(
   context: {
     activeTab: Tab | null | undefined;
     cards?: boolean;
-    hasSelection?: () => boolean;
   },
 ): boolean {
   const { activeTab } = context;
@@ -122,20 +118,8 @@ export function shellShortcutDisabled(
   if (id.startsWith("editor.")) return activeTab?.kind !== "editor";
   const inTerminal = () =>
     isTerminalSurfaceTarget(event.target ?? document.activeElement);
-  if (id === "ai.askSelection") {
-    return shouldDisableAskSelection(
-      event,
-      inTerminal,
-      context.hasSelection ??
-        (() => !!window.getSelection()?.toString().trim()),
-    );
-  }
   if (id === "terminal.clear") return !inTerminal();
-  if (
-    id === "terminal.toggleInput" ||
-    id === "blocks.prev" ||
-    id === "blocks.next"
-  ) {
+  if (id === "blocks.prev" || id === "blocks.next") {
     return activeTab?.kind !== "terminal" || !activeTab.blocks;
   }
   return id === "sidebar.toggle" && !event.shiftKey && inTerminal();

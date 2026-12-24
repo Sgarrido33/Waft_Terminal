@@ -69,7 +69,7 @@ impl Home {
         self.plan(false)
             .is_ok_and(|plan| plan.preview.installed && plan.preview.files.is_empty())
     }
-    /// Nothing of Terax but its private folder, and no half-written file.
+    /// Nothing of Warp_Alt but its private folder, and no half-written file.
     fn leftovers(&self) -> Vec<String> {
         let mut found = vec![];
         let mut folders = vec![self.root.path().to_path_buf()];
@@ -220,11 +220,11 @@ fn from_090(agent: &str) -> String {
     for (event, state) in events {
         let command = if agent == "claude" {
             format!(
-                r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Terax;{state}\\u0007"}}' || true"#
+                r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Warp_Alt;{state}\\u0007"}}' || true"#
             )
         } else {
             format!(
-                r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;notify;Terax;{agent};{state}\007' > /dev/tty; printf '{{}}'"#
+                r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;notify;Warp_Alt;{agent};{state}\007' > /dev/tty; printf '{{}}'"#
             )
         };
         let hooks = root["hooks"].as_object_mut().unwrap();

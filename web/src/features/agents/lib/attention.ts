@@ -20,13 +20,13 @@ import { title } from "./projects";
 
 export type Line = AttentionLine_Serialize;
 
-/** Words of a session, or a fact of Terax when there is no label. */
+/** Words of a session, or a fact of Warp_Alt when there is no label. */
 type Saying = { label?: "Says:" | "Said:" | "Ends:" | "Ended:"; text: string };
 
 export type Entry = {
   subject: string;
   line: Line;
-  /** The row of its session, when Terax knows it right now. */
+  /** The row of its session, when Warp_Alt knows it right now. */
   key?: string;
   item?: AgentItem;
   lead?: string;
@@ -59,7 +59,7 @@ export type Digest = {
   working: Busy[];
   /** Waits in another app. The engine has no line for it, so it is not counted. */
   outside: { key: string; agent: string; name: string; place: string }[];
-  /** Worked when Terax last saw them. */
+  /** Worked when Warp_Alt last saw them. */
   lost: Busy[];
 };
 
@@ -162,7 +162,7 @@ const spots: Record<FoundSession["place"], string> = {
   codexApp: "Codex app",
   terminal: "Another terminal",
   background: "Background",
-  unknown: "Outside Terax",
+  unknown: "Outside Warp_Alt",
 };
 
 function waitsOutside(from: Sources, needs: readonly Entry[]) {

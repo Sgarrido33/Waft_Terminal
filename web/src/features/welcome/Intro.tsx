@@ -1,17 +1,7 @@
 import { reportError } from "@/app/close";
 import { useTheme } from "@/features/theme/ThemeProvider";
 import { Icon } from "@/ui/Icon";
-import {
-  ArrowRight02Icon,
-  ArrowUpRight01Icon,
-  ComputerTerminal01Icon,
-  CpuIcon,
-  GithubIcon,
-  Globe02Icon,
-  GpuIcon,
-  Layout01Icon,
-  News01Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowUpRight01Icon, GithubIcon } from "@hugeicons/core-free-icons";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { For, Show } from "solid-js";
 
@@ -42,7 +32,7 @@ export function Hello() {
   return (
     <div class="wl-intro">
       <Mark />
-      <h2>Welcome to Terax</h2>
+      <h2>Welcome to Warp_Alt</h2>
       <p>The terminal for working with agents</p>
       <div class="wl-looks" role="radiogroup" aria-label="Appearance">
         <For each={LOOKS}>
@@ -73,48 +63,19 @@ export function Hello() {
   );
 }
 
-/** What people knew Terax by, and what 1.0 runs on. Checked against 0.8 and this code. */
-const MOVED = [
-  ["Terminal", "xterm.js", "Native libghostty", ComputerTerminal01Icon],
-  ["Rendering", "WebGL", "WebGPU", GpuIcon],
-  ["Interface", "React", "Solid 2", Layout01Icon],
-  ["Workspace and assistant", "JavaScript", "Rust", CpuIcon],
-] as const;
-
-export function Moved() {
-  return (
-    <div class="wl-intro">
-      <Mark />
-      <h2>Terax 1.0</h2>
-      <p>What changed since 0.8</p>
-      <dl class="wl-moved">
-        <For each={MOVED}>
-          {([what, before, now, icon], index) => (
-            <div style={`--at:${index()}`}>
-              <dt>
-                <Icon icon={icon} size={17} strokeWidth={1.6} />
-                {what}
-              </dt>
-              <dd>{before}</dd>
-              <Icon icon={ArrowRight02Icon} size={16} strokeWidth={1.75} />
-              <dd>{now}</dd>
-            </div>
-          )}
-        </For>
-      </dl>
-    </div>
-  );
-}
-
 const LINKS = [
   [
-    "Star on GitHub",
+    "Source code",
+    "Sgarrido33/Warp_Alt",
+    GithubIcon,
+    "https://github.com/Sgarrido33/Warp_Alt",
+  ],
+  [
+    "Based on Terax",
     "crynta/terax-ai",
     GithubIcon,
     "https://github.com/crynta/terax-ai",
   ],
-  ["Changelog", "Everything in 1.0", News01Icon, "https://terax.app/changelog"],
-  ["Website", "terax.app", Globe02Icon, "https://terax.app"],
 ] as const;
 
 export function Ready() {
@@ -122,7 +83,7 @@ export function Ready() {
     <div class="wl-intro">
       <Mark />
       <h2>You are all set</h2>
-      <p>Open source, made in the open</p>
+      <p>No account, no built-in AI, nothing to pay</p>
       <div class="wl-links">
         <For each={LINKS}>
           {([name, text, icon, url]) => (

@@ -281,7 +281,7 @@ describe("built startup graph", () => {
       ]),
     );
     for (const stem of [
-      "CodeEditor",
+      "TextFilePane",
       "markdown",
       "iconEngine",
       // Terminal code the primary chunk (size-limit) must not carry.
@@ -423,7 +423,7 @@ describe("built startup graph", () => {
 
   it.each([
     ["missing", "", "TERAX_BENCH_IDENTIFIER"],
-    ["product", "app.crynta.terax", "TERAX_BENCH_IDENTIFIER"],
+    ["product", "io.github.sgarrido33.warpalt", "TERAX_BENCH_IDENTIFIER"],
   ])(
     "refuses an app-lab build with the %s identifier",
     (label, identifier, expected) => {

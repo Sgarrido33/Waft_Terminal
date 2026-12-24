@@ -381,7 +381,7 @@ fn target(path: &Path) -> Result<PathBuf, String> {
 }
 
 /// The file of the receipt, also after it was moved and linked back, as
-/// dotfile managers do. While the file Terax set up is still elsewhere, its
+/// dotfile managers do. While the file Warp_Alt set up is still elsewhere, its
 /// original must never be restored here.
 fn same_file(record: &Original, target: &Path) -> bool {
     record.target == target
@@ -439,7 +439,7 @@ fn prepare(
         let prior = records.as_ref().and_then(|v| v.get(index));
         if let Some(record) = prior.filter(|r| !same_file(r, &target)) {
             return Err(format!(
-                "Terax was set up in {}, but {} is used now.",
+                "Warp_Alt was set up in {}, but {} is used now.",
                 shown(&record.target),
                 shown(&target)
             ));
@@ -809,7 +809,7 @@ pub(super) fn installed(app: &tauri::AppHandle, agent: &str) -> bool {
         .is_ok_and(|plan| plan.preview.installed && plan.preview.files.is_empty())
 }
 
-/// Held while Terax edits an agent's configuration.
+/// Held while Warp_Alt edits an agent's configuration.
 pub(super) fn lock(app: &tauri::AppHandle) -> Result<fs::File, String> {
     let dir = control::bridge_dir(app)?;
     fs::create_dir_all(&dir).map_err(|_| {
@@ -1127,7 +1127,7 @@ mod tests {
                 initial.push(',');
             }
             let command = format!(
-                r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Terax;{marker}\\u0007"}}' || true"#
+                r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Warp_Alt;{marker}\\u0007"}}' || true"#
             );
             initial.push_str(&format!("{}:[{}, {{\"hooks\" : [{{\"type\":\"command\",\"command\":\"foreign tool PRIVATE\"}}]}}]",json!(event),json!({"hooks":[{"type":"command","command":command}]})));
         }
@@ -1291,7 +1291,7 @@ mod tests {
             assert!(!owned::group(
                 spec,
                 event,
-                &json!({"hooks":[{"type":"command","command":"echo 'notify;Terax; TERAX_CLI hook '"}]})
+                &json!({"hooks":[{"type":"command","command":"echo 'notify;Warp_Alt; TERAX_CLI hook '"}]})
             ));
         }
     }

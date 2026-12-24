@@ -19,13 +19,11 @@ import {
   KeyboardIcon,
   LayoutTwoColumnIcon,
   LayoutTwoRowIcon,
-  Mic01Icon,
   PaintBoardIcon,
   Search01Icon,
   Settings01Icon,
   SidebarLeftIcon,
   SourceCodeIcon,
-  SparklesIcon,
   TerminalIcon,
   ViewIcon,
 } from "@hugeicons/core-free-icons";
@@ -153,14 +151,6 @@ const catalogue: Entry[] = [
     shortcutId: "pane.source",
   },
   {
-    id: "voice.toggle",
-    title: "Dictate",
-    group: "General",
-    keywords: ["voice", "speech", "microphone", "talk"],
-    icon: Mic01Icon,
-    shortcutId: "voice.toggle",
-  },
-  {
     id: "agents.focus",
     title: "Go to agents",
     group: "View",
@@ -223,22 +213,6 @@ const catalogue: Entry[] = [
     keywords: ["dotfiles", "hidden", "explorer", "gitignore", "env"],
     icon: ViewIcon,
     shortcutId: "explorer.toggleHidden",
-  },
-  {
-    id: "ai.toggle",
-    title: "Ask Terax",
-    group: "AI",
-    keywords: ["assistant", "chat", "agent"],
-    icon: SparklesIcon,
-    shortcutId: "ai.toggle",
-  },
-  {
-    id: "ai.askSelection",
-    title: "Ask Terax about selection",
-    group: "AI",
-    keywords: ["selection", "explain", "assistant", "chat"],
-    icon: SparklesIcon,
-    shortcutId: "ai.askSelection",
   },
 ];
 
@@ -306,7 +280,7 @@ export function paletteActions(ctx: Context): PaletteAction[] {
     actions.push({
       id: "agent.launch",
       title: "Launch agents",
-      group: "AI",
+      group: "Agents",
       icon: TerminalIcon,
       run: ctx.launchAgents,
     });
@@ -314,7 +288,7 @@ export function paletteActions(ctx: Context): PaletteAction[] {
     actions.push({
       id: "agent.setup",
       title: "Set up agents",
-      group: "AI",
+      group: "Agents",
       keywords: ["claude", "codex", "install", "hooks", "welcome", "start"],
       icon: Settings01Icon,
       run: ctx.setUpAgents,

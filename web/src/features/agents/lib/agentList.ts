@@ -20,7 +20,7 @@ export type Sources = {
   /** Tabs of the space on screen, for names the person gave them. */
   tabs?: readonly Tab_Serialize[];
   activeTabId?: number | null;
-  /** Sessions Terax did not start, and saved ones. */
+  /** Sessions Warp_Alt did not start, and saved ones. */
   found?: Readonly<Record<string, FoundSession>>;
   /** What the engine knows about projects. It decides what belongs together. */
   projects?: readonly FoundProject[];
@@ -46,7 +46,7 @@ export type AgentItem = {
   title?: string;
   /** Nobody has named it yet. */
   untitled?: boolean;
-  /** Terax cannot tell which session this is. */
+  /** Warp_Alt cannot tell which session this is. */
   unsure?: boolean;
   mark: Mark;
   /** The state in words, for the tooltip and the spoken label. */
@@ -59,10 +59,10 @@ export type AgentItem = {
   where?: string | null;
   /** The linked worktree it works in. The main checkout is none. */
   worktree?: string | null;
-  /** The app it runs in, when that is not Terax. */
+  /** The app it runs in, when that is not Warp_Alt. */
   place?: string;
   saved?: boolean;
-  /** Terax has no connection to it, whether it had finished or not. */
+  /** Warp_Alt has no connection to it, whether it had finished or not. */
   offline?: boolean;
   action?: FoundSession["action"];
   unavailable?: FoundSession["unavailable"];
@@ -89,7 +89,7 @@ export type AgentNode = {
   hit?: boolean;
   /** Finished under a lead, so it belongs in the "3 finished" line. */
   folded: boolean;
-  /** Agents started by Terax in this branch that have not ended. */
+  /** Agents started by Warp_Alt in this branch that have not ended. */
   live: number;
   kids: AgentNode[];
 };
@@ -243,7 +243,7 @@ export function doing(session?: AgentEntity_Serialize["session"]) {
     : `${verb} ${text}`;
 }
 
-/** Session ids Terax already shows, spelled like the keys of found sessions. */
+/** Session ids Warp_Alt already shows, spelled like the keys of found sessions. */
 export const sessionKey = (agent?: OrchAgent_Serialize) =>
   agent?.native?.kind === "codex"
     ? `codex:${agent.native.threadId}`

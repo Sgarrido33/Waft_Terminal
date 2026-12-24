@@ -31,7 +31,7 @@ impl WorkerResult {
 
     fn compact(&self) -> String {
         format!(
-            "[{} #{}] through Terax (not the person)",
+            "[{} #{}] through Warp_Alt (not the person)",
             self.agent, self.result.turn
         )
     }
@@ -51,7 +51,7 @@ impl Pending {
             .iter()
             .map(|r| {
                 format!(
-                    "[Agent {} {}, turn {}, {:?}] through Terax (not the person). Use agent_read for the full latest result.",
+                    "[Agent {} {}, turn {}, {:?}] through Warp_Alt (not the person). Use agent_read for the full latest result.",
                     r.agent, r.name, r.result.turn, r.result.status
                 )
             })
@@ -134,7 +134,7 @@ impl State {
                     PromptKind::Permissions { .. } => "permission",
                 };
                 let text = format!(
-                    "[Agent {} {}] through Terax (not the person) is waiting for {kind}. Only the person can answer.",
+                    "[Agent {} {}] through Warp_Alt (not the person) is waiting for {kind}. Only the person can answer.",
                     a.id, a.name
                 );
                 (p.id.clone(), a.parent.clone().unwrap(), text)

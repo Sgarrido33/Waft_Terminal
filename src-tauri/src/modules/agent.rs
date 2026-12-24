@@ -28,7 +28,7 @@ struct EventSpec {
     timeout: Option<u32>,
     /// Observe-only events that never need to delay the agent.
     background: bool,
-    /// Installed when true; a Terax group for an unwanted event is removed.
+    /// Installed when true; a Warp_Alt group for an unwanted event is removed.
     wanted: bool,
 }
 
@@ -76,7 +76,7 @@ struct AgentSpec {
 }
 
 /// Longer than the longest decision wait the CLI accepts plus its socket
-/// slack, so Terax always answers before the agent gives up on the hook.
+/// slack, so Warp_Alt always answers before the agent gives up on the hook.
 const DECISION_HOOK_TIMEOUT: u32 = terax_control_protocol::hook::MAX_DECISION_SECS + 60;
 
 const AGENTS: &[AgentSpec] = &[
@@ -253,8 +253,6 @@ fn pi_extension() -> String {
 mod owned;
 mod status;
 pub mod status_line;
-mod voice;
-pub(crate) use voice::{claude_voice, ClaudeVoice};
 
 fn find(agent: &str) -> Result<&'static AgentSpec, String> {
     AGENTS
@@ -271,8 +269,8 @@ fn shell_for(style: Style, windows: bool) -> Dialect {
     }
 }
 
-/// Runs the CLI Terax exposes through `TERAX_CLI`, and prints an empty JSON
-/// object where there is none (outside Terax, or a stale path) because some
+/// Runs the CLI Warp_Alt exposes through `TERAX_CLI`, and prints an empty JSON
+/// object where there is none (outside Warp_Alt, or a stale path) because some
 /// agents reject an empty stdout. No user data is interpolated.
 fn hook_command(dialect: Dialect, agent: &str, event: &str) -> String {
     match dialect {
@@ -425,7 +423,7 @@ fn pi_after(existing: Option<&str>, action: Action, path: &Path) -> Result<Optio
         existing.is_some_and(|text| !text.trim().is_empty() && !text.contains(PI_EXTENSION_FAMILY));
     match action {
         Action::Install if foreign => Err(format!(
-            "{} is not managed by Terax; refusing to overwrite",
+            "{} is not managed by Warp_Alt; refusing to overwrite",
             path.display()
         )),
         Action::Install => Ok(Some(pi_extension())),
@@ -683,7 +681,7 @@ pub async fn agent_hooks_status(app: tauri::AppHandle, agent: String) -> bool {
     .unwrap_or(false)
 }
 
-/// True when every hook Terax installs is present and current.
+/// True when every hook Warp_Alt installs is present and current.
 fn hooks_status(agent: &str) -> bool {
     plan(agent, Action::Install).is_ok_and(|plan| !plan.changed)
 }
@@ -692,7 +690,7 @@ fn hooks_status(agent: &str) -> bool {
 // config still pointing at `__terax_notify` keeps working until it is migrated.
 #[cfg(any(windows, test))]
 fn conout_marker(agent: &str, event: &str) -> String {
-    format!("\x1b]777;notify;Terax;{agent};{event}\x07")
+    format!("\x1b]777;notify;Warp_Alt;{agent};{event}\x07")
 }
 
 #[cfg(windows)]

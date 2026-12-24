@@ -1,6 +1,5 @@
 import { reportError } from "@/app/close";
 import { NewFileDialog } from "@/app/NewFileDialog";
-import { providerAvailability } from "@/app/providerAvailability";
 import { folderChanges } from "@/app/folderChanges";
 import { repositorySummary } from "@/app/repositorySummary";
 import {
@@ -17,7 +16,6 @@ import { createWindowLifecycle } from "@/app/windowLifecycle";
 import {
   type AgentEntity_Serialize,
   type Card,
-  type Attachment,
   type Attention_Serialize,
   commands,
   type Notice_Serialize,
@@ -26,7 +24,6 @@ import {
   type Settings_Serialize,
   type Tab_Serialize,
   type Tab,
-  type UpdaterSnapshot_Serialize,
   type WorkspaceCommand_Deserialize,
   type WorkspaceEnv,
 } from "@/core/commands";
@@ -37,9 +34,7 @@ import { useStateStreamToken, useTopic } from "@/core/state";
 import { workspaceTopics } from "@/core/workspace";
 import { createAgentDecisionReadiness, loadUsageChip } from "@/features/agents";
 import { loadBenchBridge } from "@/features/bench";
-import { loadChatIntegrations, loadChatSurface } from "@/features/chat";
 import { installControlBridge } from "@/features/control";
-import type { InlineCompletionProvider } from "@/features/editor";
 import { editorRegistry } from "@/features/editor";
 import type { FileExplorerHandle } from "@/features/explorer";
 import { AgentMark, Header } from "@/features/header";
@@ -89,7 +84,6 @@ import {
   loadTerminalDiagnostics,
   terminalDiagnosticsEnabled,
 } from "@/features/terminal";
-import { loadUpdaterNotice } from "@/features/updater";
 import { loadWelcome } from "@/features/welcome";
 import { Dialog } from "@/ui/dialog";
 import { isTauri } from "@tauri-apps/api/core";
@@ -110,15 +104,12 @@ const LspStatusPill = lazy(loadLspStatusPill, {
 
 const AgentLauncher = lazy(loadAgentLauncher, { export: "AgentLauncher" });
 const AgentLauncherPopover = lazy(() => import("@/ui/AnchoredPopover"));
-const ChatSurface = lazy(loadChatSurface);
 const UsageChip = lazy(loadUsageChip, { export: "UsageChip" });
 const CloseDialog = lazy(() => import("@/app/CloseDialog"), {
   export: "CloseDialog",
 });
-const Voice = lazy(() => import("@/features/dictation"), { export: "Voice" });
 const Welcome = lazy(loadWelcome);
 const Notices = lazy(() => import("@/app/Notices"));
-const UpdaterNotice = lazy(loadUpdaterNotice, { export: "UpdaterNotice" });
 const WorkspacePalette = lazy(loadWorkspacePalette);
 const ReviewCard = lazy(loadReviewCard);
 const BenchBridge = __TERAX_BENCH__ ? lazy(loadBenchBridge) : null;
@@ -142,8 +133,6 @@ async function runPaneAction(action: () => void | Promise<void>) {
 export function App(props: {
   registry?: PaneContentRegistry;
   terminals?: typeof createTerminalFeature;
-  completeInline?: InlineCompletionProvider;
-  reviewWrite?: (approvalId: string, approved: boolean) => Promise<void>;
 }) {
   const native = isTauri();
   const { workspace, space } = workspaceTopics(native);
@@ -167,9 +156,6 @@ export function App(props: {
     ? (useTopic("attention") as { value?: Attention_Serialize })
     : undefined;
   createEffect(() => attention?.value?.lines ?? [], markTabs);
-  const updater = native
-    ? (useTopic("updater") as { value?: UpdaterSnapshot_Serialize })
-    : undefined;
   const notices = native
     ? (useTopic("notices") as { value?: Notice_Serialize[] })
     : undefined;
@@ -287,41 +273,6 @@ export function App(props: {
     closeReview();
     focusPane();
   };
-  const [chatOpen, setChatOpen] = createSignal(false);
-  // Loaded by its first use, then kept, so a running answer goes on.
-  const [chatLoaded, setChatLoaded] = createSignal(false);
-  const [selection, setSelection] =
-    createSignal<Extract<Attachment, { kind: "selection" }>>();
-  const providers = providerAvailability(
-    native,
-    () => prefs?.value,
-    reportError,
-  );
-  const [chatStatus, setChatStatus] = createSignal<{
-    label: string;
-    error?: boolean;
-  }>();
-  // Counts the times a person asked for it. A permission request only shows it:
-  // the next key still belongs to where they type.
-  const [asked, setAsked] = createSignal(0);
-  const showChat = () => {
-    setChatLoaded(true);
-    setChatOpen(true);
-  };
-  const openChat = () => {
-    showChat();
-    setAsked((count) => count + 1);
-  };
-  const closeChat = () => {
-    setChatOpen(false);
-    if (!blockTab()) focusPane();
-  };
-  const toggleChat = () => (chatOpen() ? closeChat() : openChat());
-  function privateTerminal() {
-    const tab = active();
-    return tab?.kind === "terminal" && tab.private;
-  }
-
   const [visible, setVisible] = createSignal(
     new Map<number, readonly number[]>(),
   );
@@ -333,12 +284,6 @@ export function App(props: {
       else next.delete(id);
       return next;
     });
-  }
-  const [attachment, setAttachment] = createSignal<string>();
-  function attachFile(path: string) {
-    if (privateTerminal()) return;
-    setAttachment(path);
-    openChat();
   }
   let explorer: FileExplorerHandle | undefined;
   let pendingSearch = false;
@@ -503,7 +448,6 @@ export function App(props: {
     disposeLeaves: (ids) => terminalFeature?.dispose(ids),
     activeTab: active,
     root,
-    assistantVisible: chatOpen,
     visiblePaneIds: () => {
       const current = visible();
       const ids = cards.layout()?.rects;
@@ -515,8 +459,7 @@ export function App(props: {
       );
     },
     activateAgent: (notification) => {
-      if (notification.source === "local") openChat();
-      else if (notification.tabId != null)
+      if (notification.tabId != null)
         void activateAgent(notification.tabId, notification.leafId);
     },
   });
@@ -609,19 +552,7 @@ export function App(props: {
     environment,
     close: close.request,
     beginEditorNavigation: paneRuntime.beginEditorNavigation,
-    toggleAssistant: toggleChat,
-    attach: (text) => {
-      if (privateTerminal()) return;
-      setSelection({ kind: "selection", source: "terminal", text });
-      openChat();
-    },
   });
-  const review = async () => {
-    const { nativeAiIntegrations } = await loadChatIntegrations();
-    return nativeAiIntegrations.reviewedWrites(
-      (id) => workspace()?.spaces.find((space) => space.id === id)?.env,
-    );
-  };
   const editorViews = editorRegistry({
     spaceFor: (tabId) => {
       const id = editorSpaces().get(tabId);
@@ -629,19 +560,6 @@ export function App(props: {
     },
     open: openEditor,
     close: (tabId) => void close.request({ kind: "tab", tabId }),
-    review:
-      props.reviewWrite ??
-      (async (id, approved) => (await review()).decide(id, approved)),
-    completeInline: props.completeInline,
-    nativeCompletion: native
-      ? async (request, signal, workspace) => {
-          const { nativeAiIntegrations } = await loadChatIntegrations();
-          return nativeAiIntegrations.inlineCompletion(workspace)(
-            request,
-            signal,
-          );
-        }
-      : undefined,
   });
   const switcher = createTabSwitcher(space, (tabId) =>
     act({ kind: "focusTab", tabId }),
@@ -740,7 +658,6 @@ export function App(props: {
   const settings = (section: string | null = null) => {
     void commands.openSettingsWindow(section).catch(reportError);
   };
-  let dictate: (() => void) | undefined;
   const shellHandlers: ShortcutHandlers = {
     "tab.new": () => terminal(),
     "tab.newBlock": () => terminal(true),
@@ -779,7 +696,6 @@ export function App(props: {
     "review.toggle": toggleReview,
     "pane.source": () => sidebar.goTo("source-control"),
     "explorer.focus": () => sidebar.goTo("explorer"),
-    "voice.toggle": () => dictate?.(),
     "agents.focus": () => native && sidebar.goTo("agents"),
     "explorer.search": () => {
       sidebar.openView("explorer");
@@ -819,20 +735,6 @@ export function App(props: {
     "commandPalette.open": () => setPalette("commands"),
     "commandPalette.files": () => setPalette("files"),
     "commandPalette.content": () => setPalette("content"),
-    "ai.toggle": toggleChat,
-    // Once a second window of its own. A key someone chose for it still works.
-    "ai.toggleMini": toggleChat,
-    "ai.askSelection": () => {
-      if (privateTerminal()) return;
-      const text = activeSelection();
-      if (!text?.trim()) return;
-      setSelection({
-        kind: "selection",
-        source: active()?.kind === "terminal" ? "terminal" : "editor",
-        text,
-      });
-      openChat();
-    },
     "agent.focusAttention": () => {
       if (forYou) return forYou();
       // In zen mode there is no bell, so go to the first one that waits.
@@ -846,8 +748,6 @@ export function App(props: {
     const editor = paneRuntime.editor();
     return {
       "terminal.clear": terminal?.clear && (() => terminal.clear?.()),
-      "terminal.toggleInput":
-        terminal?.toggleInput ?? (blockTab() ? toggleChat : undefined),
       "blocks.prev":
         terminal?.navigateBlocks && (() => terminal.navigateBlocks?.(-1)),
       "blocks.next":
@@ -859,7 +759,6 @@ export function App(props: {
         (() => {
           void runPaneAction(() => editor.save?.());
         }),
-      "editor.aiComplete": editor?.aiComplete && (() => editor.aiComplete?.()),
       "editor.codeComplete":
         editor?.codeComplete && (() => editor.codeComplete?.()),
     };
@@ -868,13 +767,6 @@ export function App(props: {
     ...shellHandlers,
     ...runtimeHandlers(),
   }));
-  function activeSelection() {
-    return (
-      paneRuntime.terminal()?.selection?.() ??
-      paneRuntime.editor()?.selection?.()
-    );
-  }
-  const hasSelection = () => !!activeSelection()?.trim();
   const overrides = () => prefs?.value?.shortcuts;
   const welcome = () => {
     const kind = prefs?.value?.welcome;
@@ -890,7 +782,6 @@ export function App(props: {
       (Object.hasOwn(runtimeHandlers(), id) && !runtimeHandlers()[id]) ||
       shellShortcutDisabled(id, e, {
         activeTab: active(),
-        hasSelection,
         cards: splitLayout(),
       }),
   });
@@ -990,7 +881,6 @@ export function App(props: {
             onPathsDeleted={closeDeleted}
             canReplacePath={canReplace}
             pathDropTarget={p.pathDrop}
-            onAttachToAgent={attachFile}
             register={(handle) => {
               explorer = handle;
               if (handle && pendingSearch) {
@@ -1024,13 +914,6 @@ export function App(props: {
             onOpenDiff={open}
             onOpenHistory={() => openGitHistory().catch(reportError)}
             onReview={native ? changes.open : undefined}
-            generateCommitMessage={async (repoRoot, workspace) => {
-              const { nativeAiIntegrations } = await loadChatIntegrations();
-              return nativeAiIntegrations.generateCommitMessage(
-                repoRoot,
-                workspace ?? undefined,
-              );
-            }}
           />
         </Loading>
       </AfterFirstShow>
@@ -1083,41 +966,6 @@ export function App(props: {
         ? terminalFeature?.Terminal
         : undefined;
     },
-    chat: (pane) => (
-      <Loading>
-        <ChatSurface
-          visible={pane.visible}
-          connect={providers.ready() && !providers.configured()}
-          settings={prefs?.value}
-          cwd={privateTerminal() ? null : cwd()}
-          workspaceRoot={meta()?.root}
-          activeFile={filePath(active())}
-          terminalPrivate={privateTerminal()}
-          workspace={environment()}
-          selection={selection()}
-          onSelectionConsumed={() => setSelection(undefined)}
-          onRunInTerminal={
-            !privateTerminal()
-              ? paneRuntime.terminal()?.insertCommand
-              : undefined
-          }
-          providerAvailable={providers.available}
-          asked={asked()}
-          onApprovalPending={showChat}
-          onAgentStatus={setChatStatus}
-          attachmentPath={pane.attachment}
-          onAttachmentConsumed={pane.consumeAttachment}
-          onReviewEdit={async (sessionId, edit) => {
-            const id = meta()?.id;
-            if (!id) throw new Error("The review workspace is unavailable");
-            await (await review()).open(id, sessionId, edit);
-            setChatOpen(false);
-          }}
-          onClose={closeChat}
-          onOpenSettings={(section = "models") => settings(section)}
-        />
-      </Loading>
-    ),
     ...props.registry,
   };
   const shell = () => (
@@ -1260,8 +1108,7 @@ export function App(props: {
                 prompt={terminalFeature?.Prompt}
                 leafId={activeTerminal()?.activeLeafId}
                 ptyId={paneRuntime.terminal()?.ptyId}
-                shortcut={shortcut("terminal.toggleInput")}
-                focused={!chatOpen()}
+                focused
               />
             </div>
             <Show when={reviewTarget()}>
@@ -1305,17 +1152,6 @@ export function App(props: {
               : undefined
           }
           diagnostics={paneRuntime.editor()?.diagnostics?.()}
-          voice={
-            <Loading>
-              <Voice
-                ref={(toggle: () => void) => {
-                  dictate = toggle;
-                }}
-                shortcut={shortcut("voice.toggle")}
-                terminal={() => paneRuntime.terminal()}
-              />
-            </Loading>
-          }
           lspStatus={
             <Show when={active()?.kind === "editor"}>
               <Loading>
@@ -1360,35 +1196,7 @@ export function App(props: {
               </Loading>
             </Show>
           }
-          onAsk={toggleChat}
-          asking={chatOpen()}
-          askStatus={chatStatus()}
-          askShortcut={shortcut("ai.toggle")}
         />
-      </Show>
-      <Show when={chatLoaded()}>
-        <PaneContent
-          content={{
-            kind: "chat",
-            get attachment() {
-              return attachment();
-            },
-            consumeAttachment: () => setAttachment(undefined),
-            get visible() {
-              return chatOpen();
-            },
-          }}
-          registry={registry}
-        />
-      </Show>
-      <Show
-        when={/available|downloading|waiting|ready/.test(
-          updater?.value?.status.kind ?? "",
-        )}
-      >
-        <Loading>
-          <UpdaterNotice />
-        </Loading>
       </Show>
       <Show when={notices?.value?.length ? notices.value : undefined}>
         {(items) => (

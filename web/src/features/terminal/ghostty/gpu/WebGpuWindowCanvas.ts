@@ -432,7 +432,7 @@ export class WebGpuWindowCanvas {
     }
     if (!clear) return { drawn: 0, revealed: [] };
     const pass = encoder.beginRenderPass({
-      label: "Terax terminal window pass",
+      label: "Warp_Alt terminal window pass",
       colorAttachments: [
         {
           view: this.#context.getCurrentTexture().createView(),

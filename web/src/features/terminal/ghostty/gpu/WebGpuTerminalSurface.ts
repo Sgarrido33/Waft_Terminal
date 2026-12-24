@@ -876,7 +876,7 @@ export class WebGpuTerminalSurface
       this.#forceFullRedraw = true;
       this.#screen.invalidate();
       this.#uniformBuffer = resources.device.createBuffer({
-        label: "Terax terminal surface uniform",
+        label: "Warp_Alt terminal surface uniform",
         size: SCREEN_UNIFORM_BYTES,
         usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
       });
@@ -1164,7 +1164,7 @@ export class WebGpuTerminalSurface
     this.#cellsBuffer?.destroy();
     this.#cellCapacity = capacity;
     this.#cellsBuffer = device.createBuffer({
-      label: "Terax terminal cell records",
+      label: "Warp_Alt terminal cell records",
       size: capacity * CELL_RECORD_BYTES,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
@@ -1173,7 +1173,7 @@ export class WebGpuTerminalSurface
 
   #createGlyphMapBuffer(device: GPUDevice, entries: number): GPUBuffer {
     return device.createBuffer({
-      label: "Terax terminal glyph map",
+      label: "Warp_Alt terminal glyph map",
       size: entries * 4,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
@@ -1314,7 +1314,7 @@ export class WebGpuTerminalSurface
     if (!this.#searchBuffer || this.#searchBuffer.size !== packed.byteLength) {
       this.#searchBuffer?.destroy();
       this.#searchBuffer = device.createBuffer({
-        label: "Terax terminal search mask",
+        label: "Warp_Alt terminal search mask",
         size: packed.byteLength,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       });
@@ -1343,7 +1343,7 @@ export class WebGpuTerminalSurface
     )
       return false;
     this.#bindGroup = resources.device.createBindGroup({
-      label: "Terax terminal surface bindings",
+      label: "Warp_Alt terminal surface bindings",
       layout: resources.bindGroupLayout,
       entries: [
         { binding: 0, resource: { buffer: this.#uniformBuffer } },

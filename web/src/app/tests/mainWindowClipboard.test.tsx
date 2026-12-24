@@ -1,4 +1,4 @@
-import { ChatMarkdown } from "@/features/chat/ChatMarkdown";
+import { RichMarkdown } from "@/features/markdown/RichMarkdown";
 import { wrapMarkdownTable } from "@/features/markdown/markdownTable";
 import { renderMarkdown } from "@/features/markdown/renderMarkdown";
 import {
@@ -60,7 +60,7 @@ function previewButton(text: string) {
 
 function chatButton(text: string, onError?: (error: unknown) => void) {
   const view = render(() => (
-    <ChatMarkdown text={`\`\`\`text\n${text}\n\`\`\``} onError={onError} />
+    <RichMarkdown text={`\`\`\`text\n${text}\n\`\`\``} onError={onError} />
   ));
   return view.getByRole("button", { name: "Copy code" });
 }

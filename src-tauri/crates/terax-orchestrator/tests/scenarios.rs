@@ -1264,7 +1264,7 @@ fn typed_claude_caps_and_batches_at_stop() {
             step(&mut s, finish(&child.id, false));
         }
         let (message, text) = s.stop_message(&agent.id).unwrap();
-        assert_eq!(text.matches("through Terax").count(), 2);
+        assert_eq!(text.matches("through Warp_Alt").count(), 2);
         step(
             &mut s,
             Input::StopDelivery {

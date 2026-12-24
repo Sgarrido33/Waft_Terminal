@@ -55,7 +55,7 @@ impl Endpoint {
             allowed: Default::default(),
         };
         let result=connection.rpc("initialize",json!({
-            "clientInfo":{"name":"terax","title":"Terax","version":env!("CARGO_PKG_VERSION")},
+            "clientInfo":{"name":"terax","title":"Warp_Alt","version":env!("CARGO_PKG_VERSION")},
             "capabilities":{"experimentalApi":false}
         })).await?;
         let version = protocol::version(&result)?;

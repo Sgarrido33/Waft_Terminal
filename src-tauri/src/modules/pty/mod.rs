@@ -18,7 +18,6 @@ pub(crate) mod shell_init;
 mod terminal_colors;
 #[cfg(unix)]
 mod unix_reader;
-pub(crate) mod voice_key;
 mod wake;
 mod wire;
 
@@ -53,19 +52,13 @@ pub struct PaneTarget {
 
 pub struct PtyState {
     sessions: RwLock<HashMap<u32, Arc<Session>>>,
-    pending_opens: Mutex<HashMap<u32, PendingOpen>>,
+    pending_opens: Mutex<HashMap<u32, Arc<str>>>,
     // Starts at 1 so freshly-handed-out ids are never 0, which the frontend
     // sometimes treats as "unset". Increments monotonically; never reused.
     next_id: AtomicU32,
     hub: Hub,
-    voice: voice_key::Voice,
     /// Resolved from the app's config on the first `terax-pty` request.
     origins: OnceLock<gate::AllowedOrigins>,
-}
-
-struct PendingOpen {
-    owner: Arc<str>,
-    pane_id: Option<u32>,
 }
 
 impl Default for PtyState {
@@ -75,7 +68,6 @@ impl Default for PtyState {
             pending_opens: Mutex::new(HashMap::new()),
             next_id: AtomicU32::new(1),
             hub: Hub::new(),
-            voice: Default::default(),
             origins: OnceLock::new(),
         }
     }
@@ -95,14 +87,13 @@ impl PtyState {
         &self,
         id: u32,
         owner: Arc<str>,
-        pane_id: Option<u32>,
         is_live: impl FnOnce() -> bool,
     ) -> Result<(), String> {
         let mut pending = self.pending_opens.lock().unwrap();
         if !is_live() {
             return Err("PTY owner is unavailable".into());
         }
-        pending.insert(id, PendingOpen { owner, pane_id });
+        pending.insert(id, owner);
         Ok(())
     }
 
@@ -293,10 +284,6 @@ impl PtyState {
             .flatten()
             .is_some_and(|tail| claude_prompt(&tail))
     }
-    pub(crate) fn pane_pty(&self, owner: &str, pane_id: u32) -> Option<u32> {
-        Self::latest_pane(&self.sessions.read().unwrap(), pane_id, Some(owner)).map(|(id, _)| id)
-    }
-
     pub(crate) fn owned_tail(
         &self,
         owner: &str,
@@ -330,39 +317,6 @@ impl PtyState {
             let _ = session;
             Err("Terminal scrollback requires native terminal support".into())
         }
-    }
-
-    pub(crate) fn close_owned_pane(&self, owner: &str, pane_id: u32) {
-        let owned: Vec<_> = {
-            let mut pending = self.pending_opens.lock().unwrap();
-            pending.retain(|_, open| open.owner.as_ref() != owner || open.pane_id != Some(pane_id));
-            self.sessions
-                .write()
-                .unwrap()
-                .extract_if(|_, session| {
-                    session.owner.as_ref() == owner && session.pane_id == Some(pane_id)
-                })
-                .collect()
-        };
-        for (id, session) in owned {
-            self.hub.submit(Command::Unregister { id });
-            reap(id, session, "provisional agent closed");
-        }
-    }
-
-    pub(crate) async fn write_owned(
-        &self,
-        owner: &str,
-        pane_id: u32,
-        expected_pty: u32,
-        bytes: Vec<u8>,
-        cancel: tokio::sync::watch::Receiver<bool>,
-    ) -> Result<(), String> {
-        let session = Self::latest_pane(&self.sessions.read().unwrap(), pane_id, Some(owner))
-            .filter(|(id, _)| *id == expected_pty)
-            .map(|(_, session)| Arc::clone(session))
-            .ok_or("agent terminal is no longer available")?;
-        session.queue_write(bytes, Some(cancel)).await
     }
 
     /// A close plan uses the newest live session for a leaf, just as the terminal view does.
@@ -400,7 +354,7 @@ impl PtyState {
         self.pending_opens
             .lock()
             .unwrap()
-            .retain(|_, open| open.owner.as_ref() != label);
+            .retain(|_, open| open.as_ref() != label);
         for session in self.sessions.read().unwrap().values() {
             if &*session.owner == label {
                 session.close_output();
@@ -413,7 +367,7 @@ impl PtyState {
             self.pending_opens
                 .lock()
                 .unwrap()
-                .retain(|_, open| open.owner.as_ref() != label);
+                .retain(|_, open| open.as_ref() != label);
             let mut sessions = self.sessions.write().unwrap();
             sessions
                 .extract_if(|_, session| &*session.owner == label)
@@ -431,7 +385,7 @@ impl PtyState {
     pub fn destroy_webview(&self, label: &str) {
         let owned: Vec<(u32, Arc<Session>)> = {
             let mut pending = self.pending_opens.lock().unwrap();
-            pending.retain(|_, open| open.owner.as_ref() != label);
+            pending.retain(|_, open| open.as_ref() != label);
             self.hub.submit(Command::RemoveWebview {
                 label: Arc::from(label),
             });
@@ -557,7 +511,7 @@ pub async fn pty_open(
     let control_app = app.clone();
     let owner: Arc<str> = Arc::from(webview.label());
     let begin = || {
-        state.begin_open(id, owner.clone(), pane_id, || {
+        state.begin_open(id, owner.clone(), || {
             app.get_webview_window(&owner).is_some()
         })
     };

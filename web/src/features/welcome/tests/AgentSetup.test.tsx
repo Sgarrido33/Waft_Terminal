@@ -113,7 +113,7 @@ it("shows what will change, writes it on the press only, and says what is ready"
   await waitFor(() =>
     expect(states()).toEqual([
       "Set up",
-      "Approve the Terax hooks when Codex asks",
+      "Approve the Warp_Alt hooks when Codex asks",
     ]),
   );
   expect(answers()).toEqual([]);

@@ -15,7 +15,7 @@ impl Ledger {
             .live
             .get(key)
             .filter(|a| a.checked && a.working.is_some())
-            .ok_or_else(|| error(Code::CallerUnknown, "Expected a working Terax session"))?;
+            .ok_or_else(|| error(Code::CallerUnknown, "Expected a working Warp_Alt session"))?;
         let turn = session.turn;
         let lead = session.lead.clone();
         let project = session.project.clone();

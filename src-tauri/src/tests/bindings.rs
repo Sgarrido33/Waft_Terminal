@@ -12,8 +12,7 @@ fn typescript_bindings_match() {
             commands
                 .functions
                 .extend(specta::function::collect_functions![
-                    crate::modules::state_stream::state_stream_open,
-                    crate::modules::ai::ai_start_turn
+                    crate::modules::state_stream::state_stream_open
                 ](types));
             commands
         }),
@@ -38,17 +37,11 @@ fn typescript_bindings_match() {
         .typ::<terax_state::explorer::Meta>()
         .typ::<terax_state::scm::ScmSummary>()
         .typ::<terax_state::scm::ScmFile>()
-        .typ::<crate::modules::notices::Notice>()
-        .typ::<terax_state::updater::UpdaterSnapshot>();
+        .typ::<crate::modules::notices::Notice>();
     let settings = tauri_specta::Builder::new()
-        .typ::<crate::modules::settings::library::AssistantLibrarySnapshot>()
         .commands(super::settings_commands());
     check_export(main, "bindings.ts");
     check_export(settings, "settingsBindings.ts");
-    check_export(
-        tauri_specta::Builder::new().commands(super::chat_commands()),
-        "chatBindings.ts",
-    );
     check_export(
         tauri_specta::Builder::new().commands(super::editor_commands()),
         "editorBindings.ts",

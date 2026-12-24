@@ -164,7 +164,7 @@ export function AlertsLine(props: {
   return (
     <Line
       label="Alerts"
-      text="Tells Terax when it needs you or is done. New sessions only."
+      text="Tells Warp_Alt when it needs you or is done. New sessions only."
       error={error()}
     >
       <Switch
@@ -254,7 +254,7 @@ export function UsageLimitsLine(props: { review(): Promise<unknown> }) {
         label="Usage limits"
         text={
           state() === "theirs"
-            ? "You already use a status line in Claude, so Terax leaves it alone."
+            ? "You already use a status line in Claude, so Warp_Alt leaves it alone."
             : undefined
         }
         error={error()}

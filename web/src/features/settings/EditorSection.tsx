@@ -85,7 +85,7 @@ export function EditorSection() {
             description={
               prefs().editorFormatter === "lsp"
                 ? "The language server formats before the file is written."
-                : "Runs on the saved file. Terax looks for it on your PATH."
+                : "Runs on the saved file. Warp_Alt looks for it on your PATH."
             }
           />
           <Show when={usesCustom()}>

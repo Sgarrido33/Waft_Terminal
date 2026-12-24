@@ -178,7 +178,7 @@ fn two_workers_cannot_forge_change_or_reuse_sessions_after_restart() {
         .result
         .unwrap();
     assert_eq!(reply["decision"], "block");
-    assert_eq!(reply["reason"], format!("[Terax {busy}] do next"));
+    assert_eq!(reply["reason"], format!("[Warp_Alt {busy}] do next"));
     assert_eq!(
         d.with(|c| Ok(c.state.delivery(&busy))).unwrap(),
         Some(Delivery::Sent)
@@ -224,7 +224,7 @@ fn two_workers_cannot_forge_change_or_reuse_sessions_after_restart() {
             &ta,
             A,
             "UserPromptSubmit",
-            json!({"prompt":format!("[Terax {next}] later")})
+            json!({"prompt":format!("[Warp_Alt {next}] later")})
         )
         .ok
     );
@@ -855,7 +855,7 @@ fn idle_pty_requires_bracketed_submission_and_detaches_after_ack() {
         .ok
     );
     let mid = send(&d, &id, "hello");
-    let prompt = format!("[Terax {mid}] hello");
+    let prompt = format!("[Warp_Alt {mid}] hello");
     let wire = format!("\x1b[200~{prompt}\x1b[201~\r");
     let runner = scripted(
         cwd,

@@ -17,7 +17,6 @@ type Options = {
   disposeLeaves?(ids: number[]): void;
   activeTab: () => Tab | null | undefined;
   root: () => string | null | undefined;
-  assistantVisible: () => boolean;
   visiblePaneIds?: () => readonly number[] | undefined;
   activateAgent: (notification: AgentNotification) => void | Promise<void>;
 };
@@ -35,7 +34,7 @@ function windowTitle(
   const label = cwd ? basename(cwd) : tab?.title;
   return project && label && project !== label
     ? `${project} — ${label}`
-    : project || label || "Terax";
+    : project || label || "Warp_Alt";
 }
 
 function sameIds(a: readonly number[], b: readonly number[]) {
@@ -105,7 +104,7 @@ export function createWindowLifecycle(options: Options) {
         windowFocused: focused(),
         visibleLeaves: leaves,
         focusedLeaf: active !== null && leaves.includes(active) ? active : null,
-        assistantVisible: documentVisible() && options.assistantVisible(),
+        assistantVisible: false,
       };
     },
     {

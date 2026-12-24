@@ -102,7 +102,7 @@ async function handleRequest(
   if (tabId === null)
     throw new RequestError(
       "open_failed",
-      "Terax could not create an editor tab",
+      "Warp_Alt could not create an editor tab",
     );
   if (line !== undefined) navigate(tabId, line, focus);
   return {

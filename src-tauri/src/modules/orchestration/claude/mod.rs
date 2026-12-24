@@ -88,7 +88,7 @@ pub(super) fn live(a: &OrchAgent) -> bool {
 const RETRY: Duration = Duration::from_secs(60);
 
 /// Start Claude, and keep trying while workers wait for it. It can be missing
-/// or half updated right when Terax opens. None once Terax drops the bridge.
+/// or half updated right when Warp_Alt opens. None once Warp_Alt drops the bridge.
 fn connect<T>(
     driver: &Driver,
     rx: &mpsc::Receiver<Work>,
@@ -191,7 +191,7 @@ impl Bridge {
                     let binary = lsp::env::resolve_binary("claude").ok_or_else(|| {
                         error(
                             Code::NotInstalled,
-                            "Terax cannot find Claude on this computer.",
+                            "Warp_Alt cannot find Claude on this computer.",
                         )
                     })?;
                     let runner = launch::Runner {

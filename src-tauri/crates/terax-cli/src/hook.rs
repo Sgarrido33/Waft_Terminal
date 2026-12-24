@@ -48,7 +48,7 @@ const STATUS_TIMEOUTS: Timeouts = Timeouts {
     io: Duration::from_millis(500),
 };
 
-/// Terax context a hook inherits from the shell that started the agent.
+/// Warp_Alt context a hook inherits from the shell that started the agent.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HookEnvironment {
     pub pane_id: u32,
@@ -57,13 +57,13 @@ pub struct HookEnvironment {
     pub decision_secs: u32,
     pub wait_enabled: bool,
     pub debug: bool,
-    /// Where the running Terax of this build says how to reach it. Claude can
-    /// keep a session going after the Terax that started it has closed.
+    /// Where the running Warp_Alt of this build says how to reach it. Claude can
+    /// keep a session going after the Warp_Alt that started it has closed.
     pub bridge: Option<PathBuf>,
 }
 
 impl HookEnvironment {
-    /// `None` when this process is not inside a Terax pane, which makes the
+    /// `None` when this process is not inside a Warp_Alt pane, which makes the
     /// hook inert in every other terminal.
     pub fn from_lookup(get: impl Fn(&str) -> Option<String>) -> Option<Self> {
         let pane_id = get("TERAX_PANE_ID")?.trim().parse::<u32>().ok()?;
@@ -134,7 +134,7 @@ pub fn main(args: &[OsString]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Sends the numbers of one status line run. Nothing to report, no Terax and
+/// Sends the numbers of one status line run. Nothing to report, no Warp_Alt and
 /// no answer all end the same way: quietly.
 fn status(environment: Option<&HookEnvironment>, stdin: Box<dyn Read + Send>) -> Option<()> {
     let environment = environment?;
@@ -166,7 +166,7 @@ fn status(environment: Option<&HookEnvironment>, stdin: Box<dyn Read + Send>) ->
             pane_id: Some(environment.pane_id),
         },
     };
-    // Terax checks the live peer, so stay until it has answered.
+    // Warp_Alt checks the live peer, so stay until it has answered.
     send(
         environment,
         &endpoint.address,
@@ -180,7 +180,7 @@ fn status(environment: Option<&HookEnvironment>, stdin: Box<dyn Read + Send>) ->
 }
 
 fn wake_exit(text: Option<String>, err: &mut dyn Write) -> ExitCode {
-    if let Some(text) = text.filter(|s| s.starts_with("[Terax ") && s.len() <= 33 * 1024) {
+    if let Some(text) = text.filter(|s| s.starts_with("[Warp_Alt ") && s.len() <= 33 * 1024) {
         if writeln!(err, "{text}").and_then(|_| err.flush()).is_ok() {
             return ExitCode::from(2);
         }
@@ -188,7 +188,7 @@ fn wake_exit(text: Option<String>, err: &mut dyn Write) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// Delivers one agent hook to Terax and prints what the agent expects on
+/// Delivers one agent hook to Warp_Alt and prints what the agent expects on
 /// stdout. Never fails the agent: every problem degrades to `{}`.
 pub fn run(
     args: &[OsString],
@@ -218,7 +218,7 @@ fn worker(args: &[OsString], path: &std::path::Path, stdin: Box<dyn Read + Send>
     let initial = event == "UserPromptSubmit"
         && original["prompt"] == launch["marker"]
         && launch["marker"].is_string();
-    let withheld = || serde_json::json!({"decision":"block","reason":"Terax could not verify this launch. The task was withheld. Check Agents before retrying."});
+    let withheld = || serde_json::json!({"decision":"block","reason":"Warp_Alt could not verify this launch. The task was withheld. Check Agents before retrying."});
     let confirmed = if initial {
         // The hook can run before --bg reports a sandbox failure. Wait outside
         // the host, then verify the worker again in case Stop raced the launch.
@@ -368,7 +368,7 @@ fn deliver(
     environment: Option<&HookEnvironment>,
     stdin: Box<dyn Read + Send>,
 ) -> Result<String, String> {
-    let environment = environment.ok_or("not inside a Terax pane")?;
+    let environment = environment.ok_or("not inside a Warp_Alt pane")?;
     let (agent, event) = parse_args(args)?;
     let wake = agent == AgentName::Claude && event == "wait";
 
@@ -389,7 +389,7 @@ fn deliver(
         }
         if event == "UserPromptSubmit" {
             if let Some(text) = original["prompt"].as_str().filter(|s| {
-                (s.starts_with("[Terax ")
+                (s.starts_with("[Warp_Alt ")
                     || s.starts_with(terax_control_protocol::hook::REWAKE_PREFIX))
                     && s.len() <= 36 * 1024
             }) {
@@ -458,7 +458,7 @@ fn deliver(
         let reason = response
             .error
             .map_or_else(|| "rejected".to_string(), |error| error.code);
-        return Err(format!("Terax rejected the hook: {reason}"));
+        return Err(format!("Warp_Alt rejected the hook: {reason}"));
     }
     if agent == AgentName::Claude && event == "Stop" {
         if let Some(reason) = response.result.as_ref().and_then(|v| v["block"].as_str()) {
@@ -473,8 +473,8 @@ fn deliver(
         .unwrap_or_else(|| NO_DECISION_OUTPUT.to_string()))
 }
 
-/// Sends to the Terax that opened the pane. When that one is gone, or no longer
-/// knows the pane, the running Terax decides where the session is now. It
+/// Sends to the Warp_Alt that opened the pane. When that one is gone, or no longer
+/// knows the pane, the running Warp_Alt decides where the session is now. It
 /// verifies this process itself: the old pane is not even mentioned.
 fn send(
     environment: &HookEnvironment,
@@ -494,7 +494,7 @@ fn send(
         return last;
     };
     let running = crate::mcp::running(bridge);
-    // A Terax that did not answer may still have understood.
+    // A Warp_Alt that did not answer may still have understood.
     for endpoint in running
         .into_iter()
         .filter(|e| same || e.address != address)

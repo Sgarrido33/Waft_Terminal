@@ -134,7 +134,7 @@ function InstallPill(props: {
             {props.preset.name} language server
           </div>
           <p class="mb-2 text-muted-foreground">
-            Terax found no{" "}
+            Warp_Alt found no{" "}
             <code class="text-foreground">{props.preset.command}</code> on your
             PATH. Install it, then check again:
           </p>

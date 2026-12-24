@@ -2,13 +2,11 @@ import { WindowControls } from "@/app/WindowControls";
 import { IS_MAC, USE_CUSTOM_WINDOW_CONTROLS } from "@/core/platform";
 import { Icon } from "@/ui/Icon";
 import {
-  AiMagicIcon,
   ChatBotIcon,
   ComputerTerminal01Icon,
   FolderGitIcon,
   Notification03Icon,
   PaintBoardIcon,
-  PlugIcon,
   Settings01Icon,
   Shield01Icon,
   SourceCodeIcon,
@@ -113,20 +111,6 @@ const pages = {
     icon: Settings01Icon,
     section: lazy(() =>
       import("./GeneralSection").then((m) => ({ default: m.GeneralSection })),
-    ),
-  },
-  assistant: {
-    icon: AiMagicIcon,
-    section: lazy(() =>
-      import("./AssistantSection").then((m) => ({
-        default: m.AssistantSection,
-      })),
-    ),
-  },
-  models: {
-    icon: PlugIcon,
-    section: lazy(() =>
-      import("./ModelsSection").then((m) => ({ default: m.ModelsSection })),
     ),
   },
 } satisfies Record<PageId, unknown>;

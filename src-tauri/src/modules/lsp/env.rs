@@ -44,7 +44,7 @@ pub fn resolve_binary(command: &str) -> Option<PathBuf> {
     resolve(command, Duration::MAX)
 }
 
-/// Also finds what was installed since Terax opened.
+/// Also finds what was installed since Warp_Alt opened.
 pub fn resolve_new_binary(command: &str) -> Option<PathBuf> {
     resolve(command, AGAIN)
 }
@@ -71,7 +71,7 @@ fn find(command: &str) -> Option<PathBuf> {
 
 /// Adds the folders only an interactive shell knows, unless that was done less
 /// than `fresh` ago. Only its PATH is taken: other variables of an interactive
-/// shell, such as keys, are not for programs that Terax starts.
+/// shell, such as keys, are not for programs that Warp_Alt starts.
 fn look_further(fresh: Duration) {
     static LAST: Mutex<Option<Instant>> = Mutex::new(None);
     let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);

@@ -467,7 +467,7 @@ pub(super) fn unsaved(app: &AppHandle) -> bool {
     peek(app, |rt| rt.engine.unsaved())
 }
 
-/// None when Terax cannot tell. The caller must then offer nothing.
+/// None when Warp_Alt cannot tell. The caller must then offer nothing.
 pub(super) fn is_worker(app: &AppHandle, key: &str) -> Option<bool> {
     run(app, |rt| {
         Ok(rt.engine.state.worker_sessions().contains(key, now()))
@@ -504,7 +504,7 @@ pub(crate) async fn orch_continue(
     webview: tauri::Webview,
     agent: String,
 ) -> std::result::Result<u32, String> {
-    const GONE: &str = "Terax cannot find this session any more.";
+    const GONE: &str = "Warp_Alt cannot find this session any more.";
     if webview.label() != "main" {
         return Err(GONE.into());
     }

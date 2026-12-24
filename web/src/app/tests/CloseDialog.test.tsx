@@ -142,7 +142,7 @@ it.each([
   },
   {
     target: { kind: "window" },
-    title: "Quit Terax?",
+    title: "Quit Warp_Alt?",
     dirty: [9],
     busy: [12],
     message: "Quitting now ends this",

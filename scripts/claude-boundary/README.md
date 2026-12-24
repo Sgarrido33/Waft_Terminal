@@ -22,7 +22,7 @@ No-model checks:
 See [Claude worker boundary](../../docs/architecture/claude-worker-boundary.md).
 `containment.py --run-haiku` is the owner-run paid native test using exported Rust
 settings. The earlier probe below remains a regression witness for Claude's own
-initialization behavior; Terax now checks prerequisites and visible launch errors.
+initialization behavior; Warp_Alt now checks prerequisites and visible launch errors.
 
 ## Historical startup probe (brief 176)
 

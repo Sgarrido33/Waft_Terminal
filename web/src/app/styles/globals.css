@@ -520,15 +520,6 @@ html *::-webkit-scrollbar {
   animation: terax-tab-in var(--dur-base) var(--ease-premium);
 }
 
-/* Long AI chats: older messages skip layout and paint while off screen.
- * `auto` in contain-intrinsic-size makes the browser remember each message's
- * last rendered height, so the inline estimate only applies to messages that
- * have never been on screen. The newest messages opt out (see AiChat). */
-.terax-chat-item {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 96px;
-}
-
 /* File icons load lazily; a slot that was blank at mount fades its icon in. */
 @keyframes terax-icon-in {
   from {

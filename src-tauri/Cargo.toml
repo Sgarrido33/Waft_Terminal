@@ -1,15 +1,14 @@
 [package]
 name = "terax"
-version = "1.0.1"
-description = "Terax — an open-source AI-native terminal emulator"
-authors = ["crynta"]
+version = "0.1.0"
+description = "Warp_Alt, a light terminal for AI coding agents, based on Terax"
+authors = ["Sgarrido33", "Crynta (Terax)"]
 license = "Apache-2.0"
 edition = "2021"
 default-run = "terax"
 
 [workspace]
 members = [
-    "crates/terax-ai",
     "crates/terax-cli",
     "crates/terax-control-protocol",
     "crates/terax-orchestrator",
@@ -17,11 +16,11 @@ members = [
     "crates/terax-vt",
     "crates/terax-vt-sys",
 ]
-default-members = [".", "crates/terax-ai", "crates/terax-cli", "crates/terax-control-protocol", "crates/terax-orchestrator", "crates/terax-state"]
+default-members = [".", "crates/terax-cli", "crates/terax-control-protocol", "crates/terax-orchestrator", "crates/terax-state"]
 resolver = "2"
 
 [workspace.package]
-version = "1.0.1"
+version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 
@@ -62,7 +61,6 @@ getrandom = "0.4"
 percent-encoding = "2"
 http-range = "0.1"
 memchr = "2"
-terax-ai = { path = "crates/terax-ai" }
 terax-control-protocol = { path = "crates/terax-control-protocol", features = ["specta"] }
 terax-orchestrator = { path = "crates/terax-orchestrator" }
 terax-state = { path = "crates/terax-state" }
@@ -86,16 +84,6 @@ tauri-plugin-os = "2"
 tauri-plugin-store = "2"
 tauri-plugin-process = "2"
 tauri-plugin-notification = "2"
-# One reqwest for the whole app: tauri-plugin-updater already pulls 0.13 with
-# the platform verifier. `rustls-no-provider` + the explicit ring provider below
-# keep it to a single TLS stack and no aws-lc.
-reqwest = { version = "0.13", default-features = false, features = [
-	"rustls-no-provider",
-	"http2",
-	"stream",
-] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-bytes = "1"
 base64 = "0.23"
 sha2 = "0.10"
 futures-util = { version = "0.3", features = ["sink"] }
@@ -123,26 +111,15 @@ libc = "0.2"
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-keyring = { version = "3.6", default-features = false, features = [
-	"apple-native",
-] }
 objc2 = { version = "0.6", features = ["exception"] }
 block2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSAlert", "NSApplication", "NSColor", "NSPasteboard", "NSPasteboardItem", "NSWindow", "NSWorkspace", "NSRunningApplication", "libc"] }
 objc2-foundation = { version = "0.3", features = ["NSArray", "NSBundle", "NSError", "NSLocale", "NSObjCRuntime", "NSOperation", "NSProcessInfo", "NSSet", "NSURL", "NSString", "NSUserDefaults", "NSValue"] }
-objc2-speech = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-avf-audio", "SFSpeechRecognitionMetadata", "SFSpeechRecognitionRequest", "SFSpeechRecognitionResult", "SFSpeechRecognitionTask", "SFSpeechRecognizer", "SFTranscription"] }
-objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioBuffer", "AVAudioFormat", "AVAudioTypes"] }
 fsevent-sys = "4.1"
 window-vibrancy = "0.8"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-keyring = { version = "3.6", default-features = false, features = [
-	"windows-native",
-] }
 window-vibrancy = "0.8"
-# The OS-level proxy setting (registry) is read by reqwest only with this
-# feature, and the previous reqwest honoured it unconditionally on Windows.
-reqwest = { version = "0.13", default-features = false, features = ["system-proxy"] }
 windows-sys = { version = "0.101", features = [
 	"Wdk_Foundation",
 	"Wdk_Storage_FileSystem",
@@ -173,7 +150,6 @@ gtk = "0.18"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-autostart = "2"
-tauri-plugin-updater = "2"
 tauri-plugin-window-state = "2"
 
 [profile.dev]

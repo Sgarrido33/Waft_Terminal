@@ -143,7 +143,9 @@ it("shows the engine's number and opens the list by click or shortcut", async ()
   expect(view.queryByText("11")).toBeNull();
   bell.click();
   flush();
-  expect(await screen.findByText("Nothing needs you in Terax")).toBeDefined();
+  expect(
+    await screen.findByText("Nothing needs you in Warp_Alt"),
+  ).toBeDefined();
   bell.click();
   flush();
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

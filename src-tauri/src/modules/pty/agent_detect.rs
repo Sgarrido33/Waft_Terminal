@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -33,9 +33,9 @@ const DEFAULT_AGENTS: &[&str] = &["claude", "codex", "gemini", "agy", "pi", "ope
 /// Extensions a launcher shim or native binary carries on Windows.
 const LAUNCHER_EXTENSIONS: &[&str] = &[".exe", ".cmd", ".bat", ".ps1", ".com"];
 
-// OSC 777 marker older agent hooks emit. Legacy 3-field `notify;Terax;<event>`
-// (Claude) or 4-field `notify;Terax;<agent>;<event>` (Codex/Gemini/Pi).
-const TERAX_MARKER: &[u8] = b"notify;Terax;";
+// OSC 777 marker older agent hooks emit. Legacy 3-field `notify;Warp_Alt;<event>`
+// (Claude) or 4-field `notify;Warp_Alt;<agent>;<event>` (Codex/Gemini/Pi).
+const TERAX_MARKER: &[u8] = b"notify;Warp_Alt;";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum State {
@@ -188,7 +188,6 @@ pub struct AgentLink {
     hooked: AtomicBool,
     waiting: AtomicBool,
     working: AtomicBool,
-    asked: AtomicU32,
 }
 
 #[derive(Default, Clone)]
@@ -229,15 +228,6 @@ impl AgentLink {
     /// state hints are redundant from then on.
     pub fn is_hooked(&self) -> bool {
         self.hooked.load(Ordering::Acquire)
-    }
-
-    /// A permission or a question opened.
-    pub fn ask(&self) {
-        self.asked.fetch_add(1, Ordering::AcqRel);
-    }
-
-    pub(super) fn asked(&self) -> u32 {
-        self.asked.load(Ordering::Acquire)
     }
 
     #[cfg(test)]

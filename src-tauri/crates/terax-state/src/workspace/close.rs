@@ -48,23 +48,23 @@ pub enum LossKind {
     Working,
     /// An agent that waits for the person to decide.
     Waiting,
-    /// An open agent that Terax could not continue later.
+    /// An open agent that Warp_Alt could not continue later.
     Session,
     Process,
     /// Unsaved changes in an editor.
     File,
-    /// The Terax assistant is answering.
+    /// The Warp_Alt assistant is answering.
     Answer,
     /// Results that wait for room on the disk.
     Unsaved,
 }
 
-/// One thing that ends for good when Terax quits.
+/// One thing that ends for good when Warp_Alt quits.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Loss {
     pub kind: LossKind,
-    /// A title, a program or a file, when Terax knows one.
+    /// A title, a program or a file, when Warp_Alt knows one.
     pub name: Option<String>,
     /// The agent, such as "claude".
     pub agent: Option<String>,

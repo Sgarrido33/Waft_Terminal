@@ -209,7 +209,7 @@ impl ReplyContext {
         if self.manual {
             "Background results stay queued. Use agent_read when ready or agent_wait if blocked. Do not poll."
         } else {
-            "Terax attempts to notify the lead when ready. Continue working or use agent_wait if blocked. Do not poll."
+            "Warp_Alt attempts to notify the lead when ready. Continue working or use agent_wait if blocked. Do not poll."
         }
     }
 }

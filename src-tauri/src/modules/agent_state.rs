@@ -208,25 +208,6 @@ pub(super) fn open_agents(
     (agents, owner.agents.summary().local.is_some())
 }
 
-/// Claude in this pane: its folder, and whether it waits for an answer.
-pub(super) fn claude_in(app: &AppHandle, pty: u32) -> Option<(Option<String>, bool)> {
-    use terax_state::agents::reducer::WaitingReason::{Elicitation, Input, Permission};
-    let service = app.state::<AgentService>();
-    let registry = service.lock();
-    let agent = registry
-        .windows
-        .values()
-        .flat_map(|window| window.agents.session_panes())
-        .map(|(agent, _, _)| agent)
-        .find(|agent| agent.pty_id == pty)
-        .filter(|agent| {
-            agent.state != AgentState::Exited && agent.agent.eq_ignore_ascii_case("claude")
-        })?;
-    let asks = !agent.pending_permissions.is_empty()
-        || matches!(agent.waiting_reason, Some(Permission | Input | Elicitation));
-    Some((agent.cwd.clone(), asks))
-}
-
 /// The pane of an open agent, and its session once that is proven.
 fn running_in(agents: &WindowAgents, pty: u32) -> Option<(u32, Option<String>)> {
     let (agent, _, _) = agents.session_panes().find(|(a, _, _)| a.pty_id == pty)?;
@@ -248,7 +229,7 @@ fn pane_session(
 ) -> Option<(u32, PaneSession)> {
     match (before, after) {
         (Some((leaf, _)), None) if closed => Some((leaf, PaneSession::Interrupted)),
-        // Terax ends every shell when it quits. That is not the person leaving.
+        // Warp_Alt ends every shell when it quits. That is not the person leaving.
         (Some(_), None) if quitting => None,
         (Some((leaf, _)), None) => Some((leaf, PaneSession::Left)),
         (_, Some((leaf, Some(key)))) if !closed => Some((leaf, PaneSession::Running(key))),

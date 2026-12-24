@@ -116,11 +116,6 @@ const SHORTCUT_META: Omit<Shortcut, "defaultBindings">[] = [
     group: "Panes",
   },
   {
-    id: "voice.toggle",
-    label: "Dictate",
-    group: "General",
-  },
-  {
     id: "agents.focus",
     label: "Go to agents",
     group: "Panes",
@@ -129,11 +124,6 @@ const SHORTCUT_META: Omit<Shortcut, "defaultBindings">[] = [
     id: "review.toggle",
     label: "Review changes",
     group: "Panes",
-  },
-  {
-    id: "terminal.toggleInput",
-    label: "Toggle Shell / AI input",
-    group: "Terminal",
   },
   {
     id: "blocks.prev",
@@ -190,19 +180,9 @@ const SHORTCUT_META: Omit<Shortcut, "defaultBindings">[] = [
     group: "Search",
   },
   {
-    id: "ai.toggle",
-    label: "Ask Terax",
-    group: "AI",
-  },
-  {
-    id: "ai.askSelection",
-    label: "Ask Terax about selection",
-    group: "AI",
-  },
-  {
     id: "agent.focusAttention",
     label: "Open For you",
-    group: "AI",
+    group: "Agents",
   },
   {
     id: "sidebar.toggle",
@@ -257,11 +237,6 @@ const SHORTCUT_META: Omit<Shortcut, "defaultBindings">[] = [
     group: "Editor",
   },
   {
-    id: "editor.aiComplete",
-    label: "Trigger AI completion",
-    group: "Editor",
-  },
-  {
     id: "editor.codeComplete",
     label: "Trigger code completion",
     group: "Editor",
@@ -286,7 +261,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   "Terminal",
   "View",
   "Search",
-  "AI",
+  "Agents",
   "Editor",
 ];
 

@@ -246,7 +246,7 @@ impl Ledger {
                     .facts
                     .message
                     .as_deref()
-                    .is_some_and(|s| s.starts_with("[Terax msg"))
+                    .is_some_and(|s| s.starts_with("[Warp_Alt msg"))
         });
         let at = a.state_since;
         self.edit(&key, &project, at, |row| {

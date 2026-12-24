@@ -4,7 +4,7 @@ pub mod modules;
 #[cfg(target_os = "macos")]
 use modules::app_menu;
 use modules::{
-    agent, control, fs, git, history, lsp, net, pty, secrets, shell, vibrancy, workspace,
+    agent, control, fs, git, history, lsp, pty, shell, vibrancy, workspace,
 };
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -164,10 +164,10 @@ async fn open_settings_window(app: tauri::AppHandle, tab: Option<String>) -> Res
         .resizable(true)
         .visible(false);
 
-    // The owner keeps Settings above Terax at the normal window level.
+    // The owner keeps Settings above Warp_Alt at the normal window level.
     let main = app
         .get_webview_window("main")
-        .ok_or("Terax window closed")?;
+        .ok_or("Warp_Alt window closed")?;
     let builder = builder.parent(&main).map_err(|e| e.to_string())?;
 
     #[cfg(windows)]
@@ -304,10 +304,6 @@ command_group!(
         modules::palette::palette_record_use,
         modules::palette::palette_record_recent_file,
         modules::palette::palette_migrate_legacy,
-        modules::updater::updater_check_now,
-        modules::updater::updater_download_and_install,
-        modules::updater::updater_restart_now,
-        modules::updater::updater_dismiss,
         modules::state_stream::state_subscribe,
         modules::state_stream::state_unsubscribe,
         pty::pty_set_presentation,
@@ -318,22 +314,14 @@ command_group!(
         pty::pty_close_all,
         pty::pty_has_foreground_process,
         pty::pty_has_foreground_job,
-        pty::voice_key::voice_key_start,
-        pty::voice_key::voice_key_stop,
-        pty::voice_key::voice_key_ended,
         pty::pty_shell_name,
         pty::pty_session_shell,
         pty::pty_list_shells,
         fs::tree::list_subdirs,
         fs::tree::fs_read_dir,
         fs::file::fs_read_file,
-        fs::ai::ai_read_file,
-        fs::ai::ai_read_dir,
-        fs::ai::ai_grep,
-        fs::ai::ai_glob,
         fs::assets::asset_grant,
         fs::assets::asset_revoke,
-        fs::project_memory::fs_read_project_memory,
         fs::file::fs_write_file,
         fs::file::fs_stat,
         fs::file::fs_canonicalize,
@@ -443,31 +431,6 @@ command_group!(
         agent::agent_hooks_plan,
         agent::agent_hooks_apply,
         agent::agent_hooks_status,
-        secrets::secrets_get::<tauri::Wry>,
-        secrets::secrets_set::<tauri::Wry>,
-        secrets::secrets_delete::<tauri::Wry>,
-        secrets::secrets_get_all::<tauri::Wry>,
-        net::lm_ping,
-        net::ai_http_cancel,
-        net::ai_http_ack,
-        modules::ai::ai_approval_decision,
-        modules::ai::ai_cancel_turn,
-        modules::ai::ai_pending_plan,
-        modules::ai::ai_plan_decision,
-        modules::ai::ai_session_delete_conversation,
-        modules::ai_sessions::ai_session_list,
-        modules::ai_sessions::ai_session_load_conversation,
-        modules::ai_sessions::ai_session_rename,
-        modules::ai_sessions::ai_session_set_active,
-        modules::ai::storage::ai_todos_load,
-        modules::ai::storage::ai_todos_save,
-        modules::ai::storage::ai_snippets_load,
-        modules::ai::storage::ai_snippets_save,
-        modules::ai::storage::ai_profiles_load,
-        modules::ai::storage::ai_profiles_save,
-        modules::ai_sessions::ai_session_delete,
-        modules::ai_sessions::ai_session_finish_migration,
-        modules::ai_sessions::ai_session_prune_backup,
         history::history_suggest,
         history::history_commands,
         history::history_record,
@@ -479,27 +442,11 @@ command_group!(
 );
 
 command_group!(
-    chat_handler,
-    chat_commands,
-    [
-        modules::ai::voice::ai_voice_status,
-        modules::ai::voice::ai_transcribe_voice,
-        modules::ai::integrations::ai_generate_commit_message,
-        modules::ai::integrations::ai_complete_inline,
-        modules::ai::integrations::ai_cancel_inline,
-        modules::ai_sessions::ai_session_create,
-    ]
-);
-
-command_group!(
     settings_handler,
     settings_commands,
     [
         agent::setup::settings_agent_setup,
         agent::status_line::settings_claude_status_line,
-        modules::settings::library::settings_assistant_library,
-        modules::settings::settings_edit_endpoint,
-        modules::secrets::settings_key_masks::<tauri::Wry>,
     ]
 );
 
@@ -573,12 +520,8 @@ pub fn run() {
     let raw_handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
         pty::pty_write,
         lsp::lsp_spawn,
-        net::ai_http_stream,
-        modules::ai_sessions::ai_session_load,
-        modules::ai_sessions::ai_session_save,
     ];
 
-    let secrets_state = secrets::SecretsState::new(&context.config().identifier);
     let builder = tauri::Builder::default();
     #[cfg(feature = "native-vt")]
     let builder = builder.plugin(
@@ -598,7 +541,6 @@ pub fn run() {
         .on_menu_event(app_menu::handle_event);
     builder
         .plugin(tauri_plugin_process::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         // Skip restoring VISIBLE — frontend calls window.show() after first
         // paint so the user never sees a transparent window-shadow flash on
         // Windows/Linux.
@@ -630,14 +572,6 @@ pub fn run() {
                 if let Some(grants) = webview.try_state::<fs::assets::AssetGrants>() {
                     grants.revoke_owner(webview.label());
                 }
-                if let Some(resources) =
-                    webview.try_state::<modules::ai::tool_host::NativeToolResources>()
-                {
-                    resources.close_window(webview.label());
-                }
-                if let Some(state) = webview.try_state::<net::AiStreamState>() {
-                    state.cancel_window(webview.window().label());
-                }
                 if let Some(state) = webview.try_state::<lsp::LspState>() {
                     state.close_window(webview.label());
                 }
@@ -665,7 +599,6 @@ pub fn run() {
             _app.manage(SettingsStore::load(&_app.path().app_data_dir()?, publish)?);
             #[cfg(target_os = "macos")]
             modules::window_presentation::macos::install(_app.handle());
-            modules::updater::initialize(_app.handle());
             modules::notices::install(
                 _app.state::<modules::state_stream::StateStream>()
                     .publisher(),
@@ -694,7 +627,7 @@ pub fn run() {
                 .start(_app.handle().clone());
             modules::agent_state::initialize(&_app.state::<modules::state_stream::StateStream>());
             if let Err(error) = control::start(_app.handle().clone(), control_for_setup.clone()) {
-                log::warn!("could not start Terax control server: {error}");
+                log::warn!("could not start Warp_Alt control server: {error}");
             }
             #[cfg(target_os = "macos")]
             if let Some(main) = _app.get_webview_window("main") {
@@ -710,7 +643,6 @@ pub fn run() {
             }
             Ok(())
         })
-        .manage(modules::updater::Updater::default())
         .manage(modules::palette::PaletteState::default())
         .manage(modules::agent_state::AgentService::default())
         .manage(modules::orchestration::Service::default())
@@ -719,14 +651,9 @@ pub fn run() {
         .manage(modules::scm::ScmState::default())
         .manage(modules::github::Github::default())
         .manage(modules::state_stream::StateStream::default())
-        .manage(net::AiStreamState::default())
-        .manage(modules::ai::RuntimeState::default())
-        .manage(modules::ai::tool_host::NativeToolResources::default())
-        .manage(modules::ai_sessions::SessionFilesState::default())
         .manage(modules::window_presentation::WindowPresentationState::default())
         .manage(control_state)
         .manage(shell::ShellState::default())
-        .manage(secrets_state)
         .manage(fs::watch::FsWatchState::default())
         .manage(fs::assets::AssetGrants::default())
         .manage(git::watch::GitWatchState::default())
@@ -756,24 +683,13 @@ pub fn run() {
                 return bench_handler(invoke);
             }
             match invoke.message.command() {
-                "ai_session_load" | "ai_session_save" | "ai_http_stream" | "lsp_spawn"
-                | "pty_write" => raw_handler(invoke),
-                "ai_session_create"
-                | "ai_generate_commit_message"
-                | "ai_cancel_inline"
-                | "ai_complete_inline"
-                | "ai_voice_status"
-                | "ai_transcribe_voice" => chat_handler(invoke),
+                "lsp_spawn" | "pty_write" => raw_handler(invoke),
                 "settings_agent_setup"
-                | "settings_claude_status_line"
-                | "settings_assistant_library"
-                | "settings_edit_endpoint"
-                | "settings_key_masks" => settings_handler(invoke),
+                | "settings_claude_status_line" => settings_handler(invoke),
                 "fs_read_editor_file" | "fs_save_editor_file" | "fs_save_file_as" | "lsp_probe" => {
                     editor_handler(invoke)
                 }
                 "state_stream_open" => modules::state_stream::invoke_open(invoke),
-                "ai_start_turn" => modules::ai::invoke_start_turn(invoke),
                 _ => main_handler(invoke),
             }
         })
@@ -802,14 +718,6 @@ pub fn run() {
                     }
                     if let Some(grants) = app.try_state::<fs::assets::AssetGrants>() {
                         grants.revoke_owner(&label);
-                    }
-                    if let Some(resources) =
-                        app.try_state::<modules::ai::tool_host::NativeToolResources>()
-                    {
-                        resources.close_window(&label);
-                    }
-                    if let Some(state) = app.try_state::<net::AiStreamState>() {
-                        state.cancel_window(&label);
                     }
                     if let Some(state) = app.try_state::<lsp::LspState>() {
                         state.close_window(&label);

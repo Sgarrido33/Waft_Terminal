@@ -72,7 +72,6 @@ type Props = {
   onRevealInTerminal?(path: string): void;
   onOpenInSourceControl?(path: string): void;
   onOpenGitHistory?(path: string): void;
-  onAttachToAgent?(path: string): void;
   onPathRenamed?(
     from: string,
     to: string,
@@ -775,10 +774,6 @@ function Explorer(props: Props & { scope: Scope }) {
       item(menu.paths.length > 1 ? "Copy Files" : "Copy File", () =>
         copyFiles(menu.paths),
       );
-    if (menu.target && menu.paths.length <= 1 && props.onAttachToAgent) {
-      separator("Ask Terax");
-      item("Ask Terax About This", () => props.onAttachToAgent?.(path));
-    }
     if (!menu.target) item("Refresh", refresh);
     if (!menu.search && menu.paths.length) {
       separator("Delete actions");

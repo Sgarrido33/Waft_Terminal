@@ -1,4 +1,4 @@
-import { loadChatMarkdown } from "@/features/chat";
+import { loadRichMarkdown } from "@/features/markdown";
 import {
   createMemo,
   createSignal,
@@ -10,7 +10,7 @@ import {
 import type { ItemDoor } from "./door";
 import { readable } from "./lib/body";
 
-const ChatMarkdown = lazy(loadChatMarkdown, { export: "ChatMarkdown" });
+const RichMarkdown = lazy(loadRichMarkdown, { export: "RichMarkdown" });
 
 /** Text people wrote on GitHub. HTML never runs and nothing loads by itself. */
 export function Text(props: {
@@ -47,7 +47,7 @@ export function Text(props: {
         data-long={folded() && long() ? "" : undefined}
       >
         <Loading>
-          <ChatMarkdown text={text()} items={props.items} />
+          <RichMarkdown text={text()} items={props.items} />
         </Loading>
       </div>
       <Show when={props.short && (open() || long())}>

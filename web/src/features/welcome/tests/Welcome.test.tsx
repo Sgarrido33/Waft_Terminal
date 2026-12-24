@@ -66,7 +66,9 @@ const tour = async (name: string | RegExp) => {
 
 it("greets a new person and lets them choose the look", async () => {
   await show("new");
-  expect(screen.getByRole("dialog", { name: "Welcome to Terax" })).toBeTruthy();
+  expect(
+    screen.getByRole("dialog", { name: "Welcome to Warp_Alt" }),
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
   flush();
   expect(
@@ -75,17 +77,10 @@ it("greets a new person and lets them choose the look", async () => {
   expect(screen.queryByText("Solid 2")).toBeNull();
 });
 
-it("says after an update what 1.0 is built on", async () => {
-  await show("updated");
-  expect(screen.getByRole("dialog", { name: "Terax 1.0" })).toBeTruthy();
-  expect(screen.getByText("Native libghostty")).toBeTruthy();
-  expect(screen.queryByRole("radio")).toBeNull();
-});
-
 it("goes through the steps, back too, and is answered only at the end", async () => {
   await show("updated");
   press("Continue");
-  expect(screen.getByRole("dialog", { name: "What's new" })).toBeTruthy();
+  expect(screen.getByRole("dialog", { name: "What you can do" })).toBeTruthy();
   for (let part = 1; part < 6; part++) press("Continue");
   expect(
     screen.getByRole("tab", { name: /Keyboard/, selected: true }),
@@ -94,13 +89,13 @@ it("goes through the steps, back too, and is answered only at the end", async ()
   expect(screen.getByRole("dialog", { name: "Set up agents" })).toBeTruthy();
   fireEvent.keyDown(document.activeElement as Element, { key: "ArrowLeft" });
   flush();
-  expect(screen.getByRole("dialog", { name: "What's new" })).toBeTruthy();
+  expect(screen.getByRole("dialog", { name: "What you can do" })).toBeTruthy();
   expect(commands.settingsUpdate).not.toHaveBeenCalled();
   press("Agents");
   press("Later");
   expect(screen.getByRole("dialog", { name: "You are all set" })).toBeTruthy();
   expect(commands.settingsUpdate).not.toHaveBeenCalled();
-  press("Open Terax");
+  press("Open Warp_Alt");
   expect(commands.settingsUpdate).toHaveBeenCalledWith(
     { welcome: "seen" },
     true,
@@ -201,13 +196,13 @@ it("takes a change from the commit to the merge", async () => {
   expect(screen.getByRole("button", { name: "Commit" })).toBeTruthy();
 });
 
-it("ends with the places to find Terax", async () => {
+it("ends with the places to find Warp_Alt", async () => {
   await show("new");
   press("Ready");
-  press(/Star on GitHub/);
-  press(/Changelog/);
+  press(/Source code/);
+  press(/Based on Terax/);
   expect(vi.mocked(openUrl).mock.calls.flat()).toEqual([
+    "https://github.com/Sgarrido33/Warp_Alt",
     "https://github.com/crynta/terax-ai",
-    "https://terax.app/changelog",
   ]);
 });

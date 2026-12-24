@@ -15,7 +15,7 @@ type TerminalPathDrop = {
   clearTarget(): void;
 };
 
-type AuxiliaryKind = "chat" | "explorer" | "source-control" | "agents";
+type AuxiliaryKind = "explorer" | "source-control" | "agents";
 type PaneKind = Tab["kind"] | AuxiliaryKind;
 
 export type PaneContentData<K extends PaneKind = PaneKind> =
@@ -27,28 +27,21 @@ export type PaneContentData<K extends PaneKind = PaneKind> =
         visible: boolean;
         focused: boolean;
       }
-    : K extends "chat"
+    : K extends "explorer"
       ? {
           kind: K;
           visible: boolean;
-          attachment?: string;
-          consumeAttachment?(): void;
+          pathDrop?: TerminalPathDrop;
+          registerSearch?(focus: () => void): () => void;
         }
-      : K extends "explorer"
-        ? {
+      : K extends AuxiliaryKind
+        ? { kind: K; visible: boolean }
+        : {
             kind: K;
+            tab: Extract<Tab, { kind: K }>;
             visible: boolean;
-            pathDrop?: TerminalPathDrop;
-            registerSearch?(focus: () => void): () => void;
-          }
-        : K extends AuxiliaryKind
-          ? { kind: K; visible: boolean }
-          : {
-              kind: K;
-              tab: Extract<Tab, { kind: K }>;
-              visible: boolean;
-              focused?: boolean;
-            };
+            focused?: boolean;
+          };
 
 type PaneContentProps<K extends PaneKind = PaneKind> =
   K extends keyof PaneCapabilities
@@ -66,11 +59,9 @@ const LABELS: Record<PaneKind, string> = {
   editor: "Editor",
   preview: "Preview",
   markdown: "Markdown preview",
-  "ai-diff": "AI diff",
   "git-diff": "Git diff",
   "git-history": "Git history",
   "git-commit-file": "Commit file",
-  chat: "Chat",
   explorer: "Explorer",
   "source-control": "Source control",
   agents: "Agents",

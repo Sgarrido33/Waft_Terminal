@@ -1,4 +1,4 @@
-"""App lab: ground-truth resource benchmark of the REAL Terax application (macOS).
+"""App lab: ground-truth resource benchmark of the REAL Warp_Alt application (macOS).
 
 Unlike scripts/renderer-profile (a synthetic renderer in a bare WKWebView) this builds the real
 app, with the full application shell, real PTYs, real tabs/splits and the real window, from a source
@@ -19,7 +19,7 @@ Scenarios (`--scenario`):
   idle           one idle shell for `--duration` s
   input          native key events / input-method calls into a PTY reader (pass/fail in page.log)
 
-The app runs from an isolated bundle (identifier app.crynta.terax.app-lab, its own HOME), never
+The app runs from an isolated bundle (identifier io.github.sgarrido33.warpalt.app-lab, its own HOME), never
 the user's profile; the bench build refuses to start under the product identifier. Build once
 (`--build-only`, release with the feature, a separate cargo target dir) and reuse with
 `--reuse-build`. To measure a pristine revision rather than the working tree use
@@ -56,12 +56,12 @@ sys.path.insert(0, str(REPO / "scripts/renderer-profile"))
 import app_report  # noqa: E402
 import procstats  # noqa: E402
 
-IDENTIFIER = "app.crynta.terax.app-lab"
-PRODUCT_NAME = "Terax App Lab"
+IDENTIFIER = "io.github.sgarrido33.warpalt.app-lab"
+PRODUCT_NAME = "Warp_Alt App Lab"
 MAX_ATTEMPTS = 3
 LOCK_PATH = Path(tempfile.gettempdir()) / "terax-app-lab.lock"
 SCOPE = (
-    "The real Terax application (bench build: full application shell, real PTYs and tabs, real window) "
+    "The real Warp_Alt application (bench build: full application shell, real PTYs and tabs, real window) "
     "in an isolated profile, driven by an in-app scenario driver; process pids come from the "
     "webview itself. A synthetic coding-agent program runs in the PTYs. Single machine, "
     "single display; not packaged-app signing, other users' fonts/shell config or cross-platform."
@@ -164,7 +164,7 @@ def other_benchmarks() -> list[str]:
     found = []
     for pid, (_, command) in procstats.process_table().items():
         name = os.path.basename(command)
-        if name == "renderer-lab" or (name == "terax" and "Terax App Lab" in command and pid != os.getpid()):
+        if name == "renderer-lab" or (name == "terax" and "Warp_Alt App Lab" in command and pid != os.getpid()):
             found.append(f"{name}[{pid}]")
     return found
 
@@ -222,7 +222,7 @@ def build(args, source: Path, output: Path, target_dir: Path) -> Path:
 
 def clean_profile(home: Path) -> None:
     """Removes everything a previous run left for the bench identifier (never the product's)."""
-    assert IDENTIFIER != "app.crynta.terax"
+    assert IDENTIFIER != "io.github.sgarrido33.warpalt"
     shutil.rmtree(home, ignore_errors=True)
     # WebKit, Tauri and cfprefsd may resolve the user's real library even with HOME overridden.
     import pwd

@@ -35,7 +35,7 @@ export const busy = ({ key, kids }: AgentNode, from: Sources): boolean =>
 function last({ key, kids }: AgentNode, from: Sources): number {
   const agent = from.agents[key];
   const item = describe(key, from);
-  // Closing Terax ends a session too, and that is nothing it did.
+  // Closing Warp_Alt ends a session too, and that is nothing it did.
   const own =
     agent && item?.ended ? agent.lastResult?.at : (item?.activeAt ?? 0);
   return Math.max(own ?? 0, ...kids.map((kid) => last(kid, from)));

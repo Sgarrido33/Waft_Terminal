@@ -14,7 +14,7 @@ mod wake;
 pub(super) use wake::Waiters;
 
 pub(super) fn unknown() -> OrchError {
-    error(Code::CallerUnknown,"caller_unknown: Terax cannot verify this call's live pane. Resume this conversation in a Terax tab with alerts and coordination set up. If it is a Claude background job, stop that job first; attaching alone does not establish tool authority.")
+    error(Code::CallerUnknown,"caller_unknown: Warp_Alt cannot verify this call's live pane. Resume this conversation in a Warp_Alt tab with alerts and coordination set up. If it is a Claude background job, stop that job first; attaching alone does not establish tool authority.")
 }
 #[derive(Default)]
 struct Calls {
@@ -173,7 +173,7 @@ pub(super) fn open_location(app: &AppHandle, cwd: &str) -> Result<Location> {
     let outside = || {
         error(
             Code::OutOfProject,
-            "Open this thread's local project in Terax before using its agent tools.",
+            "Open this thread's local project in Warp_Alt before using its agent tools.",
         )
     };
     let location = location::resolve(
@@ -835,7 +835,7 @@ pub(crate) fn hook(app: &AppHandle, r: &ControlRequest, target: &PaneTarget) -> 
     if event == "PreToolUse" {
         let service = app.state::<Service>();
         if pane.id.is_none() {
-            // The first Terax call in this session may itself follow a blocked Stop.
+            // The first Warp_Alt call in this session may itself follow a blocked Stop.
             pane.before_tool(&service, pty, process, payload, None)
                 .ok()?;
         } else {
@@ -1079,7 +1079,7 @@ fn typed_event(
                 return Ok(None);
             }
             if let Some((mid, text)) = wake::feedback(prompt)
-                .strip_prefix("[Terax ")
+                .strip_prefix("[Warp_Alt ")
                 .and_then(|s| s.split_once("] "))
             {
                 if core.state.submission_matches(
@@ -1129,7 +1129,7 @@ fn typed_event(
                         Err(_) if core.unsaved() => {}
                         sent => {
                             sent?;
-                            return Ok(Some(format!("[Terax {message}] {text}")));
+                            return Ok(Some(format!("[Warp_Alt {message}] {text}")));
                         }
                     }
                 }
@@ -1256,7 +1256,7 @@ pub(super) fn paste(app: &AppHandle, id: &str, message: &str, text: &str) -> Res
                 && app.state::<PtyState>().paste_agent(
                     &a.surface,
                     p.process,
-                    &format!("[Terax {message}] {text}"),
+                    &format!("[Warp_Alt {message}] {text}"),
                 )
             {
                 return Ok(());

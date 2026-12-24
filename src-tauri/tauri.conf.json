@@ -1,8 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Terax",
-  "version": "1.0.1",
-  "identifier": "app.crynta.terax",
+  "productName": "Warp_Alt",
+  "mainBinaryName": "warp_alt",
+  "version": "0.1.0",
+  "identifier": "io.github.sgarrido33.warpalt",
   "build": {
     "beforeDevCommand": "pnpm build:cli:dev && pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -15,7 +16,7 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "Terax",
+        "title": "Warp_Alt",
         "width": 800,
         "height": 600,
         "minWidth": 420,
@@ -40,16 +41,17 @@
       "binaries/terax-cli"
     ],
     "resources": {
+      "../LICENSE": "licenses/LICENSE.txt",
+      "../NOTICE": "licenses/NOTICE.txt",
       "../packages/ghostty-core/LICENSE": "licenses/terminal/ghostty-web.txt",
       "../packages/ghostty-core/adapted/LICENSE.ghostty": "licenses/terminal/ghostty.txt",
       "../packages/ghostty-core/adapted/LICENSE.restty": "licenses/terminal/restty.txt",
       "../web/src/features/terminal/ghostty/webgl/LICENSE.xterm-js": "licenses/terminal/xterm-js.txt"
     },
-    "targets": "all",
-    "createUpdaterArtifacts": true,
-    "copyright": "Copyright 2026 Crynta",
+    "targets": ["nsis"],
+    "copyright": "Copyright 2026 Sgarrido33. Based on Terax, Copyright 2026 Crynta",
     "license": "Apache-2.0",
-    "publisher": "Crynta",
+    "publisher": "Sgarrido33",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -94,11 +96,11 @@
       }
     },
     "category": "DeveloperTool",
-    "shortDescription": "AI-native terminal emulator",
-    "longDescription": "Terax — an open-source AI-native terminal emulator with multi-tab, file explorer, code editor, web preview, voice input, and AI agents.",
+    "shortDescription": "Terminal for AI coding agents",
+    "longDescription": "Warp_Alt is a light terminal for running AI coding agents such as Claude Code and Codex, with tabs, splits, command blocks and notifications.",
     "fileAssociations": [
       {
-        "name": "Terax Document",
+        "name": "Warp_Alt Document",
         "role": "Editor",
         "mimeType": "text/plain",
         "ext": [
@@ -114,13 +116,5 @@
         ]
       }
     ]
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNCQUJGRDhBQjYwRTM0NjkKUldScE5BNjJpdjJyT3dIN0dqbUpHaDA4QW1GaDVmTTllRXdZVk96dFNTRUZ3Y2hiVGszYjFqRloK",
-      "endpoints": [
-        "https://github.com/crynta/terax-ai/releases/latest/download/latest.json"
-      ]
-    }
   }
 }

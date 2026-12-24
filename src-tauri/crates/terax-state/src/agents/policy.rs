@@ -205,7 +205,7 @@ pub fn display_agent(agent: &str) -> String {
         "pi" => "Pi".to_owned(),
         "opencode" => "OpenCode".to_owned(),
         "grok" => "Grok".to_owned(),
-        "terax" => "Terax".to_owned(),
+        "terax" => "Warp_Alt".to_owned(),
         _ => {
             let mut chars = agent.chars();
             let first = chars.next().expect("empty label handled above");
@@ -260,13 +260,13 @@ impl LocalRunState {
         let (kind, title, body) = match status {
             LocalRunStatus::AwaitingApproval => (
                 NotificationKind::Attention,
-                "Terax needs your approval",
+                "Warp_Alt needs your approval",
                 Some("Approve a tool to continue".to_owned()),
             ),
-            LocalRunStatus::Error => (NotificationKind::Error, "Terax run failed", error),
+            LocalRunStatus::Error => (NotificationKind::Error, "Warp_Alt run failed", error),
             LocalRunStatus::Idle if was_busy => (
                 NotificationKind::Finished,
-                "Terax finished",
+                "Warp_Alt finished",
                 Some("Your task is ready".to_owned()),
             ),
             _ => return None,
@@ -274,7 +274,7 @@ impl LocalRunState {
         Some(NotificationIntent {
             target: NotificationTarget {
                 source: AgentSource::Local,
-                agent: "Terax".to_owned(),
+                agent: "Warp_Alt".to_owned(),
                 kind,
                 tab_id: Some(0),
                 leaf_id: 0,

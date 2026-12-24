@@ -1,4 +1,3 @@
-pub mod ai;
 pub mod assets;
 pub mod clipboard;
 pub mod copy;
@@ -9,9 +8,8 @@ pub mod index;
 #[cfg(windows)]
 mod local_file;
 pub mod mutate;
-pub mod project_memory;
 mod read_policy;
-pub(super) use read_policy::readable as check_ai_path;
+pub(super) use read_policy::readable as check_readable;
 pub mod search;
 pub mod supersede;
 pub mod tree;

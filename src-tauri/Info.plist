@@ -3,10 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>A program running within Terax would like to use the camera.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Terax writes what you say, and programs running within it may ask to listen.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Terax writes what you say. This Mac does it, nothing is sent.</string>
+	<string>A program running within Warp_Alt would like to use the camera.</string>
 </dict>
 </plist>

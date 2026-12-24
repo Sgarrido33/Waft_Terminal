@@ -8,8 +8,8 @@ platform fallback.
 
 | Face | File | Codepoints | Glyphs | Size |
 | --- | --- | --- | --- | --- |
-| Terax Terminal Symbols | `terax-terminal-symbols.woff2` | U+E000-F8FF | 3,175 | 365,080 B |
-| Terax Terminal Symbols MDI | `terax-terminal-symbols-mdi.woff2` | U+F0000-FFFFD | 6,896 | 349,072 B |
+| Warp_Alt Terminal Symbols | `terax-terminal-symbols.woff2` | U+E000-F8FF | 3,175 | 365,080 B |
+| Warp_Alt Terminal Symbols MDI | `terax-terminal-symbols-mdi.woff2` | U+F0000-FFFFD | 6,896 | 349,072 B |
 
 The first face loads with the first terminal. The MDI face (about 350 kB) loads
 only when a glyph in U+F0000-FFFFD is first drawn, and the terminal rebuilds its

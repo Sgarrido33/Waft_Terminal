@@ -11,11 +11,11 @@ use terax_control_protocol::{
     ControlDescriptor, ControlRequest, ControlResponse, MAX_MESSAGE_BYTES, PROTOCOL_VERSION,
 };
 
-const RELEASE: &str = "app.crynta.terax";
+const RELEASE: &str = "io.github.sgarrido33.warpalt";
 const LOCK: &str = ".terax.lock";
 pub(crate) const ENDPOINT: &str = "credentials.launch.json";
 pub(crate) const METHOD: &str = "app_launch";
-const BUSY: &str = "Terax is already open. Quit it first, then start this version.";
+const BUSY: &str = "Warp_Alt is already open. Quit it first, then start this version.";
 
 static OWNER: AtomicBool = AtomicBool::new(false);
 
@@ -27,7 +27,7 @@ pub(crate) fn owns_folder() -> bool {
 
 enum Decision {
     // None where the folder cannot be locked, such as on some network homes.
-    // The guard must never be the reason Terax does not start.
+    // The guard must never be the reason Warp_Alt does not start.
     Owner(Option<File>),
     Forwarded,
     Busy,
@@ -73,7 +73,7 @@ fn decide(dir: &Path, timeout: Duration, mut handoff: impl FnMut() -> bool) -> D
             // Without a lock an answer is the only sign of another copy.
             Err(_) if handoff() => return Decision::Forwarded,
             Err(e) => {
-                eprintln!("Terax could not lock its data folder: {e}");
+                eprintln!("Warp_Alt could not lock its data folder: {e}");
                 return Decision::Owner(None);
             }
         }
@@ -335,7 +335,7 @@ fn message(text: &str) {
         MessageBoxW(
             std::ptr::null_mut(),
             text.as_ptr(),
-            windows_sys::w!("Terax"),
+            windows_sys::w!("Warp_Alt"),
             MB_OK,
         );
     }

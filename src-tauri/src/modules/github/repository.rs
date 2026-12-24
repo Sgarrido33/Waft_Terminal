@@ -48,7 +48,7 @@ impl Github {
         let found = match self.run(PUBLIC, Some(&root.local_path), &args, None) {
             Ok(answer) => {
                 let viewed: Viewed = serde_json::from_value(parse(&answer)?).map_err(|_| {
-                    GithubProblem::failed("GitHub sent an answer Terax cannot read.")
+                    GithubProblem::failed("GitHub sent an answer Warp_Alt cannot read.")
                 })?;
                 Some(from_url(&viewed.url).ok_or(GithubProblem::NotGithub)?)
             }

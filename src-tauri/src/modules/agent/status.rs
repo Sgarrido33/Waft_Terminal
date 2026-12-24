@@ -121,7 +121,7 @@ pub(super) fn classify(
         Availability::Unknown => (SetupState::Unavailable,"The agent did not report its version. Make sure its command runs, then retry.","Retry",false),
         Availability::Ready if signed_in == Some(false) => (SetupState::NotSignedIn,"Sign in using the agent CLI, then retry setup.","Retry",false),
         Availability::Ready if edits && (older > 0 || installed) => {
-            if older > 0 { (SetupState::NeedsUpdate,"Replace older Terax integration entries in one review.","Review update",true) }
+            if older > 0 { (SetupState::NeedsUpdate,"Replace older Warp_Alt integration entries in one review.","Review update",true) }
             else { (SetupState::Changed,"The installation differs from the last setup. Review the proposed repair; custom entries are preserved.","Review changes",true) }
         },
         Availability::Ready if !installed => (SetupState::Ready,"Set up alerts and the seven coordination tools together.","Set up",true),

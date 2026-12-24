@@ -16,7 +16,7 @@ vi.mock("@tauri-apps/plugin-opener", () => ({
 
 const full: Notice_Serialize = {
   id: "unsaved",
-  title: "Terax cannot save right now",
+  title: "Warp_Alt cannot save right now",
   text: "Free some space.",
   path: null,
 };

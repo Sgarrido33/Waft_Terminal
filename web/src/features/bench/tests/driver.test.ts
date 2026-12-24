@@ -37,7 +37,7 @@ it("runs the tab scenario with a native agent tab and reports the tab after swit
       dwellMs: 20,
     },
     reportUrl: "http://localhost:9876",
-    identifier: "app.crynta.terax.lab",
+    identifier: "io.github.sgarrido33.warpalt.lab",
   };
   Object.assign(window, { __teraxBenchConfig: config });
   invoke.mockResolvedValue({

@@ -20,7 +20,6 @@ import { DropdownMenu } from "@/ui/menu-popup";
 import { Spinner } from "@/ui/spinner";
 import { Textarea } from "@/ui/textarea";
 import {
-  AiContentGenerator02Icon,
   ArrowDown02Icon,
   ArrowUp02Icon,
   FolderCloudIcon,
@@ -65,10 +64,6 @@ type Props = {
   ): void | Promise<void>;
   onOpenHistory?(): void | Promise<void>;
   onReview?(): void;
-  generateCommitMessage?(
-    repo: string,
-    workspace: WorkspaceEnv | null,
-  ): Promise<string>;
 };
 
 function PanelCenter(props: {
@@ -357,8 +352,6 @@ function RepositoryPanel(props: {
   const canCommit = () =>
     !busy() &&
     (amend() || ((staged() || canCommitAll()) && !!message().trim()));
-  const canGenerate = () =>
-    !busy() && staged() && !!panel().generateCommitMessage;
   const hasForm = () => !!files().length || amend() || !!message();
   const commitHint = () => {
     if (busy()) return "Wait for the current Git action to finish.";
@@ -370,36 +363,6 @@ function RepositoryPanel(props: {
       return "Enter a commit message to enable commit.";
     return `Commit with ${IS_MAC ? "⌘↩" : "Ctrl+Enter"}.`;
   };
-  const generateHint = () => {
-    const reason = !panel().generateCommitMessage
-      ? "Connect an AI provider to generate a commit message"
-      : busy() === "Generating commit message…"
-        ? busy()
-        : busy()
-          ? "Wait for the current Git action to finish"
-          : !summary()?.stagedCount
-            ? "Stage changes to generate a commit message"
-            : "Generate commit message";
-    return `${reason} (${IS_MAC ? "⌘G" : "Ctrl+G"})`;
-  };
-  function generateCommitMessage() {
-    const generate = panel().generateCommitMessage;
-    if (!generate || !canGenerate()) return;
-    const env = workspace();
-    const original = draft()?.edit;
-    void props.run("Generating commit message…", async () => {
-      const message = await generate(repo(), env);
-      if (!active || workspace() !== env) return;
-      props.updateDraft((current) => {
-        if (current?.edit !== original) return current;
-        return {
-          ...(current ?? emptyDraft(topics.repoId)),
-          message,
-          edit: Symbol(),
-        };
-      });
-    });
-  }
 
   function commit() {
     if (!canCommit()) return;
@@ -676,40 +639,10 @@ function RepositoryPanel(props: {
                     if (event.key === "Enter" && canCommit()) {
                       event.preventDefault();
                       commit();
-                    } else if (
-                      event.key.toLowerCase() === "g" &&
-                      canGenerate()
-                    ) {
-                      event.preventDefault();
-                      generateCommitMessage();
                     }
                   }}
                 />
                 <div class="flex items-center gap-1.5 p-1.5 pt-0">
-                  <ScmTooltip
-                    label={generateHint()}
-                    side="left"
-                    size="icon-xs"
-                    variant="ghost"
-                    type="button"
-                    aria-label="Generate commit message"
-                    disabled={!canGenerate()}
-                    onClick={generateCommitMessage}
-                    class="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
-                  >
-                    <Show
-                      when={busy() === "Generating commit message…"}
-                      fallback={
-                        <Icon
-                          icon={AiContentGenerator02Icon}
-                          size={14}
-                          strokeWidth={1.75}
-                        />
-                      }
-                    >
-                      <Spinner class="size-3" />
-                    </Show>
-                  </ScmTooltip>
                   <span class="flex-1" />
                   <Show when={behind()}>
                     <Remote

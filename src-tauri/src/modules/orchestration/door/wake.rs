@@ -117,7 +117,7 @@ fn verified(
     }
     let context =
         serde_json::to_value(workspace_state::control_context(app, Some(leaf)).ok()?).ok()?;
-    workspace_state::assistant::check_agent_leaf(
+    workspace_state::check_agent_leaf(
         app,
         context["space_id"].as_str()?,
         &crate::modules::workspace::WorkspaceEnv::Local,
@@ -202,7 +202,7 @@ pub(super) fn hold(
                 },
                 now(),
             )?;
-            Ok(Some(format!("[Terax {message}] {text}")))
+            Ok(Some(format!("[Warp_Alt {message}] {text}")))
         })
         .ok()?;
         if result.is_some() {
@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn only_the_recorded_feedback_envelope_is_unwrapped() {
-        let body = "[Terax msg_1] a\nb";
+        let body = "[Warp_Alt msg_1] a\nb";
         assert_eq!(
             feedback(&format!("{REWAKE_PREFIX}{body}\n</system-reminder>")),
             body

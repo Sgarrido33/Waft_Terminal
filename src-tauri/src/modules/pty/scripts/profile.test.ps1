@@ -6,7 +6,7 @@ $profilePath = Join-Path $PSScriptRoot 'profile.ps1'
 $env:TERAX_BLOCKS = ''
 function global:prompt { 'original prompt' }
 
-# No Terax variables or native command status exist in a fresh shell.
+# No Warp_Alt variables or native command status exist in a fresh shell.
 . $profilePath
 Get-Variable -Name __terax_missing_test_variable -ErrorAction SilentlyContinue
 $first = prompt

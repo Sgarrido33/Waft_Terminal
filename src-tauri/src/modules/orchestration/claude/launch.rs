@@ -366,7 +366,7 @@ impl Runner {
         if cwd.starts_with(&workers) {
             return Err(error(
                 Code::OutOfProject,
-                "Claude cannot work inside Terax's private worker folder.",
+                "Claude cannot work inside Warp_Alt's private worker folder.",
             ));
         }
         let dir = workers.join(&agent.id);
@@ -440,7 +440,7 @@ impl Runner {
             // Revoke authority before attempting a possibly slow cancellation.
             driver.emit(Input::WorkerBlocked {
                 agent: agent.id.clone(),
-                error: error(Code::AgentUnavailable, format!("{reason} Terax could not confirm the worker stopped. Check Claude Code before retrying.")),
+                error: error(Code::AgentUnavailable, format!("{reason} Warp_Alt could not confirm the worker stopped. Check Claude Code before retrying.")),
             });
             let _ = std::fs::remove_file(&file);
             let _ = self.cancel(
@@ -533,7 +533,7 @@ impl Runner {
         } else if save(&dir.join("receipt.json"), json!({"id":short})).is_err() {
             block(
                 "Could not save Claude launch confirmation.",
-                "Claude was stopped because Terax could not save the launch confirmation.",
+                "Claude was stopped because Warp_Alt could not save the launch confirmation.",
             );
         }
         Ok(())
@@ -975,7 +975,7 @@ impl Runner {
             if child.try_wait().map_err(|_| unavailable())?.is_some() {
                 return Err(unavailable());
             }
-            write!(writer, "\x1b[200~[Terax {message}] {text}\x1b[201~")
+            write!(writer, "\x1b[200~[Warp_Alt {message}] {text}\x1b[201~")
                 .map_err(|_| unavailable())?;
             std::thread::sleep(Duration::from_millis(400));
             if !still_ready()? {

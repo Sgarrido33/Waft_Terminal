@@ -1,6 +1,6 @@
 # terax-shell-integration (zshenv)
 #
-# Terax points ZDOTDIR at its integration directory so zsh reads these wrappers
+# Warp_Alt points ZDOTDIR at its integration directory so zsh reads these wrappers
 # first. The user's files are sourced with ZDOTDIR switched back to their own
 # directory, so `$ZDOTDIR/conf.d/*.zsh` style loaders resolve where they expect.
 # A ZDOTDIR the user's .zshenv sets itself is remembered in TERAX_USER_ZDOTDIR,

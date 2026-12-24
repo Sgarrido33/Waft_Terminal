@@ -33,7 +33,7 @@ export type TerminalPaneProps = {
   visible: boolean;
   focused?: boolean;
   initialCwd?: string;
-  /** The agent that ran here when Terax closed. */
+  /** The agent that ran here when Warp_Alt closed. */
   returned?: PaneAgent | null;
   blocks?: boolean;
   registerHandle?(leafId: number, handle: TerminalPaneHandle | null): void;
@@ -41,7 +41,6 @@ export type TerminalPaneProps = {
   onSearchReady?(leafId: number, controller: TerminalSearchController): void;
   onExit?(leafId: number, code: number): void;
   onCwd?(leafId: number, cwd: string): void;
-  onAttachToChat?(text: string): void;
   beginEditorNavigation?: BeginEditorNavigation;
 };
 
@@ -168,11 +167,7 @@ export function TerminalPane(props: TerminalPaneProps) {
       </Show>
       {blocks && (
         <Loading>
-          <BlockOverlay
-            leafId={leafId}
-            visible={props.visible}
-            onAttachToChat={props.onAttachToChat}
-          />
+          <BlockOverlay leafId={leafId} visible={props.visible} />
         </Loading>
       )}
       <Show when={props.visible && session.model() && props.returned}>

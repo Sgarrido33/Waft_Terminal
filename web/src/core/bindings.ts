@@ -92,11 +92,6 @@ export const commands = {
 	paletteRecordUse: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("palette_record_use", { id }, options),
 	paletteRecordRecentFile: (root: string, path: string, workspace: WorkspaceEnv, options?: InvokeOptions) => __TAURI_INVOKE<null>("palette_record_recent_file", { root, path, workspace }, options),
 	paletteMigrateLegacy: (input: LegacyHistory_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("palette_migrate_legacy", { input }, options),
-	updaterCheckNow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("updater_check_now", undefined, options),
-	updaterDownloadAndInstall: (options?: InvokeOptions) => __TAURI_INVOKE<null>("updater_download_and_install", undefined, options),
-	/**  Install a downloaded update without waiting any longer. */
-	updaterRestartNow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("updater_restart_now", undefined, options),
-	updaterDismiss: (options?: InvokeOptions) => __TAURI_INVOKE<null>("updater_dismiss", undefined, options),
 	stateSubscribe: (topic: string, token: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("state_subscribe", { topic, token }, options),
 	stateUnsubscribe: (topic: string, token: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("state_unsubscribe", { topic, token }, options),
 	/**
@@ -123,11 +118,6 @@ export const commands = {
 	ptyCloseAll: (options?: InvokeOptions) => __TAURI_INVOKE<number>("pty_close_all", undefined, options),
 	ptyHasForegroundProcess: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("pty_has_foreground_process", { id }, options),
 	ptyHasForegroundJob: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("pty_has_foreground_job", { id }, options),
-	/**  Lets Claude listen in this terminal, when Claude is in front there. */
-	voiceKeyStart: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<VoiceStart>("voice_key_start", { id }, options),
-	voiceKeyStop: (options?: InvokeOptions) => __TAURI_INVOKE<void>("voice_key_stop", undefined, options),
-	/**  Answers when Claude no longer listens, and why. */
-	voiceKeyEnded: (options?: InvokeOptions) => __TAURI_INVOKE<VoiceEnd>("voice_key_ended", undefined, options),
 	ptyShellName: (options?: InvokeOptions) => __TAURI_INVOKE<string>("pty_shell_name", undefined, options),
 	ptySessionShell: (id: number, options?: InvokeOptions) => __TAURI_INVOKE<string>("pty_session_shell", { id }, options),
 	ptyListShells: (options?: InvokeOptions) => __TAURI_INVOKE<ShellInfo[]>("pty_list_shells", undefined, options),
@@ -147,13 +137,8 @@ export const commands = {
 	 */
 	fsReadDir: (path: string, showHidden: boolean, gitDecorations: boolean | null, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<DirEntry[]>("fs_read_dir", { path, showHidden, gitDecorations, workspace }, options),
 	fsReadFile: (path: string, workspace: WorkspaceEnv | null, force: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<ReadResult>("fs_read_file", { path, workspace, force }, options),
-	aiReadFile: (path: string, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<ReadResult>("ai_read_file", { path, workspace }, options),
-	aiReadDir: (path: string, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<DirEntry[]>("ai_read_dir", { path, workspace }, options),
-	aiGrep: (pattern: string, root: string, glob: string[] | null, caseInsensitive: boolean | null, maxResults: number | null, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<GrepResponse>("ai_grep", { pattern, root, glob, caseInsensitive, maxResults, workspace }, options),
-	aiGlob: (pattern: string, root: string, maxResults: number | null, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<GlobResponse>("ai_glob", { pattern, root, maxResults, workspace }, options),
 	assetGrant: (path: string, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<string>("asset_grant", { path, workspace }, options),
 	assetRevoke: (token: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("asset_revoke", { token }, options),
-	fsReadProjectMemory: (root: string, checkedPath: string, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("fs_read_project_memory", { root, checkedPath, workspace }, options),
 	/**  Returns the new mtime without a follow-up stat. */
 	fsWriteFile: (path: string, content: string, workspace: WorkspaceEnv | null, source: string | null, options?: InvokeOptions) => __TAURI_INVOKE<number>("fs_write_file", { path, content, workspace, source }, options),
 	fsStat: (path: string, workspace: WorkspaceEnv | null, localOnly: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<FileStat>("fs_stat", { path, workspace, localOnly }, options),
@@ -307,37 +292,6 @@ export const commands = {
 	/**  Applies a previewed plan; refused when the file changed after the preview. */
 	agentHooksApply: (agent: string, action: string, before: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("agent_hooks_apply", { agent, action, before }, options),
 	agentHooksStatus: (agent: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("agent_hooks_status", { agent }, options),
-	secretsGet: (service: string, account: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("secrets_get", { service, account }, options),
-	secretsSet: (service: string, account: string, password: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("secrets_set", { service, account, password }, options),
-	secretsDelete: (service: string, account: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("secrets_delete", { service, account }, options),
-	/**  Batch read — single IPC roundtrip for the cold-boot fan-out. */
-	secretsGetAll: (service: string, accounts: string[], options?: InvokeOptions) => __TAURI_INVOKE<(string | null)[]>("secrets_get_all", { service, accounts }, options),
-	lmPing: (baseUrl: string, options?: InvokeOptions) => __TAURI_INVOKE<number>("lm_ping", { baseUrl }, options),
-	aiHttpCancel: (requestId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_http_cancel", { requestId }, options),
-	/**
-	 *  Async so the acknowledgment never rides the main thread, which is where
-	 *  Tauri runs a plain command.
-	 */
-	aiHttpAck: (requestId: string, bytes: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_http_ack", { requestId, bytes }, options),
-	aiApprovalDecision: (id: string, approvalId: string, approved: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_approval_decision", { id, approvalId, approved }, options),
-	aiCancelTurn: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_cancel_turn", { id }, options),
-	aiPendingPlan: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<QueuedEdit_Serialize[]>("ai_pending_plan", { id }, options),
-	aiPlanDecision: (id: string, editId: string, accept: boolean, workspace: WorkspaceEnv | null, options?: InvokeOptions) => __TAURI_INVOKE<QueuedEdit_Serialize>("ai_plan_decision", { id, editId, accept, workspace }, options),
-	aiSessionDeleteConversation: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_session_delete_conversation", { id }, options),
-	aiSessionList: (options?: InvokeOptions) => __TAURI_INVOKE<SessionList_Serialize>("ai_session_list", undefined, options),
-	aiSessionLoadConversation: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Conversation | null>("ai_session_load_conversation", { id }, options),
-	aiSessionRename: (id: string, title: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_session_rename", { id, title }, options),
-	aiSessionSetActive: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_session_set_active", { id }, options),
-	aiTodosLoad: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<Value[]>("ai_todos_load", { id }, options),
-	aiTodosSave: (id: string, todos: Value[], options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_todos_save", { id, todos }, options),
-	aiSnippetsLoad: (options?: InvokeOptions) => __TAURI_INVOKE<Value[]>("ai_snippets_load", undefined, options),
-	aiSnippetsSave: (snippets: Snippet[], options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_snippets_save", { snippets }, options),
-	aiProfilesLoad: (options?: InvokeOptions) => __TAURI_INVOKE<Profiles>("ai_profiles_load", undefined, options),
-	aiProfilesSave: (custom: Profile[] | null, activeId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_profiles_save", { custom, activeId }, options),
-	aiSessionDelete: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("ai_session_delete", { id }, options),
-	/**  Verifies the migrated conversations and removes the pre-migration copy. */
-	aiSessionFinishMigration: (ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<boolean>("ai_session_finish_migration", { ids }, options),
-	aiSessionPruneBackup: (maxAgeSecs: number, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("ai_session_prune_backup", { maxAgeSecs }, options),
 	historySuggest: (line: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("history_suggest", { line }, options),
 	historyCommands: (prefix: string, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("history_commands", { prefix, limit }, options),
 	historyRecord: (command: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_record", { command }, options),
@@ -359,7 +313,6 @@ export const commands = {
 	windowSetBackdrop: (enabled: boolean, dark: boolean, background: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("window_set_backdrop", { enabled, dark, background }, options),
 	windowPresentationState: (options?: InvokeOptions) => __TAURI_INVOKE<PresentationSnapshot>("window_presentation_state", undefined, options),
 	stateStreamOpen: (options?: InvokeOptions) => __TAURI_INVOKE<string>("state_stream_open", undefined, options),
-	aiStartTurn: (request: StartTurn_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Outcome>("ai_start_turn", { request }, options),
 };
 
 /* Types */
@@ -513,8 +466,6 @@ export type AgentsSummary_Serialize = {
 	local: LocalAgentStatus | null,
 };
 
-export type AiDiffStatus = "pending" | "approved" | "rejected";
-
 export type ApplyHunksRequest = ApplyHunksRequest_Serialize | ApplyHunksRequest_Deserialize;
 
 export type ApplyHunksRequest_Deserialize = {
@@ -567,8 +518,6 @@ export type ApplySelection_Serialize =
 { kind: "file" } | { kind: "hunks"; items: HunkSelection_Serialize[] };
 
 export type ApprovalMode = "ask" | "autoEdits" | "auto" | "never";
-
-export type Attachment = { kind: "selection"; source: SelectionSource; text: string } | { kind: "text"; name: string; mediaType: string; text: string } | { kind: "image"; name: string; mediaType: string; url: string };
 
 export type Attention = Attention_Serialize | Attention_Deserialize;
 
@@ -654,10 +603,6 @@ export type Attention_Serialize = {
 	quiet: string[],
 	unchecked: string[],
 };
-
-export type AutocompleteProvider = "openai" | "anthropic" | "google" | "xai" | "cerebras" | "groq" | "deepseek" | "mistral" | "openrouter" | "openai-compatible" | "lmstudio" | "mlx" | "ollama";
-
-export type AutocompleteTrigger = "auto" | "manual";
 
 /**
  *  The translucent window backdrop a platform can provide.
@@ -962,11 +907,6 @@ export type ControlError = {
 	message: string,
 };
 
-export type Conversation = {
-	version: number,
-	messages: Value[],
-};
-
 export type CopyFailure = {
 	source: string,
 	message: string,
@@ -991,14 +931,6 @@ export type CurrentTool_Serialize = {
 	name: string,
 	inputPreview: string,
 	startedAt: number,
-};
-
-export type CustomEndpoint = {
-	id: string,
-	name: string,
-	baseURL: string,
-	modelId: string,
-	contextLimit: number | null,
 };
 
 export type Delivery = "queued" | "sent" | "acknowledged" | "failed";
@@ -1168,22 +1100,6 @@ export type Entry = {
 /**  Order matches the existing Explorer directory listing, including broken links. */
 export type EntryKind = "dir" | "symlink" | "file";
 
-export type Environment = Environment_Serialize | Environment_Deserialize;
-
-export type Environment_Deserialize = {
-	workspaceRoot?: string | null,
-	cwd?: string | null,
-	activeFile?: string | null,
-	terminalPrivate?: boolean,
-};
-
-export type Environment_Serialize = {
-	workspaceRoot: string | null,
-	cwd: string | null,
-	activeFile: string | null,
-	terminalPrivate: boolean,
-};
-
 export type FileContents = {
 	original: string,
 	modified: string,
@@ -1339,7 +1255,7 @@ export type FoundProject_Deserialize = {
 	root: string,
 	name: string,
 	icon?: string | null,
-	/**  Has a session in a Terax tab. */
+	/**  Has a session in a Warp_Alt tab. */
 	open: boolean,
 	lastActiveAt: number,
 	more: number,
@@ -1349,7 +1265,7 @@ export type FoundProject_Serialize = {
 	root: string,
 	name: string,
 	icon: string | null,
-	/**  Has a session in a Terax tab. */
+	/**  Has a session in a Warp_Alt tab. */
 	open: boolean,
 	lastActiveAt: number,
 	more: number,
@@ -1373,7 +1289,7 @@ export type FoundSession_Deserialize = {
 	projectRoot?: string | null,
 	/**  Number of distinct verified live processes (loaded threads alone do not count). */
 	liveProcessCount: number,
-	/**  An unresolved Terax pane may be this same session. */
+	/**  An unresolved Warp_Alt pane may be this same session. */
 	possibleDuplicate: boolean,
 	key: string,
 	provider: string,
@@ -1401,7 +1317,7 @@ export type FoundSession_Serialize = {
 	projectRoot: string | null,
 	/**  Number of distinct verified live processes (loaded threads alone do not count). */
 	liveProcessCount: number,
-	/**  An unresolved Terax pane may be this same session. */
+	/**  An unresolved Warp_Alt pane may be this same session. */
 	possibleDuplicate: boolean,
 	key: string,
 	provider: string,
@@ -2249,7 +2165,7 @@ export type LoadedContext_Serialize = {
 
 export type LocalAgentStatus = "working" | "waiting";
 
-/**  One thing that ends for good when Terax quits. */
+/**  One thing that ends for good when Warp_Alt quits. */
 export type Loss = Loss_Serialize | Loss_Deserialize;
 
 export type LossKind =
@@ -2257,19 +2173,19 @@ export type LossKind =
 "working" |
 /**  An agent that waits for the person to decide. */
 "waiting" |
-/**  An open agent that Terax could not continue later. */
+/**  An open agent that Warp_Alt could not continue later. */
 "session" | "process" |
 /**  Unsaved changes in an editor. */
 "file" |
-/**  The Terax assistant is answering. */
+/**  The Warp_Alt assistant is answering. */
 "answer" |
 /**  Results that wait for room on the disk. */
 "unsaved";
 
-/**  One thing that ends for good when Terax quits. */
+/**  One thing that ends for good when Warp_Alt quits. */
 export type Loss_Deserialize = {
 	kind: LossKind,
-	/**  A title, a program or a file, when Terax knows one. */
+	/**  A title, a program or a file, when Warp_Alt knows one. */
 	name?: string | null,
 	/**  The agent, such as "claude". */
 	agent?: string | null,
@@ -2280,10 +2196,10 @@ export type Loss_Deserialize = {
 	tabId?: number | null,
 };
 
-/**  One thing that ends for good when Terax quits. */
+/**  One thing that ends for good when Warp_Alt quits. */
 export type Loss_Serialize = {
 	kind: LossKind,
-	/**  A title, a program or a file, when Terax knows one. */
+	/**  A title, a program or a file, when Warp_Alt knows one. */
 	name: string | null,
 	/**  The agent, such as "claude". */
 	agent: string | null,
@@ -2337,13 +2253,6 @@ export type ManagedAgent_Serialize = {
 
 export type ManagedPhase = "spawning" | "working" | "reviewing" | "done";
 
-export type ManualUpdateInfo = {
-	version: string,
-	currentVersion: string,
-	body: string,
-	releaseUrl: string,
-};
-
 export type MergeMethod = "squash" | "merge" | "rebase";
 
 export type Mergeable = "yes" |
@@ -2387,18 +2296,6 @@ export type NativeRef = NativeRef_Serialize | NativeRef_Deserialize;
 export type NativeRef_Deserialize = { kind: "claude"; shortId?: string | null; sessionId: string } | { kind: "codex"; threadId: string };
 
 export type NativeRef_Serialize = { kind: "claude"; shortId: string | null; sessionId: string } | { kind: "codex"; threadId: string };
-
-export type NativeUpdateInfo = NativeUpdateInfo_Serialize | NativeUpdateInfo_Deserialize;
-
-export type NativeUpdateInfo_Deserialize = {
-	version: string,
-	body?: string | null,
-};
-
-export type NativeUpdateInfo_Serialize = {
-	version: string,
-	body: string | null,
-};
 
 export type Node = Node_Serialize | Node_Deserialize;
 
@@ -2486,9 +2383,9 @@ export type OpenEditorView_Serialize = {
 
 export type OpenTab = OpenTab_Serialize | OpenTab_Deserialize;
 
-export type OpenTab_Deserialize = { kind: "terminal"; cwd?: string | null; blocks: boolean; private: boolean } | { kind: "agentGroup"; cwd?: string | null; title: string; instances: number } | { kind: "editor"; path: string; pin: boolean } | { kind: "markdown"; path: string } | { kind: "preview"; url: string } | { kind: "aiDiff"; path: string; originalContent: string; proposedContent: string; approvalId: string; isNewFile: boolean } | { kind: "gitDiff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath?: string | null; title?: string | null; pin: boolean } | { kind: "gitHistory"; repoRoot: string; branch?: string | null } | { kind: "gitCommitFile"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath?: string | null };
+export type OpenTab_Deserialize = { kind: "terminal"; cwd?: string | null; blocks: boolean; private: boolean } | { kind: "agentGroup"; cwd?: string | null; title: string; instances: number } | { kind: "editor"; path: string; pin: boolean } | { kind: "markdown"; path: string } | { kind: "preview"; url: string } | { kind: "gitDiff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath?: string | null; title?: string | null; pin: boolean } | { kind: "gitHistory"; repoRoot: string; branch?: string | null } | { kind: "gitCommitFile"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath?: string | null };
 
-export type OpenTab_Serialize = { kind: "terminal"; cwd: string | null; blocks: boolean; private: boolean } | { kind: "agentGroup"; cwd: string | null; title: string; instances: number } | { kind: "editor"; path: string; pin: boolean } | { kind: "markdown"; path: string } | { kind: "preview"; url: string } | { kind: "aiDiff"; path: string; originalContent: string; proposedContent: string; approvalId: string; isNewFile: boolean } | { kind: "gitDiff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath: string | null; title: string | null; pin: boolean } | { kind: "gitHistory"; repoRoot: string; branch: string | null } | { kind: "gitCommitFile"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath: string | null };
+export type OpenTab_Serialize = { kind: "terminal"; cwd: string | null; blocks: boolean; private: boolean } | { kind: "agentGroup"; cwd: string | null; title: string; instances: number } | { kind: "editor"; path: string; pin: boolean } | { kind: "markdown"; path: string } | { kind: "preview"; url: string } | { kind: "gitDiff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath: string | null; title: string | null; pin: boolean } | { kind: "gitHistory"; repoRoot: string; branch: string | null } | { kind: "gitCommitFile"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath: string | null };
 
 export type OrchAgent = OrchAgent_Serialize | OrchAgent_Deserialize;
 
@@ -2679,12 +2576,6 @@ export type OrchSummary_Serialize = {
 
 export type OrchTerminal = {
 	tabId: number,
-};
-
-export type Outcome = {
-	steps: number,
-	hitStepCap: boolean,
-	finishReason: string,
 };
 
 export type OutputDiagnostics = {
@@ -2959,23 +2850,6 @@ export type PresentationSnapshot = {
 	liveResize: boolean,
 };
 
-export type Profile = {
-	id: string,
-	name: string,
-	description: string,
-	instructions: string,
-	icon: ProfileIcon,
-	builtIn: boolean,
-};
-
-export type ProfileIcon = "coder" | "architect" | "reviewer" | "security" | "designer" | "spark";
-
-export type Profiles = {
-	custom: Value[],
-	builtin: Value[],
-	activeId: string,
-};
-
 export type ProjectConfig = ProjectConfig_Serialize | ProjectConfig_Deserialize;
 
 export type ProjectConfig_Deserialize = {
@@ -3050,28 +2924,6 @@ export type QueueDiagnostics = {
 	closed: boolean,
 	drainTimedOut: boolean,
 	readerFailed: boolean,
-};
-
-export type QueuedEdit = QueuedEdit_Serialize | QueuedEdit_Deserialize;
-
-export type QueuedEdit_Deserialize = {
-	id: string,
-	kind: string,
-	path: string,
-	originalContent: string,
-	proposedContent: string,
-	isNewFile: boolean,
-	description?: string | null,
-};
-
-export type QueuedEdit_Serialize = {
-	id: string,
-	kind: string,
-	path: string,
-	originalContent: string,
-	proposedContent: string,
-	isNewFile: boolean,
-	description?: string,
 };
 
 export type ReadResult = { kind: "text"; content: string; size: number; mtime: number } | { kind: "binary"; size: number } |
@@ -3393,27 +3245,6 @@ export type SearchResult_Serialize = {
 	cancelled: boolean,
 };
 
-export type SelectionSource = "terminal" | "editor";
-
-export type SessionList = SessionList_Serialize | SessionList_Deserialize;
-
-export type SessionList_Deserialize = {
-	sessions: SessionMeta[],
-	activeId?: string | null,
-};
-
-export type SessionList_Serialize = {
-	sessions: SessionMeta[],
-	activeId: string | null,
-};
-
-export type SessionMeta = {
-	id: string,
-	title: string,
-	createdAt: number,
-	updatedAt: number,
-} & { [key in string]: Value };
-
 export type SessionRunOutput = SessionRunOutput_Serialize | SessionRunOutput_Deserialize;
 
 export type SessionRunOutput_Deserialize = {
@@ -3452,34 +3283,12 @@ export type SettingsPatchFields_Deserialize = {
 	backgroundOpacity?: number,
 	backgroundBlur?: number,
 	windowVibrancy?: boolean,
-	defaultModelId?: string,
 	editorTheme?: EditorTheme,
 	editorFontSize?: number,
 	showExternalSessions?: boolean,
 	hiddenSessions?: { [key in string]: number },
-	customInstructions?: string,
 	autostart?: boolean,
 	restoreWindowState?: boolean,
-	autocompleteEnabled?: boolean,
-	autocompleteTrigger?: AutocompleteTrigger,
-	autocompleteProvider?: AutocompleteProvider,
-	autocompleteModelId?: string,
-	lmstudioBaseURL?: string,
-	lmstudioModelId?: string,
-	mlxBaseURL?: string,
-	mlxModelId?: string,
-	ollamaBaseURL?: string,
-	ollamaModelId?: string,
-	openaiCompatibleBaseURL?: string,
-	openaiCompatibleModelId?: string,
-	openaiCompatibleContextLimit?: number,
-	customEndpoints?: CustomEndpoint[],
-	openrouterModelId?: string,
-	sttProvider?: SttProvider,
-	groqSttModel?: string,
-	whispercppBaseURL?: string,
-	favoriteModelIds?: string[],
-	recentModelIds?: string[],
 	vimMode?: boolean,
 	editorWordWrap?: boolean,
 	editorWordWrapColumn?: number,
@@ -3525,34 +3334,12 @@ export type SettingsPatchFields_Serialize = {
 	backgroundOpacity?: number,
 	backgroundBlur?: number,
 	windowVibrancy?: boolean,
-	defaultModelId?: string,
 	editorTheme?: EditorTheme,
 	editorFontSize?: number,
 	showExternalSessions?: boolean,
 	hiddenSessions?: { [key in string]: number },
-	customInstructions?: string,
 	autostart?: boolean,
 	restoreWindowState?: boolean,
-	autocompleteEnabled?: boolean,
-	autocompleteTrigger?: AutocompleteTrigger,
-	autocompleteProvider?: AutocompleteProvider,
-	autocompleteModelId?: string,
-	lmstudioBaseURL?: string,
-	lmstudioModelId?: string,
-	mlxBaseURL?: string,
-	mlxModelId?: string,
-	ollamaBaseURL?: string,
-	ollamaModelId?: string,
-	openaiCompatibleBaseURL?: string,
-	openaiCompatibleModelId?: string,
-	openaiCompatibleContextLimit?: number,
-	customEndpoints?: CustomEndpoint[],
-	openrouterModelId?: string,
-	sttProvider?: SttProvider,
-	groqSttModel?: string,
-	whispercppBaseURL?: string,
-	favoriteModelIds?: string[],
-	recentModelIds?: string[],
 	vimMode?: boolean,
 	editorWordWrap?: boolean,
 	editorWordWrapColumn?: number,
@@ -3621,34 +3408,12 @@ export type Settings_Deserialize = {
 	backgroundOpacity: number | null,
 	backgroundBlur: number,
 	windowVibrancy: boolean,
-	defaultModelId: string,
 	editorTheme: EditorTheme,
 	editorFontSize: number,
 	showExternalSessions: boolean,
 	hiddenSessions: { [key in string]: number | null },
-	customInstructions: string,
 	autostart: boolean,
 	restoreWindowState: boolean,
-	autocompleteEnabled: boolean,
-	autocompleteTrigger: AutocompleteTrigger,
-	autocompleteProvider: AutocompleteProvider,
-	autocompleteModelId: string,
-	lmstudioBaseURL: string,
-	lmstudioModelId: string,
-	mlxBaseURL: string,
-	mlxModelId: string,
-	ollamaBaseURL: string,
-	ollamaModelId: string,
-	openaiCompatibleBaseURL: string,
-	openaiCompatibleModelId: string,
-	openaiCompatibleContextLimit: number | null,
-	customEndpoints: CustomEndpoint[],
-	openrouterModelId: string,
-	sttProvider: SttProvider,
-	groqSttModel: string,
-	whispercppBaseURL: string,
-	favoriteModelIds: string[],
-	recentModelIds: string[],
 	vimMode: boolean,
 	editorWordWrap: boolean,
 	editorWordWrapColumn: number,
@@ -3695,34 +3460,12 @@ export type Settings_Serialize = {
 	backgroundOpacity: number | null,
 	backgroundBlur: number,
 	windowVibrancy: boolean,
-	defaultModelId: string,
 	editorTheme: EditorTheme,
 	editorFontSize: number,
 	showExternalSessions: boolean,
 	hiddenSessions: { [key in string]: number | null },
-	customInstructions: string,
 	autostart: boolean,
 	restoreWindowState: boolean,
-	autocompleteEnabled: boolean,
-	autocompleteTrigger: AutocompleteTrigger,
-	autocompleteProvider: AutocompleteProvider,
-	autocompleteModelId: string,
-	lmstudioBaseURL: string,
-	lmstudioModelId: string,
-	mlxBaseURL: string,
-	mlxModelId: string,
-	ollamaBaseURL: string,
-	ollamaModelId: string,
-	openaiCompatibleBaseURL: string,
-	openaiCompatibleModelId: string,
-	openaiCompatibleContextLimit: number | null,
-	customEndpoints: CustomEndpoint[],
-	openrouterModelId: string,
-	sttProvider: SttProvider,
-	groqSttModel: string,
-	whispercppBaseURL: string,
-	favoriteModelIds: string[],
-	recentModelIds: string[],
 	vimMode: boolean,
 	editorWordWrap: boolean,
 	editorWordWrapColumn: number,
@@ -3764,27 +3507,19 @@ export type ShellInfo = {
 	name: string,
 	path: string,
 	/**
-	 *  True when Terax injects OSC 7/133 integration for this shell (cwd
+	 *  True when Warp_Alt injects OSC 7/133 integration for this shell (cwd
 	 *  tracking, command blocks, agent detection). Others spawn bare.
 	 */
 	integrated: boolean,
 };
 
-export type ShortcutId = "terminal.clear" | "commandPalette.open" | "commandPalette.files" | "commandPalette.content" | "settings.open" | "tab.new" | "tab.newBlock" | "tab.newPrivate" | "tab.newPreview" | "tab.newEditor" | "tab.close" | "pane.splitRight" | "pane.splitDown" | "pane.focusNext" | "pane.focusPrev" | "pane.swapLeft" | "pane.swapRight" | "pane.swapUp" | "pane.swapDown" | "pane.source" | "voice.toggle" | "agents.focus" | "review.toggle" | "terminal.toggleInput" | "blocks.prev" | "blocks.next" | "tab.next" | "tab.prev" | "tab.selectByIndex" | "space.next" | "space.prev" | "space.overview" | "explorer.search" | "search.focus" | "ai.toggle" | "ai.toggleMini" | "ai.askSelection" | "agent.focusAttention" | "sidebar.toggle" | "explorer.focus" | "explorer.toggleHidden" | "view.zoomIn" | "view.zoomOut" | "view.zoomReset" | "view.zenMode" | "editor.undo" | "editor.redo" | "editor.save" | "editor.aiComplete" | "editor.codeComplete";
+export type ShortcutId = "terminal.clear" | "commandPalette.open" | "commandPalette.files" | "commandPalette.content" | "settings.open" | "tab.new" | "tab.newBlock" | "tab.newPrivate" | "tab.newPreview" | "tab.newEditor" | "tab.close" | "pane.splitRight" | "pane.splitDown" | "pane.focusNext" | "pane.focusPrev" | "pane.swapLeft" | "pane.swapRight" | "pane.swapUp" | "pane.swapDown" | "pane.source" | "agents.focus" | "review.toggle" | "blocks.prev" | "blocks.next" | "tab.next" | "tab.prev" | "tab.selectByIndex" | "space.next" | "space.prev" | "space.overview" | "explorer.search" | "search.focus" | "agent.focusAttention" | "sidebar.toggle" | "explorer.focus" | "explorer.toggleHidden" | "view.zoomIn" | "view.zoomOut" | "view.zoomReset" | "view.zenMode" | "editor.undo" | "editor.redo" | "editor.save" | "editor.codeComplete";
 
 export type SidebarView = "source-control" | "explorer" | "other";
 
 export type Skipped = {
 	path: string,
 	reason: string,
-};
-
-export type Snippet = {
-	id: string,
-	handle: string,
-	name: string,
-	description: string,
-	content: string,
 };
 
 export type SpaceMeta = SpaceMeta_Serialize | SpaceMeta_Deserialize;
@@ -3851,32 +3586,6 @@ export type StartRequest_Serialize = {
 	parent: string | null,
 };
 
-export type StartTurn = StartTurn_Serialize | StartTurn_Deserialize;
-
-export type StartTurn_Deserialize = {
-	sessionId: string,
-	modelId?: string | null,
-	retryUserId?: string | null,
-	text?: string,
-	attachments?: Attachment[],
-	attachmentPaths?: string[],
-	environment?: Environment_Deserialize,
-	workspace?: WorkspaceEnv | null,
-	planMode?: boolean,
-};
-
-export type StartTurn_Serialize = {
-	sessionId: string,
-	modelId: string | null,
-	retryUserId: string | null,
-	text: string,
-	attachments: Attachment[],
-	attachmentPaths: string[],
-	environment: Environment_Serialize,
-	workspace: WorkspaceEnv | null,
-	planMode: boolean,
-};
-
 export type StatKind = "file" | "dir" | "symlink";
 
 export type StatusConsumers = {
@@ -3886,8 +3595,6 @@ export type StatusConsumers = {
 };
 
 export type Step = "previous" | "next";
-
-export type SttProvider = "openai" | "groq" | "whispercpp" | "apple";
 
 export type SubagentState = "running" | "done";
 
@@ -3935,11 +3642,11 @@ export type TabKind = TabKind_Serialize | TabKind_Deserialize;
 
 export type TabKind_Deserialize = {
 	kind: "terminal",
-} & TerminalTab_Deserialize | ({ kind: "editor"; path: string; dirty: boolean; preview: boolean; overrideLanguage?: string | null }) & { approvalId?: never; isNewFile?: never; mode?: never; originalContent?: never; originalPath?: never; proposedContent?: never; repoRoot?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "preview"; url: string }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalContent?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; proposedContent?: never; repoRoot?: never; sha?: never; shortSha?: never; status?: never; subject?: never } | ({ kind: "markdown"; path: string; overrideLanguage?: string | null }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalContent?: never; originalPath?: never; preview?: never; proposedContent?: never; repoRoot?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "ai-diff"; path: string; originalContent?: string; proposedContent?: string; approvalId: string; status: AiDiffStatus; isNewFile: boolean }) & { dirty?: never; mode?: never; originalPath?: never; overrideLanguage?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-diff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath?: string | null; preview: boolean }) & { approvalId?: never; dirty?: never; isNewFile?: never; originalContent?: never; overrideLanguage?: never; proposedContent?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "git-history"; repoRoot: string }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalContent?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; proposedContent?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "git-commit-file"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath?: string | null }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalContent?: never; overrideLanguage?: never; preview?: never; proposedContent?: never; status?: never; url?: never };
+} & TerminalTab_Deserialize | ({ kind: "editor"; path: string; dirty: boolean; preview: boolean; overrideLanguage?: string | null }) & { mode?: never; originalPath?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "preview"; url: string }) & { dirty?: never; mode?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never } | ({ kind: "markdown"; path: string; overrideLanguage?: string | null }) & { dirty?: never; mode?: never; originalPath?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-diff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath?: string | null; preview: boolean }) & { dirty?: never; overrideLanguage?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-history"; repoRoot: string }) & { dirty?: never; mode?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-commit-file"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath?: string | null }) & { dirty?: never; mode?: never; overrideLanguage?: never; preview?: never; url?: never };
 
 export type TabKind_Serialize = {
 	kind: "terminal",
-} & TerminalTab_Serialize | ({ kind: "editor"; path: string; dirty: boolean; preview: boolean; overrideLanguage: string | null }) & { approvalId?: never; isNewFile?: never; mode?: never; originalPath?: never; repoRoot?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "preview"; url: string }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; status?: never; subject?: never } | ({ kind: "markdown"; path: string; overrideLanguage: string | null }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalPath?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "ai-diff"; path: string; approvalId: string; status: AiDiffStatus; isNewFile: boolean }) & { dirty?: never; mode?: never; originalPath?: never; overrideLanguage?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-diff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath: string | null; preview: boolean }) & { approvalId?: never; dirty?: never; isNewFile?: never; overrideLanguage?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "git-history"; repoRoot: string }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; sha?: never; shortSha?: never; status?: never; subject?: never; url?: never } | ({ kind: "git-commit-file"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath: string | null }) & { approvalId?: never; dirty?: never; isNewFile?: never; mode?: never; overrideLanguage?: never; preview?: never; status?: never; url?: never };
+} & TerminalTab_Serialize | ({ kind: "editor"; path: string; dirty: boolean; preview: boolean; overrideLanguage: string | null }) & { mode?: never; originalPath?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "preview"; url: string }) & { dirty?: never; mode?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never } | ({ kind: "markdown"; path: string; overrideLanguage: string | null }) & { dirty?: never; mode?: never; originalPath?: never; preview?: never; repoRoot?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-diff"; path: string; repoRoot: string; mode: GitDiffMode; originalPath: string | null; preview: boolean }) & { dirty?: never; overrideLanguage?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-history"; repoRoot: string }) & { dirty?: never; mode?: never; originalPath?: never; overrideLanguage?: never; path?: never; preview?: never; sha?: never; shortSha?: never; subject?: never; url?: never } | ({ kind: "git-commit-file"; repoRoot: string; sha: string; shortSha: string; subject: string; path: string; originalPath: string | null }) & { dirty?: never; mode?: never; overrideLanguage?: never; preview?: never; url?: never };
 
 export type Tab_Deserialize = {
 	id: number,
@@ -4327,28 +4034,6 @@ export type UndoRequest_Serialize = {
 	hunk: string | null,
 };
 
-export type UpdaterSnapshot = UpdaterSnapshot_Serialize | UpdaterSnapshot_Deserialize;
-
-export type UpdaterSnapshot_Deserialize = {
-	status: UpdaterStatus_Deserialize,
-	lastCheck?: number | null,
-};
-
-export type UpdaterSnapshot_Serialize = {
-	status: UpdaterStatus_Serialize,
-	lastCheck: number | null,
-};
-
-export type UpdaterStatus = UpdaterStatus_Serialize | UpdaterStatus_Deserialize;
-
-export type UpdaterStatus_Deserialize = { kind: "idle" } | { kind: "checking" } | { kind: "uptodate" } | { kind: "available"; update: NativeUpdateInfo_Deserialize } | { kind: "manual-available"; info: ManualUpdateInfo } | { kind: "downloading"; downloaded: number | null; contentLength?: number | null } |
-/**  Downloaded. It installs once nothing would be lost by a restart. */
-{ kind: "waiting"; losses: Loss_Deserialize[] } | { kind: "ready" } | { kind: "error"; message: string };
-
-export type UpdaterStatus_Serialize = { kind: "idle" } | { kind: "checking" } | { kind: "uptodate" } | { kind: "available"; update: NativeUpdateInfo_Serialize } | { kind: "manual-available"; info: ManualUpdateInfo } | { kind: "downloading"; downloaded: number | null; contentLength: number | null } |
-/**  Downloaded. It installs once nothing would be lost by a restart. */
-{ kind: "waiting"; losses: Loss_Serialize[] } | { kind: "ready" } | { kind: "error"; message: string };
-
 export type UpstreamInfo = UpstreamInfo_Serialize | UpstreamInfo_Deserialize;
 
 export type UpstreamInfo_Deserialize = {
@@ -4399,20 +4084,6 @@ export type Usage_Serialize = {
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
 
-export type VoiceEnd = "stopped" |
-/**  The person typed into this terminal. */
-"typed" |
-/**  Claude opened a permission or a question. */
-"asked" |
-/**  The terminal or Claude is gone. */
-"closed" |
-/**  The presses arrive as text, so Claude does not listen. */
-"unheard" | "limit" | "slept";
-
-export type VoiceStart = { kind: "listening" } |
-/**  No Claude here. Terax listens itself. */
-{ kind: "notClaude" } | { kind: "note"; text: string };
-
 export type WaitingReason = "permission" | "input" | "idle" | "elicitation" | "attention" | "error";
 
 export type Welcome = "new" | "updated" | "agents" | "seen";
@@ -4425,13 +4096,13 @@ export type WorkspaceCommand_Deserialize = { kind: "createSpace"; name: string; 
 /**  The tabs of the target card the person saw. A changed card refuses the move. */
 targetTabs: number[];
 /**  Split the target card at this edge instead of joining its tabs. */
-edge?: PaneDirection | null } | { kind: "focusTab"; tabId: number } | { kind: "focusTabByIndex"; spaceId: string; index: number } | { kind: "reorderWorkspaceByGap"; tabId: number; gap: number } | { kind: "reorderTabByGap"; tabId: number; gap: number } | { kind: "moveTab"; tabId: number; targetSpaceId: string } | { kind: "placeTab"; tabId: number; targetTabId: number; edge: TabEdge } | { kind: "renameTab"; tabId: number; title: string } | { kind: "pinTab"; tabId: number } | { kind: "setEditorDirty"; tabId: number; dirty: boolean } | { kind: "setOverrideLanguage"; tabId: number; language?: string | null } | { kind: "setMarkdownView"; tabId: number; rendered: boolean } | { kind: "setPreviewUrl"; tabId: number; url: string } | { kind: "setAiDiffStatus"; approvalId: string; status: AiDiffStatus } | { kind: "retargetPath"; env?: WorkspaceEnv; from: string; to: string };
+edge?: PaneDirection | null } | { kind: "focusTab"; tabId: number } | { kind: "focusTabByIndex"; spaceId: string; index: number } | { kind: "reorderWorkspaceByGap"; tabId: number; gap: number } | { kind: "reorderTabByGap"; tabId: number; gap: number } | { kind: "moveTab"; tabId: number; targetSpaceId: string } | { kind: "placeTab"; tabId: number; targetTabId: number; edge: TabEdge } | { kind: "renameTab"; tabId: number; title: string } | { kind: "pinTab"; tabId: number } | { kind: "setEditorDirty"; tabId: number; dirty: boolean } | { kind: "setOverrideLanguage"; tabId: number; language?: string | null } | { kind: "setMarkdownView"; tabId: number; rendered: boolean } | { kind: "setPreviewUrl"; tabId: number; url: string } | { kind: "retargetPath"; env?: WorkspaceEnv; from: string; to: string };
 
 export type WorkspaceCommand_Serialize = { kind: "createSpace"; name: string; root: string | null; env: WorkspaceEnv } | { kind: "renameSpace"; spaceId: string; name: string } | { kind: "setSpaceColor"; spaceId: string; color: number | null } | { kind: "reorderSpaces"; orderedIds: string[] } | { kind: "switchSpace"; spaceId: string } | { kind: "cycleSpace"; step: Step } | { kind: "openWorkspace"; spaceId: string; cwd: string | null } | { kind: "openTab"; spaceId: string; tab: OpenTab_Serialize; activate: boolean } | { kind: "openInCard"; tabId: number; tab: OpenTab_Serialize } | { kind: "splitCard"; tabId: number; direction: SplitDir; cwd: string | null } | { kind: "resizeCards"; tabId: number; splitId: number; ratios: number[] } | { kind: "cycleCard"; tabId: number; forward: boolean } | { kind: "swapCard"; tabId: number; direction: PaneDirection; bounds: PaneBounds[] | null } | { kind: "moveToCard"; tabId: number; targetTabId: number;
 /**  The tabs of the target card the person saw. A changed card refuses the move. */
 targetTabs: number[];
 /**  Split the target card at this edge instead of joining its tabs. */
-edge: PaneDirection | null } | { kind: "focusTab"; tabId: number } | { kind: "focusTabByIndex"; spaceId: string; index: number } | { kind: "reorderWorkspaceByGap"; tabId: number; gap: number } | { kind: "reorderTabByGap"; tabId: number; gap: number } | { kind: "moveTab"; tabId: number; targetSpaceId: string } | { kind: "placeTab"; tabId: number; targetTabId: number; edge: TabEdge } | { kind: "renameTab"; tabId: number; title: string } | { kind: "pinTab"; tabId: number } | { kind: "setEditorDirty"; tabId: number; dirty: boolean } | { kind: "setOverrideLanguage"; tabId: number; language: string | null } | { kind: "setMarkdownView"; tabId: number; rendered: boolean } | { kind: "setPreviewUrl"; tabId: number; url: string } | { kind: "setAiDiffStatus"; approvalId: string; status: AiDiffStatus } | { kind: "retargetPath"; env: WorkspaceEnv; from: string; to: string };
+edge: PaneDirection | null } | { kind: "focusTab"; tabId: number } | { kind: "focusTabByIndex"; spaceId: string; index: number } | { kind: "reorderWorkspaceByGap"; tabId: number; gap: number } | { kind: "reorderTabByGap"; tabId: number; gap: number } | { kind: "moveTab"; tabId: number; targetSpaceId: string } | { kind: "placeTab"; tabId: number; targetTabId: number; edge: TabEdge } | { kind: "renameTab"; tabId: number; title: string } | { kind: "pinTab"; tabId: number } | { kind: "setEditorDirty"; tabId: number; dirty: boolean } | { kind: "setOverrideLanguage"; tabId: number; language: string | null } | { kind: "setMarkdownView"; tabId: number; rendered: boolean } | { kind: "setPreviewUrl"; tabId: number; url: string } | { kind: "retargetPath"; env: WorkspaceEnv; from: string; to: string };
 
 export type WorkspaceEnv = { kind: "local" } | { kind: "wsl"; distro: string };
 

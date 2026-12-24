@@ -15,7 +15,7 @@ vi.mock("@tauri-apps/plugin-opener", () => ({
 vi.mock("@/ui/toast", () => ({ toast: native.inform }));
 
 const bundle =
-  "/Users/tester/Dev/terax-ai/builds/Agents Preview 2/Terax Preview.app";
+  "/Users/tester/Dev/terax-ai/builds/Agents Preview 2/Warp_Alt Preview.app";
 function grid(lines: string[], soft = false) {
   const cols = Math.max(...lines.map((s) => s.length));
   const rows = lines.length;

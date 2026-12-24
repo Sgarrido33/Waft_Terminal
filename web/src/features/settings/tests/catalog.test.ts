@@ -8,17 +8,11 @@ const entries = Object.entries(SETTINGS) as [string, SettingEntry][];
 
 /** Stored, but never a choice on a page. */
 const INTERNAL = [
-  // Remembered by the status bar and the model menu.
+  // Remembered by the status bar.
   "lastWslDistro",
   "welcome",
-  "favoriteModelIds",
-  "recentModelIds",
   // Remembered by the agents list.
   "hiddenSessions",
-  // Moved to customEndpoints.
-  "openaiCompatibleBaseURL",
-  "openaiCompatibleModelId",
-  "openaiCompatibleContextLimit",
 ];
 
 it("has a place for every stored setting", () => {
@@ -44,7 +38,6 @@ it.each([
   ["beep", "agentNotificationSound"],
   ["mute", "agentNotificationSound"],
   ["wallpaper", "background"],
-  ["api key", "models.providers"],
   ["telemetry", "privacy.network"],
   ["scrollback", "terminalScrollback"],
   ["update claude", "agent.claude"],
@@ -56,7 +49,6 @@ it.each([
   ["zsh", "terminalShell"],
   ["hotkeys", "shortcuts"],
   ["startup", "autostart"],
-  ["persona", "assistant.personas"],
   ["wsl", "defaultWorkspaceEnv"],
   ["font size", "terminalFontSize"],
   ["notificaton", "notifications"],

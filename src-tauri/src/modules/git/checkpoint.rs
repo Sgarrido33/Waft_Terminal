@@ -601,7 +601,7 @@ fn write_commit(
                     [
                         (
                             OsString::from(format!("GIT_{who}_NAME")),
-                            OsString::from("Terax"),
+                            OsString::from("Warp_Alt"),
                         ),
                         (
                             OsString::from(format!("GIT_{who}_EMAIL")),

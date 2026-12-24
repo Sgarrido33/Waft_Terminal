@@ -7,7 +7,7 @@ use tauri::Manager;
 use terax_state::settings_store::SettingsStore;
 
 /// Silent and always successful: Claude shows what it prints, and blanks the
-/// line when it fails. Outside Terax `TERAX_CLI` is empty and nothing runs.
+/// line when it fails. Outside Warp_Alt `TERAX_CLI` is empty and nothing runs.
 const COMMAND: &str =
     r#"[ -x "$TERAX_CLI" ] && "$TERAX_CLI" hook claude status >/dev/null 2>&1; true"#;
 

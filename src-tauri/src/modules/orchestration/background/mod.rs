@@ -68,7 +68,7 @@ fn unavailable() -> OrchError {
 fn pending() -> OrchError {
     error(
         Code::CallerUnknown,
-        "The person was asked in Terax. Continue with other work and try again after they answer.",
+        "The person was asked in Warp_Alt. Continue with other work and try again after they answer.",
     )
 }
 #[cfg(any(target_os = "macos", target_os = "linux"))]

@@ -8,7 +8,7 @@ import { AdaptedGhosttyTerminalModel } from "../../ghostty/AdaptedGhosttyTermina
 
 const encoder = new TextEncoder();
 const PROMPT = "user@host ~ % ";
-// What zsh with Terax's OSC 133 integration prints for a prompt: A starts it, B ends it.
+// What zsh with Warp_Alt's OSC 133 integration prints for a prompt: A starts it, B ends it.
 const PROMPT_BYTES = `\x1b]133;A\x07${PROMPT}\x1b]133;B\x07`;
 // What it prints again on SIGWINCH (redraw defaults to on, so Ghostty cleared the old one).
 const REDRAW_BYTES = `\r\x1b[0J${PROMPT_BYTES}`;

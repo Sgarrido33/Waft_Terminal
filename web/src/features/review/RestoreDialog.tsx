@@ -138,7 +138,8 @@ export function RestoreDialog(props: {
                   </p>
                 </Show>
                 <p class="text-muted-foreground">
-                  Terax keeps what is here now first, so you can bring it back.
+                  Warp_Alt keeps what is here now first, so you can bring it
+                  back.
                 </p>
               </>
             )}

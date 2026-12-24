@@ -1,5 +1,5 @@
-//! Claude's own service keeps a session going after Terax has closed. The
-//! commands that session was started with must reach the next Terax.
+//! Claude's own service keeps a session going after Warp_Alt has closed. The
+//! commands that session was started with must reach the next Warp_Alt.
 #![cfg(unix)]
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
@@ -40,7 +40,7 @@ fn gone() -> String {
     listener.local_addr().unwrap().to_string()
 }
 
-/// What Claude runs, with the environment of the Terax that has closed.
+/// What Claude runs, with the environment of the Warp_Alt that has closed.
 fn claude_runs(command: &str, cli: &Path, address: &str, input: &Value) -> Child {
     let mut child = Command::new("/bin/sh")
         .args(["-c", command])

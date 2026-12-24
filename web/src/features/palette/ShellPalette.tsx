@@ -98,7 +98,7 @@ const COMMAND_GROUPS = [
   "Git",
   "Search",
   "View",
-  "AI",
+  "Agents",
 ];
 const PLACEHOLDER = {
   commands: "Type a command, / for files, > for history, # to find in files",

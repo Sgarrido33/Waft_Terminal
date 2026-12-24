@@ -477,7 +477,7 @@ impl State {
                     ));
                 }
                 let text = if let Some(s) = source {
-                    format!("[Agent {}] through Terax (not the person)\n{text}", s.id)
+                    format!("[Agent {}] through Warp_Alt (not the person)\n{text}", s.id)
                 } else {
                     text
                 };

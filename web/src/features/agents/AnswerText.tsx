@@ -1,15 +1,15 @@
-import { loadChatMarkdown } from "@/features/chat";
+import { loadRichMarkdown } from "@/features/markdown";
 import { itemDoor } from "@/features/github/door";
 import { Loading, lazy } from "solid-js";
 
-const ChatMarkdown = lazy(loadChatMarkdown, { export: "ChatMarkdown" });
+const RichMarkdown = lazy(loadRichMarkdown, { export: "RichMarkdown" });
 
 /** What an agent answered. HTML stays text, and nothing loads by itself. */
 export function AnswerText(props: { text: string; folder?: string | null }) {
   const items = itemDoor(() => props.folder);
   return (
     <Loading>
-      <ChatMarkdown text={props.text} items={items} />
+      <RichMarkdown text={props.text} items={items} />
     </Loading>
   );
 }

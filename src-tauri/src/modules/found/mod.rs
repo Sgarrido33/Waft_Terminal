@@ -27,7 +27,7 @@ pub struct FoundProject {
     root: String,
     name: String,
     icon: Option<String>,
-    /// Has a session in a Terax tab.
+    /// Has a session in a Warp_Alt tab.
     open: bool,
     last_active_at: i64,
     more: u32,
@@ -78,7 +78,7 @@ pub struct FoundSession {
     project_root: Option<String>,
     /// Number of distinct verified live processes (loaded threads alone do not count).
     live_process_count: u32,
-    /// An unresolved Terax pane may be this same session.
+    /// An unresolved Warp_Alt pane may be this same session.
     possible_duplicate: bool,
     #[serde(skip)]
     #[specta(skip)]
@@ -513,7 +513,7 @@ fn authorized_icon(registry: &WorkspaceRegistry, path: &Path) -> Option<PathBuf>
     if !registry.is_authorized(path) {
         return None;
     }
-    super::fs::check_ai_path(path).ok()?;
+    super::fs::check_readable(path).ok()?;
     #[cfg(windows)]
     if !super::fs::assets::local_icon_metadata(path)?.is_dir() {
         return None;

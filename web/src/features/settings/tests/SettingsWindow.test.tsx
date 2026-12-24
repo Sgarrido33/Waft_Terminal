@@ -50,7 +50,7 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 vi.mock("@tauri-apps/api/app", () => ({
   getVersion: async () => "1.0.0",
-  getName: async () => "Terax",
+  getName: async () => "Warp_Alt",
 }));
 vi.mock("@tauri-apps/plugin-os", () => ({
   platform: () => "macos",
@@ -111,16 +111,14 @@ const link = (page?: string) =>
 it("waits for the settings, follows old links and moves with the arrow keys", async () => {
   const [ready, setReady] = createSignal(false);
   bridge.read = () => (ready() ? everything : undefined);
-  link("connections");
+  link("agents");
   const view = open();
   const tab = (name: string) => view.getByRole("tab", { name });
   expect(view.getByRole("status").textContent).toBe("Loading settings…");
-  expect(tab("Models and keys").getAttribute("aria-selected")).toBe("true");
+  expect(tab("Agents").getAttribute("aria-selected")).toBe("true");
   setReady(true);
   flush();
-  expect(
-    await view.findByRole("heading", { name: "Models and keys" }),
-  ).toBeTruthy();
+  expect(await view.findByRole("heading", { name: "Agents" })).toBeTruthy();
   bridge.listener?.({ payload: "about" });
   flush();
   expect(await view.findByRole("heading", { name: "General" })).toBeTruthy();

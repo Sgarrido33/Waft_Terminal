@@ -2,7 +2,7 @@ import type { Settings_Serialize } from "@/core/commands";
 
 export const PAGE_GROUPS = [
   {
-    label: "Terax",
+    label: "Warp_Alt",
     pages: [
       "general",
       "terminal",
@@ -14,7 +14,6 @@ export const PAGE_GROUPS = [
     ],
   },
   { label: "Coding agents", pages: ["agents", "notifications"] },
-  { label: "Ask Terax", pages: ["assistant", "models"] },
 ] as const;
 
 export type PageId = (typeof PAGE_GROUPS)[number]["pages"][number];
@@ -29,16 +28,12 @@ export const PAGES: Record<PageId, { label: string; words: string }> = {
   appearance: { label: "Appearance", words: "look design colors style" },
   shortcuts: { label: "Shortcuts", words: "keyboard keys" },
   general: { label: "General", words: "app system" },
-  assistant: { label: "Assistant", words: "chat ai built-in" },
-  models: { label: "Models and keys", words: "ai providers api" },
 };
 
 /** Links from older versions and from the main window. */
 export const PAGE_ALIASES: Record<string, PageId> = {
   themes: "appearance",
   about: "general",
-  ai: "models",
-  connections: "models",
 };
 
 type SettingKey = keyof Settings_Serialize;
@@ -147,19 +142,14 @@ export const SETTINGS = {
   },
   showExternalSessions: {
     page: "privacy",
-    label: "Show sessions from outside Terax",
+    label: "Show sessions from outside Warp_Alt",
     text: "Claude and Codex sessions from other apps and terminals.",
     words: "external sessions read history claude app codex app found hide",
   },
   "privacy.reads": {
     page: "privacy",
-    label: "What Terax reads for this",
+    label: "What Warp_Alt reads for this",
     words: "transcript data files access private telemetry",
-  },
-  "privacy.keys": {
-    page: "privacy",
-    label: "Where keys are stored",
-    words: "keychain credentials secrets password tokens storage",
   },
   "privacy.network": {
     page: "privacy",
@@ -369,90 +359,10 @@ export const SETTINGS = {
     text: "Unsaved files always ask.",
     words: "confirm quit kill process close tab pane window terminal warning",
   },
-  updates: {
-    page: "general",
-    label: "Updates",
-    words: "update version upgrade new release check about",
-  },
   about: {
     page: "general",
-    label: "About Terax",
+    label: "About Warp_Alt",
     words: "version build license source github website report issue bug help",
-  },
-  customInstructions: {
-    page: "assistant",
-    label: "Custom instructions",
-    text: "Added to every Ask Terax chat.",
-    words: "system prompt rules tone",
-  },
-  "assistant.personas": {
-    page: "assistant",
-    label: "Personas",
-    text: "Who the assistant acts as",
-    words: "agent coder architect reviewer profile role",
-  },
-  "assistant.snippets": {
-    page: "assistant",
-    label: "Snippets",
-    text: "Text you insert with #handle",
-    words: "prompt template reuse",
-  },
-  defaultModelId: {
-    page: "models",
-    label: "Chat model",
-    words: "default model gpt claude gemini ai",
-  },
-  autocompleteEnabled: {
-    page: "models",
-    label: "Code completion",
-    text: "Suggests code in the editor.",
-    words: "autocomplete ai completion copilot ghost text tab suggestions",
-  },
-  autocompleteModel: {
-    page: "models",
-    label: "Completion model",
-    words: "autocomplete model provider",
-    keys: ["autocompleteProvider", "autocompleteModelId"],
-    under: "autocompleteEnabled",
-  },
-  autocompleteTrigger: {
-    page: "models",
-    label: "Suggest",
-    words: "autocomplete trigger manual automatic",
-    under: "autocompleteEnabled",
-  },
-  sttProvider: {
-    page: "models",
-    label: "Voice input",
-    words: "speech dictation microphone whisper transcription stt talk",
-  },
-  groqSttModel: {
-    page: "models",
-    label: "Speech model",
-    words: "groq whisper voice",
-    under: "sttProvider",
-  },
-  whispercppBaseURL: {
-    page: "models",
-    label: "Whisper.cpp address",
-    words: "voice server url local speech",
-    under: "sttProvider",
-  },
-  "models.providers": {
-    page: "models",
-    label: "Providers and API keys",
-    words:
-      "api key openai anthropic google groq cerebras deepseek mistral xai openrouter ollama lm studio mlx local endpoint compatible url connect",
-    keys: [
-      "lmstudioBaseURL",
-      "lmstudioModelId",
-      "mlxBaseURL",
-      "mlxModelId",
-      "ollamaBaseURL",
-      "ollamaModelId",
-      "openrouterModelId",
-      "customEndpoints",
-    ],
   },
 } as const satisfies Record<string, SettingEntry>;
 

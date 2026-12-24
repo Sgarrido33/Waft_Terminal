@@ -14,8 +14,8 @@ const reasons: Partial<Record<OrchErrorCode | "noTerminal", string>> = {
   not_found: "This has already ended.",
   already_ended: "This has already ended.",
   cap_reached: "Too many messages are waiting for it.",
-  connector_down: "Terax lost contact with this agent.",
-  access_exceeds_lead: "Terax could not verify worker permissions.",
+  connector_down: "Warp_Alt lost contact with this agent.",
+  access_exceeds_lead: "Warp_Alt could not verify worker permissions.",
   agent_unavailable: "It is not available right now.",
   noTerminal: "Its terminal cannot be opened here yet.",
 };

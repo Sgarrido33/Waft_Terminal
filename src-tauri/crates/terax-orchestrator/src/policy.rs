@@ -185,7 +185,7 @@ impl State {
                     || location.cwd != lead.cwd
                     || !matches!(&req.workspace, Workspace::Cwd { path } if path == &lead.cwd))
             {
-                return Err(error(Code::AccessExceedsLead, "Codex has disabled approval prompts. Terax can only start a Claude reader in the current folder. Use kind=claude, read_only=true and omit worktree. No shell, writes, network or delegation."));
+                return Err(error(Code::AccessExceedsLead, "Codex has disabled approval prompts. Warp_Alt can only start a Claude reader in the current folder. Use kind=claude, read_only=true and omit worktree. No shell, writes, network or delegation."));
             }
             if lead.depth >= self.limits.depth {
                 return Err(error(Code::DepthExceeded, "Worker nesting limit"));

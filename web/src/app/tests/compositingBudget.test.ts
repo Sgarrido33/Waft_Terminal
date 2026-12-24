@@ -28,10 +28,6 @@ const ALLOWED: Record<string, { allows: string[]; why: string }> = {
     allows: ["3D transform", "filter blur"],
     why: "user background image; layer only when blurred or animated (surfaceOwnsLayer)",
   },
-  "features/chat/ChatMessages.tsx": {
-    allows: ["backdrop filter"],
-    why: "scroll-to-bottom button exists only while scrolled up",
-  },
   "ui/dialog-surface.tsx": {
     allows: ["backdrop filter"],
     why: "modal scrim, mounted only while open",

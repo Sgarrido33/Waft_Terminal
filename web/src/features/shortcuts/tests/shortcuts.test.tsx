@@ -123,7 +123,7 @@ it("reads replacement overrides and gives a recorded logical key priority", () =
   expect(key(window, { key: "t", metaKey: true }).defaultPrevented).toBe(false);
 });
 
-it("gates editor, Blocks, pane swapping, sidebar and selection in their existing contexts", () => {
+it("gates editor, Blocks, pane swapping, and sidebar in their existing contexts", () => {
   const tab: Tab = {
     kind: "terminal",
     id: 1,
@@ -137,14 +137,9 @@ it("gates editor, Blocks, pane swapping, sidebar and selection in their existing
   const target = document.createElement("div");
   target.setAttribute("data-terax-terminal-surface", "");
   const event = key(target, { key: "b", metaKey: true });
-  const disabled = (
-    id: ShortcutId,
-    activeTab: Tab | null = tab,
-    hasSelection = false,
-  ) =>
+  const disabled = (id: ShortcutId, activeTab: Tab | null = tab) =>
     shellShortcutDisabled(id, event, {
       activeTab,
-      hasSelection: () => hasSelection,
     });
   expect(disabled("editor.save")).toBe(true);
   expect(
@@ -162,6 +157,4 @@ it("gates editor, Blocks, pane swapping, sidebar and selection in their existing
   expect(disabled("blocks.prev", { ...tab, blocks: false })).toBe(true);
   expect(disabled("pane.swapLeft")).toBe(true);
   expect(disabled("sidebar.toggle")).toBe(true);
-  expect(disabled("ai.askSelection")).toBe(true);
-  expect(disabled("ai.askSelection", tab, true)).toBe(false);
 });

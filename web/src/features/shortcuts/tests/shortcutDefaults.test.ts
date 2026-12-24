@@ -39,10 +39,8 @@ pane.swapRight: Alt+Cmd+ArrowRight
 pane.swapUp: Alt+Cmd+ArrowUp
 pane.swapDown: Alt+Cmd+ArrowDown
 pane.source: Cmd+g
-voice.toggle: Shift+Cmd+m
 agents.focus: Cmd+l
 review.toggle: Shift+Cmd+r
-terminal.toggleInput: Cmd+u
 blocks.prev: Cmd+ArrowUp
 blocks.next: Cmd+ArrowDown
 tab.next: Ctrl+Tab
@@ -53,8 +51,6 @@ space.prev: Shift+Cmd+[
 space.overview: Shift+Cmd+s
 explorer.search: Shift+Cmd+f
 search.focus: Cmd+f
-ai.toggle: Cmd+i
-ai.askSelection: Cmd+j
 agent.focusAttention: Shift+Cmd+a
 sidebar.toggle: Cmd+b, Shift+Cmd+b
 explorer.focus: Shift+Cmd+e
@@ -66,7 +62,6 @@ view.zenMode: Shift+Cmd+'
 editor.undo: Cmd+z
 editor.redo: Cmd+y, Shift+Cmd+z
 editor.save: Cmd+s
-editor.aiComplete: Alt+\\
 editor.codeComplete: Ctrl+ `;
 
 const describeBinding = (b: KeyBinding): string =>
@@ -207,11 +202,8 @@ describe("Windows and Linux defaults", () => {
   /** Deliberately unbound: Ctrl+K is readline's kill-line. */
   const UNBOUND: ReadonlySet<ShortcutId> = new Set(["terminal.clear"]);
 
-  it("covers every shortcut, and gives the retired one no key", () => {
-    // Saved settings may still name it.
-    const retired = "ai.toggleMini";
-    expect(Object.keys(table).sort()).toEqual([...ids, retired].sort());
-    expect(table[retired]).toEqual([]);
+  it("covers every shortcut", () => {
+    expect(Object.keys(table).sort()).toEqual([...ids].sort());
   });
 
   it("gives every shortcut exactly one default (zoom in and redo have the shifted spelling too)", () => {

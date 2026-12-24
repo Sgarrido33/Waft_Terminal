@@ -2,20 +2,20 @@ use super::*;
 use terax_control_protocol::orchestration::CLAUDE_MODELS;
 
 const INSTRUCTIONS: &str = "For help inside your own task, use your built-in sub-agents. \
-    Use the registered terax MCP tools when the person asks for Terax or a separate agent, wants another provider, \
+    Use the registered terax MCP tools when the person asks for Warp_Alt or a separate agent, wants another provider, \
     or the work needs its own session that the person can follow and take over, or its own worktree. \
-    Use agent_start to request a worker and agent_list to find existing agents. Terax verifies each call separately. \
-    If the tools are missing, report that and ask the person to open the project in Terax and check Settings → Agents. \
-    When work belongs in Terax, do not substitute built-in sub-agents, manual MCP requests or desktop automation. \
+    Use agent_start to request a worker and agent_list to find existing agents. Warp_Alt verifies each call separately. \
+    If the tools are missing, report that and ask the person to open the project in Warp_Alt and check Settings → Agents. \
+    When work belongs in Warp_Alt, do not substitute built-in sub-agents, manual MCP requests or desktop automation. \
     A launch receipt only confirms the request. Report a worker result only after receiving it. \
     If delegation fails, report the failure and distinguish any work you did yourself.";
 const UNCONFIRMED: &str =
-    "No confirmed reply from Terax. Ask the person to check Agents before retrying. \
+    "No confirmed reply from Warp_Alt. Ask the person to check Agents before retrying. \
     Review setup in Settings → Agents and use only the registered terax MCP tools.";
 
 fn tools(catalog: Option<Value>) -> Value {
     let string = json!({"type":"string"});
-    let agent = json!({"type":"string","description":"Terax agent ID from start or list."});
+    let agent = json!({"type":"string","description":"Warp_Alt agent ID from start or list."});
     let tool = |name: &str, description: &str, properties: Value, required: &[&str]| {
         json!({
             "name":name,"description":description,
@@ -33,7 +33,7 @@ fn tools(catalog: Option<Value>) -> Value {
         .filter(|s| !s.is_empty())
         .unwrap_or("unavailable");
     let start = format!(
-        "Delegate a task through Terax to a Claude Code (kind claude) or Codex (kind codex) worker in this project. \
+        "Delegate a task through Warp_Alt to a Claude Code (kind claude) or Codex (kind codex) worker in this project. \
          Give a name and a complete task. The worker sees none of your conversation. \
          For parallel edits set worktree to a short new or existing task name. A new task starts at your commit without uncommitted changes. \
          Pass model and effort separately or omit them for CLI defaults. Claude accepts {} or a claude-* ID. \
@@ -47,7 +47,7 @@ fn tools(catalog: Option<Value>) -> Value {
         tool("agent_send","Send a follow-up to your worker or a message to your lead. Busy workers may receive it at the next turn boundary. Sending is not proof of receipt. Background Claude leads retrieve queued worker results with agent_read.",json!({"agent":agent,"text":string}),&["agent","text"]),
         tool("agent_wait","Wait only if you cannot continue without the result. Returns on a result, a prompt for the person, an ending or a failed message. At most 50 seconds. Pass the last cursor as after. Do not poll after timeout.",json!({"agent":agent,"after":{"type":"integer","minimum":0},"seconds":{"type":"integer","minimum":1,"maximum":50}}),&["agent"]),
         tool("agent_read","Read the latest result. For a queued earlier preview use the turn reported by agent_list or agent_read.",json!({"agent":agent,"turn":{"type":"integer","minimum":1,"maximum":u32::MAX}}),&["agent"]),
-        tool("agent_list","Find Terax agents and their IDs in this project. Excludes ended sessions. Use agent_start to delegate. Do not poll.",json!({}),&[]),
+        tool("agent_list","Find Warp_Alt agents and their IDs in this project. Excludes ended sessions. Use agent_start to delegate. Do not poll.",json!({}),&[]),
         tool("agent_flag","Call this before you end a turn if the person must decide or try something. Never for progress. Use needs_you for a decision, ready for review, clear to withdraw. One plain sentence, at most 140 characters. Once per turn. Workers notify their lead.",json!({"kind":{"type":"string","enum":["needs_you","ready","clear"]},"text":{"type":"string","maxLength":140}}),&["kind"]),
         tool("agent_stop","Stop one of your workers. Its children keep running.",json!({"agent":agent}),&["agent"])
     ])
@@ -83,7 +83,7 @@ fn descriptor(path: &std::path::Path) -> Option<ControlDescriptor> {
     .ok()
 }
 
-/// Every running Terax that shares this folder. Each Terax build has its own.
+/// Every running Warp_Alt that shares this folder. Each Warp_Alt build has its own.
 pub(super) fn running(dir: &std::path::Path) -> Vec<ControlDescriptor> {
     let Ok(files) = std::fs::read_dir(dir) else {
         return vec![];
@@ -100,21 +100,21 @@ pub(super) fn running(dir: &std::path::Path) -> Vec<ControlDescriptor> {
 
 fn caller_guidance(kind: Option<&str>, job: Option<&str>, session: Option<&str>) -> String {
     if kind == Some("codex") {
-        return "caller_unknown: Terax could not verify this Codex call. Use the registered terax MCP tools in the active thread. Ask the person to open its local project in Terax and check Codex in Settings → Agents.".into();
+        return "caller_unknown: Warp_Alt could not verify this Codex call. Use the registered terax MCP tools in the active thread. Ask the person to open its local project in Warp_Alt and check Codex in Settings → Agents.".into();
     }
     if kind == Some("worker") {
-        return "caller_unknown: Terax could not verify this worker call. Tell the lead and ask the person to check the worker in Agents.".into();
+        return "caller_unknown: Warp_Alt could not verify this worker call. Tell the lead and ask the person to check the worker in Agents.".into();
     }
     if kind == Some("claude") && job.is_some() {
         let command = job.and_then(|path| std::path::Path::new(path).file_name()?.to_str())
             .filter(|id| id.len() == 8 && id.bytes().all(|b| b.is_ascii_hexdigit()))
             .zip(session.filter(|id| id.len() == 36 && id.bytes().enumerate().all(|(i, b)| if [8, 13, 18, 23].contains(&i) {b == b'-'} else {b.is_ascii_hexdigit()})))
             .filter(|(job, session)| session.starts_with(job))
-            .map(|(job, session)| format!("run `claude stop {job} && claude --resume {session}` in a Terax tab."))
-            .unwrap_or_else(|| "stop the background job in Claude's agent view, then resume the same conversation in a Terax tab.".into());
-        return format!("caller_unknown: Terax could not verify this background process. Keep its local project open in Terax to request the person's permission. Inherited credentials do not grant it. If verification still fails, ask the person to {command}");
+            .map(|(job, session)| format!("run `claude stop {job} && claude --resume {session}` in a Warp_Alt tab."))
+            .unwrap_or_else(|| "stop the background job in Claude's agent view, then resume the same conversation in a Warp_Alt tab.".into());
+        return format!("caller_unknown: Warp_Alt could not verify this background process. Keep its local project open in Warp_Alt to request the person's permission. Inherited credentials do not grant it. If verification still fails, ask the person to {command}");
     }
-    "caller_unknown: Terax could not verify this call. Ask the person to check Settings → Agents and resume this conversation in a Terax tab.".into()
+    "caller_unknown: Warp_Alt could not verify this call. Ask the person to check Settings → Agents and resume this conversation in a Warp_Alt tab.".into()
 }
 
 struct Server<'a> {
@@ -209,12 +209,12 @@ impl Server<'_> {
             });
             if endpoints.len() > 1 {
                 return Some(Reply::plain(
-                    json!({"error":true,"text":"This project is open in multiple Terax instances. Keep it open in only one and try again."}),
+                    json!({"error":true,"text":"This project is open in multiple Warp_Alt instances. Keep it open in only one and try again."}),
                 ));
             }
         }
         let Some(e) = endpoints.pop() else {
-            return Some(Reply::error("No matching Terax connection for this thread. Ask the person to open its local project in the configured Terax app and check Settings → Agents."));
+            return Some(Reply::error("No matching Warp_Alt connection for this thread. Ask the person to open its local project in the configured Warp_Alt app and check Settings → Agents."));
         };
         request(e, body, Duration::from_secs(57))
     }
@@ -343,7 +343,7 @@ impl Server<'_> {
         if value["error"] == true
             && (value["code"] == "caller_unknown"
                 || text.is_some_and(|s| {
-                    s.starts_with("caller_unknown: Terax cannot verify this call's live pane.")
+                    s.starts_with("caller_unknown: Warp_Alt cannot verify this call's live pane.")
                 }))
         {
             let kind = if self.kind.is_none() && env::var_os("TERAX_WORKER_FILE").is_some() {
@@ -451,7 +451,7 @@ pub(super) fn flag(args: &[OsString]) -> ExitCode {
     {
         return ExitCode::SUCCESS;
     }
-    eprintln!("Flag refused. Use a verified working Terax pane or the agent_flag tool.");
+    eprintln!("Flag refused. Use a verified working Warp_Alt pane or the agent_flag tool.");
     ExitCode::from(EXIT_UNAVAILABLE)
 }
 
@@ -590,7 +590,7 @@ mod tests {
         for catalog in [None, Some(json!({"models":""}))] {
             let description = described(catalog);
             assert!(description.contains("unavailable"));
-            assert!(description.contains("Terax"));
+            assert!(description.contains("Warp_Alt"));
         }
     }
 
@@ -625,7 +625,7 @@ mod tests {
         let params = json!({"_meta":{"threadId":"private"}});
         let refused =
             control_value(ControlResponse::failure("id", "caller_unknown", "private")).unwrap();
-        let legacy = json!({"error":true,"text":"caller_unknown: Terax cannot verify this call's live pane."});
+        let legacy = json!({"error":true,"text":"caller_unknown: Warp_Alt cannot verify this call's live pane."});
         for value in [refused, legacy] {
             assert!(Reply::plain(value.clone()).into_catalog().is_none());
             let reply = server.tool_reply(&params, Some(Reply::plain(value)));

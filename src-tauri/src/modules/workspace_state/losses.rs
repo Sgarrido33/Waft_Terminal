@@ -1,4 +1,4 @@
-//! What ends for good when Terax quits. An agent that can be continued, or
+//! What ends for good when Warp_Alt quits. An agent that can be continued, or
 //! that lives in its own service, is not a loss.
 
 use std::collections::HashMap;
@@ -167,14 +167,6 @@ pub(super) fn of(app: &AppHandle, running: &Running, model: &Workspace) -> Vec<L
         close_policy(app).confirm_running_terminal,
         |leaf| ptys.pane_shell("main", leaf),
     )
-}
-
-/// Everything that quitting now would end, for the updater.
-pub(crate) fn on_quit(app: &AppHandle) -> Vec<Loss> {
-    let running = running(app);
-    app.state::<WorkspaceService>()
-        .with_session(|s| Ok(of(app, &running, &s.model)))
-        .unwrap_or_default()
 }
 
 #[cfg(test)]

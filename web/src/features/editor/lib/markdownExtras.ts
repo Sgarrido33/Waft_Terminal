@@ -27,7 +27,7 @@ export function markdownCodeLanguages(
 ): LanguageDescription[] {
   if (mdCodeLanguages) return mdCodeLanguages;
   mdCodeLanguages = languages
-    .filter((l) => l.name !== "Markdown" && l.name !== "Terax Theme")
+    .filter((l) => l.name !== "Markdown" && l.name !== "Warp_Alt Theme")
     .map((l) =>
       LanguageDescription.of({
         name: l.name,

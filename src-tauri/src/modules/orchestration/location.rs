@@ -40,9 +40,9 @@ pub(super) fn resolve(app: &AppHandle, workspace: &Workspace) -> Result<Location
 pub(super) fn reader_root(cwd: &std::path::Path) -> Result<()> {
     let blocked = || {
         error(Code::OutOfProject,
-        "Open a project folder in Terax and start Codex there. A file reader cannot work from Home, a protected folder or an agent profile.")
+        "Open a project folder in Warp_Alt and start Codex there. A file reader cannot work from Home, a protected folder or an agent profile.")
     };
-    crate::modules::fs::check_ai_path(cwd).map_err(|_| blocked())?;
+    crate::modules::fs::check_readable(cwd).map_err(|_| blocked())?;
     let home = dirs::home_dir()
         .and_then(|path| path.canonicalize().ok())
         .ok_or_else(blocked)?;

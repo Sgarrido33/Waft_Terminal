@@ -94,7 +94,7 @@ def check_gate(gate):
 
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
-identifier = f"app.crynta.terax.pty-smoke-{uuid.uuid4().hex[:12]}"
+identifier = f"io.github.sgarrido33.warpalt.pty-smoke-{uuid.uuid4().hex[:12]}"
 real = json.loads((repo / "src-tauri/tauri.conf.json").read_text())
 config = output / "tauri.conf.json"
 dev_port = None
@@ -108,12 +108,12 @@ build_config = {"beforeBuildCommand": "", "frontendDist": str(output / "dist")}
 if dev_port:
     build_config["devUrl"] = f"http://localhost:{dev_port}"
 config.write_text(json.dumps({
-    "productName": "Terax PTY Smoke", "identifier": identifier,
+    "productName": "Warp_Alt PTY Smoke", "identifier": identifier,
     "build": build_config,
     # The real CSP, so the custom scheme is checked against production policy.
     "app": {
         "security": {"csp": real["app"]["security"]["csp"]},
-        "windows": [{"label": "main", "title": "Terax PTY Smoke", "width": 900, "height": 600, "visible": True}],
+        "windows": [{"label": "main", "title": "Warp_Alt PTY Smoke", "width": 900, "height": 600, "visible": True}],
     },
     "bundle": {"active": False},
 }))

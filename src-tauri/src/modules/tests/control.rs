@@ -1065,7 +1065,7 @@ fn shells_get_the_cli_that_outlives_this_terax() {
     install_bridge_from(&bridge, &source).unwrap();
     assert_eq!(std::fs::read(&lasting).unwrap(), b"newer");
 
-    // Only addresses of a Terax that is gone are swept.
+    // Only addresses of a Warp_Alt that is gone are swept.
     let own = bridge.join(format!("{}.json", std::process::id()));
     let gone = bridge.join(format!("{}.json", i32::MAX));
     let kept = bridge.join("claude.receipt");

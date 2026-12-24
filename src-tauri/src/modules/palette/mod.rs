@@ -248,14 +248,12 @@ pub async fn palette_migrate_legacy(
         return Err("the main window owns legacy palette storage".into());
     }
     let handle = app.clone();
-    let last_check = blocking(move || {
-        let store = history_store(&handle)?;
-        store.migrate_legacy(input).map_err(|e| e.to_string())?;
-        Ok(store.snapshot().last_check())
+    blocking(move || {
+        history_store(&handle)?
+            .migrate_legacy(input)
+            .map_err(|e| e.to_string())
     })
-    .await?;
-    super::updater::start_after_migration(&app, last_check);
-    Ok(())
+    .await
 }
 
 #[cfg(test)]

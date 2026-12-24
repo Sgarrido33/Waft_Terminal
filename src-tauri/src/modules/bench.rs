@@ -6,7 +6,7 @@
 //! (stepped live resizes, order out/front, miniaturize). Nothing here exists in a normal build.
 //!
 //! Safety: a bench binary refuses to start under the product identifier, so it can never run
-//! against the profile of an installed Terax. The orchestrator (`scripts/app-lab/run.py`)
+//! against the profile of an installed Warp_Alt. The orchestrator (`scripts/app-lab/run.py`)
 //! gives every run its own identifier and `HOME`.
 
 use serde::{Deserialize, Serialize};
@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, WebviewWindow};
 
 /// Identifier of the shipped application; a bench build must not run under it.
-const PRODUCT_IDENTIFIER: &str = "app.crynta.terax";
+const PRODUCT_IDENTIFIER: &str = "io.github.sgarrido33.warpalt";
 
 /// Called from `setup` and by every bench command. A bench build must not run under the
 /// product identifier (it would share the installed app's profile), and only starts when the
@@ -736,14 +736,14 @@ mod tests {
 
     #[test]
     fn product_identifier_is_refused() {
-        assert!(guard_environment("app.crynta.terax", Some("1")).is_err());
-        assert!(guard_environment("app.crynta.terax.app-lab", Some("1")).is_ok());
+        assert!(guard_environment("io.github.sgarrido33.warpalt", Some("1")).is_err());
+        assert!(guard_environment("io.github.sgarrido33.warpalt.app-lab", Some("1")).is_ok());
     }
 
     #[test]
     fn isolation_must_be_declared() {
-        assert!(guard_environment("app.crynta.terax.app-lab", None).is_err());
-        assert!(guard_environment("app.crynta.terax.app-lab", Some("0")).is_err());
+        assert!(guard_environment("io.github.sgarrido33.warpalt.app-lab", None).is_err());
+        assert!(guard_environment("io.github.sgarrido33.warpalt.app-lab", Some("0")).is_err());
     }
 
     #[test]

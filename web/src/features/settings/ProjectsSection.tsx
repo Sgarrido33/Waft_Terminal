@@ -144,7 +144,7 @@ export function ProjectsSection() {
           <WorkspaceRow />
         </SettingGroup>
       </Show>
-      <SettingGroup title="Worktrees that Terax creates">
+      <SettingGroup title="Worktrees that Warp_Alt creates">
         <FactRow
           setting="projects.worktrees"
           description="On a terax/ branch, with a copy of .env and .env.local."

@@ -8,7 +8,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 fn settings_stays_above_its_owner_only_on_open_and_reopen() {
     let profile = tempfile::tempdir().unwrap();
     let mut context = test::mock_context(test::noop_assets());
-    context.config_mut().identifier = "app.crynta.terax.settings-test".into();
+    context.config_mut().identifier = "io.github.sgarrido33.warpalt.settings-test".into();
     context.config_mut().app.app_directories_override = Some(
         tauri::utils::config::AppDirectoriesOverride::Root(profile.path().into()),
     );

@@ -227,7 +227,7 @@ fn observe(core: &mut Core, r: &ControlRequest, replay: bool) -> Result<Reply> {
         }
         apply(core, Input::WorkerBlocked {
             agent: id.into(),
-            error: error(Code::AgentUnavailable, "Terax could not verify the launch in time. The task was withheld. Check Claude Code before retrying."),
+            error: error(Code::AgentUnavailable, "Warp_Alt could not verify the launch in time. The task was withheld. Check Claude Code before retrying."),
         })?;
         return Ok(Reply::Output(json!({})));
     }
@@ -347,7 +347,7 @@ fn observe(core: &mut Core, r: &ControlRequest, replay: bool) -> Result<Reply> {
         "UserPromptSubmit" => {
             if let Some((mid, text)) = p["prompt"]
                 .as_str()
-                .and_then(|s| s.strip_prefix("[Terax "))
+                .and_then(|s| s.strip_prefix("[Warp_Alt "))
                 .and_then(|s| s.split_once("] "))
             {
                 if core.state.paste_matches(id, mid, text) {
@@ -481,7 +481,7 @@ fn observe(core: &mut Core, r: &ControlRequest, replay: bool) -> Result<Reply> {
                             sent?;
                             return Ok(Reply::Output(json!({
                                 "decision": "block",
-                                "reason": format!("[Terax {message}] {text}"),
+                                "reason": format!("[Warp_Alt {message}] {text}"),
                             })));
                         }
                     }

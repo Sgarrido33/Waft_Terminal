@@ -7,7 +7,7 @@ use terax_control_protocol::{ControlRequest, ControlResponse};
 
 #[test]
 fn held_claude_wait_exits_two_only_for_a_wake() {
-    for wake in [None, Some("[Terax msg_1] worker done")] {
+    for wake in [None, Some("[Warp_Alt msg_1] worker done")] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let mut child = Command::new(env!("CARGO_BIN_EXE_terax-cli"))
             .args(["hook", "claude", "wait"])

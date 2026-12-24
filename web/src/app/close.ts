@@ -13,7 +13,7 @@ const CLOSE_FLUSH_TIMEOUT_MS = 4000;
 const CLOSE_WARNING = "close-save-failed";
 const QUIT_WAIT = "quit-when-done";
 const QUIT_CHECK_MS = 2000;
-/** Time to say "Cancel" before Terax quits by itself. */
+/** Time to say "Cancel" before Warp_Alt quits by itself. */
 const QUIT_NOTICE_MS = 15_000;
 
 export function canOptOutOfClosePrompt(plan: ClosePlan) {
@@ -83,13 +83,13 @@ export function createCloseController(
 
   function sayWaiting(losses: readonly Loss[]) {
     toast.message(
-      losses.length ? "Terax quits when this is done" : "Quitting",
+      losses.length ? "Warp_Alt quits when this is done" : "Quitting",
       {
         id: QUIT_WAIT,
         duration: Number.POSITIVE_INFINITY,
         description: losses.length
           ? `${lossLines(losses).join(". ")}.`
-          : "Everything is done. Terax quits in a few seconds.",
+          : "Everything is done. Warp_Alt quits in a few seconds.",
         cancel: { label: "Cancel", onClick: stopWaiting },
         onDismiss: stopWaiting,
       },

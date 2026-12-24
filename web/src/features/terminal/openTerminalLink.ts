@@ -16,7 +16,7 @@ export async function openTerminalLink(
   workspace: WorkspaceEnv,
   openEditor?: (path: string, line: number, column?: number) => Promise<void>,
 ) {
-  // It opens inside Terax, so it needs no question even behind another text.
+  // It opens inside Warp_Alt, so it needs no question even behind another text.
   if (
     hit.kind !== "path" &&
     context.isCurrent() &&

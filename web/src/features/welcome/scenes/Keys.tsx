@@ -15,7 +15,6 @@ const KEYS: [id: ShortcutId, name: string][] = [
   ["agents.focus", "Go to agents"],
   ["agent.focusAttention", "Go to who needs you"],
   ["review.toggle", "Review changes"],
-  ["voice.toggle", "Speak"],
 ];
 
 /** The real keys of this person. Here they only light up. */

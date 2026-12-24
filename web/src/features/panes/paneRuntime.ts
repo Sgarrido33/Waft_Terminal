@@ -22,7 +22,6 @@ export type PaneCapabilities = {
     /** Types here without running it, wherever the keyboard is. */
     typeText?(text: string): boolean;
     clear?(): void;
-    toggleInput?(): void;
     navigateBlocks?(direction: -1 | 1): void;
     cd?(path: string): MaybePromise;
     /** The newest output is on screen. */
@@ -41,7 +40,6 @@ export type PaneCapabilities = {
     saveAs?(): MaybePromise;
     jumpTo?(line: number, column?: number, focus?: boolean): void;
     diagnostics?(): { errors: number; warnings: number };
-    aiComplete?(): void;
     codeComplete?(): void;
   };
   "git-history": { search?: PaneSearch<"git-history"> };

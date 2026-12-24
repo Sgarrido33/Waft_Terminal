@@ -1,17 +1,10 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "bundle": {
-    "windows": {
-      "wix": {
-        "version": "1.0.1"
-      }
-    }
-  },
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Terax",
+        "title": "Warp_Alt",
         "decorations": false,
         "transparent": true,
         "visible": false,

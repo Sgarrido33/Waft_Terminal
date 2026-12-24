@@ -25,7 +25,7 @@ fn the_status_line_is_silent_everywhere_and_managed_workers_send_nothing() {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        // Without a marker this is a shell outside Terax.
+        // Without a marker this is a shell outside Warp_Alt.
         if let Some(marker) = marker {
             command
                 .env(marker, "/nowhere/worker.json")

@@ -22,7 +22,6 @@ use super::presentation::PresentationClass;
 use super::queue::{OutputQueue, QueueDiagnostics};
 use super::shell_init;
 use super::terminal_colors::{ColorState, TerminalColors};
-use super::voice_key::VoiceEnd;
 use crate::modules::agent_state;
 use crate::modules::workspace::WorkspaceEnv;
 
@@ -110,8 +109,6 @@ pub struct Session {
     pub(super) tab: std::sync::OnceLock<u32>,
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     pub(super) cwd: std::sync::OnceLock<super::cwd::Pane>,
-    /// A key Terax holds down here for Claude's voice.
-    pub(super) held: Mutex<Option<Arc<super::voice_key::Held>>>,
     #[cfg(unix)]
     gate: Mutex<PromptGate>,
     #[cfg(unix)]
@@ -232,7 +229,6 @@ impl Session {
     }
 
     pub(super) fn close_output(&self) {
-        self.let_go(VoiceEnd::Closed);
         self.output.close();
         #[cfg(unix)]
         self.reader_control.cancel();
@@ -302,60 +298,6 @@ impl Session {
         master.resize(size).map_err(|e| e.to_string())
     }
 
-    /// Ends a held key. After this returns, no press of it is queued any more.
-    pub(super) fn let_go(&self, end: VoiceEnd) {
-        let held = self.held.lock().unwrap().take();
-        if let Some(held) = held {
-            held.end(end);
-        }
-    }
-
-    /// One press of a key that Terax holds. A program that does not read gets
-    /// no pile of them. False when the terminal is gone.
-    pub(super) fn press(&self, bytes: &[u8]) -> bool {
-        if self.input.capacity() < self.input.max_capacity() {
-            return true;
-        }
-        let sent = self.input.try_send(InputMessage {
-            payload: InputPayload::Bytes(bytes.into()),
-            cancel: None,
-            done: None,
-        });
-        !matches!(sent, Err(mpsc::error::TrySendError::Closed(_)))
-    }
-
-    pub(super) fn alive(&self) -> bool {
-        !self.output.is_closed() && !self.finished.load(Ordering::Acquire)
-    }
-
-    /// The program in front, where the system knows one.
-    pub(super) fn front(&self) -> Option<u32> {
-        #[cfg(unix)]
-        {
-            let master = self.master.lock().ok()?;
-            u32::try_from(master.as_ref()?.process_group_leader()?).ok()
-        }
-        #[cfg(not(unix))]
-        None
-    }
-
-    /// What Claude shows. Nothing when the webview draws this terminal.
-    pub(super) fn claude_screen(&self) -> Option<super::voice_key::Screen> {
-        #[cfg(feature = "native-vt")]
-        {
-            let native = self.native.as_ref()?;
-            native.run("read", |model| model.claude_screen()).ok()
-        }
-        #[cfg(not(feature = "native-vt"))]
-        None
-    }
-
-    /// The prompt holds words now, so nothing else may write into it.
-    pub(super) fn prompt_used(&self) {
-        #[cfg(unix)]
-        self.gate.lock().unwrap().input(false);
-    }
-
     /// Queues `bytes` for the writer thread and resolves with the result of
     /// the actual pipe write, so callers still see real I/O errors in order.
     pub(super) async fn write(&self, bytes: Vec<u8>) -> Result<(), String> {
@@ -415,8 +357,6 @@ impl Session {
         mut cancel: Option<watch::Receiver<bool>>,
     ) -> Result<(), String> {
         if let Some(enter) = typed(&payload) {
-            // Before the queue takes it, so nothing of the held key follows.
-            self.let_go(VoiceEnd::Typed);
             #[cfg(unix)]
             self.gate.lock().unwrap().input(enter);
             #[cfg(not(unix))]
@@ -859,7 +799,6 @@ pub(super) fn spawn_with(
         tab: Default::default(),
         #[cfg(any(target_os = "macos", target_os = "linux"))]
         cwd: Default::default(),
-        held: Mutex::default(),
         #[cfg(unix)]
         gate: Default::default(),
         #[cfg(unix)]

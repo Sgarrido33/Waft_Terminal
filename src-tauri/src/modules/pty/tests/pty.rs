@@ -82,10 +82,10 @@ fn closing_all_ptys_spares_other_webviews_and_drops_only_the_callers_opens() {
     let main = open(&state, 1, "main");
     open(&state, 2, "settings");
     state
-        .begin_open(3, Arc::from("main"), None, || true)
+        .begin_open(3, Arc::from("main"), || true)
         .unwrap();
     state
-        .begin_open(4, Arc::from("settings"), None, || true)
+        .begin_open(4, Arc::from("settings"), || true)
         .unwrap();
 
     assert_eq!(state.close_all("main"), 1);
@@ -115,7 +115,7 @@ fn opening_a_terminal_can_publish_without_blocking_a_concurrent_agent_read() {
     let session = open_in_pane(&state, 1, "main", Some(7));
     state.sessions.write().unwrap().remove(&1);
     state
-        .begin_open(1, Arc::from("main"), Some(7), || true)
+        .begin_open(1, Arc::from("main"), || true)
         .unwrap();
     let mut readable = false;
     state
@@ -127,7 +127,7 @@ fn opening_a_terminal_can_publish_without_blocking_a_concurrent_agent_read() {
             assert!(state.pending_opens.try_lock().is_err());
         })
         .unwrap();
-    assert_eq!(state.pane_pty("main", 7), Some(1));
+    assert_eq!(state.pane_target(7, Some(1)).map(|t| t.pty_id), Some(1));
     state.close_all("main");
     assert!(readable);
 }
@@ -173,18 +173,6 @@ async fn a_pane_resolves_to_its_newest_live_terminal_only() {
     let second_window = open_in_pane(&state, 5, "second", Some(7));
     assert_eq!(&*state.pane_target(7, Some(4)).unwrap().owner, "main");
     assert_eq!(&*state.pane_target(7, Some(5)).unwrap().owner, "second");
-    assert_eq!(state.pane_pty("main", 7), Some(4));
-    assert_eq!(state.pane_pty("second", 7), Some(5));
-    assert_eq!(state.pane_pty("unknown", 7), None);
-    let (_stop, cancel) = tokio::sync::watch::channel(false);
-    for (pane, pty) in [(7, 1), (7, 5), (8, 4)] {
-        assert_eq!(
-            state
-                .write_owned("main", pane, pty, Vec::new(), cancel.clone())
-                .await,
-            Err("agent terminal is no longer available".into())
-        );
-    }
 
     // A closed or finished terminal is no longer reachable.
     drop(state.take(4));
@@ -200,34 +188,14 @@ async fn a_pane_resolves_to_its_newest_live_terminal_only() {
 }
 
 #[test]
-fn provisional_pane_cleanup_disarms_only_its_own_pending_opens() {
-    let state = PtyState::default();
-    state
-        .begin_open(1, Arc::from("main"), Some(9), || true)
-        .unwrap();
-    state
-        .begin_open(2, Arc::from("main"), Some(10), || true)
-        .unwrap();
-    state
-        .begin_open(3, Arc::from("other"), Some(9), || true)
-        .unwrap();
-
-    state.close_owned_pane("main", 9);
-    let pending = state.pending_opens.lock().unwrap();
-    assert!(!pending.contains_key(&1));
-    assert!(pending.contains_key(&2));
-    assert!(pending.contains_key(&3));
-}
-
-#[test]
 fn reloading_a_page_invalidates_its_pending_opens_before_publication() {
     let state = Arc::new(PtyState::default());
     let session = open(&state, 1, "survivor");
     state
-        .begin_open(2, Arc::from("main"), None, || true)
+        .begin_open(2, Arc::from("main"), || true)
         .unwrap();
     state
-        .begin_open(3, Arc::from("survivor"), None, || true)
+        .begin_open(3, Arc::from("survivor"), || true)
         .unwrap();
 
     state.reset_webview("main");
@@ -247,10 +215,10 @@ fn destroying_a_webview_invalidates_its_pending_opens_before_publication() {
     let state = Arc::new(PtyState::default());
     let session = open(&state, 1, "survivor");
     state
-        .begin_open(2, Arc::from("main"), None, || true)
+        .begin_open(2, Arc::from("main"), || true)
         .unwrap();
     state
-        .begin_open(3, Arc::from("survivor"), None, || true)
+        .begin_open(3, Arc::from("survivor"), || true)
         .unwrap();
 
     state.destroy_webview("main");
@@ -258,7 +226,7 @@ fn destroying_a_webview_invalidates_its_pending_opens_before_publication() {
         .finish_open(2, &session, || panic!("published after destruction"))
         .is_err());
     assert!(state
-        .begin_open(4, Arc::from("main"), None, || false)
+        .begin_open(4, Arc::from("main"), || false)
         .is_err());
     assert!(state.pending_opens.lock().unwrap().contains_key(&3));
     assert!(!state.sessions.read().unwrap().contains_key(&2));

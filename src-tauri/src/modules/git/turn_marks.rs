@@ -335,7 +335,7 @@ pub fn read(repo: &ResolvedGitDirectory) -> Result<Book> {
     }
 }
 
-/// Changes the marks in one step. A second Terax may write too, so the change
+/// Changes the marks in one step. A second Warp_Alt may write too, so the change
 /// is applied to what is there now and only stored if nothing came between.
 pub fn update<T>(
     repo: &ResolvedGitDirectory,

@@ -11,7 +11,6 @@ use super::{NativeFailure, NativeIntent, SearchDirection};
 use crate::modules::pty::{
     queue::OutputQueue,
     terminal_colors::TerminalColors,
-    voice_key::{asks, Screen, PILE},
 };
 
 const DEFAULT_SCROLLBACK: usize = 10_000;
@@ -392,36 +391,6 @@ impl NativeModel {
         };
         self.search_changed = true;
         Ok(None)
-    }
-
-    pub fn claude_screen(&self) -> Result<Screen, NativeFailure> {
-        let (cols, rows) = self.size;
-        let (_, history) = self
-            .terminal
-            .scroll_position()
-            .map_err(NativeFailure::fault)?;
-        let (column, row) = self
-            .terminal
-            .cursor_position()
-            .map_err(NativeFailure::fault)?;
-        let read = |from: usize, to: usize, left: u16, right: u16| {
-            self.read_text(
-                Cell {
-                    row: (history + from) as u32,
-                    col: left,
-                },
-                Cell {
-                    row: (history + to) as u32,
-                    col: right,
-                },
-                true,
-            )
-        };
-        let (last, row) = (usize::from(rows).saturating_sub(1), usize::from(row));
-        Ok(Screen {
-            asks: asks(&read(last.saturating_sub(40), last, 0, cols - 1)?),
-            piled: column >= PILE && read(row, row, column - PILE, column - 1)?.trim().is_empty(),
-        })
     }
 
     fn read_text(

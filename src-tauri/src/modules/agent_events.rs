@@ -166,7 +166,7 @@ struct Pending {
     sender: SyncSender<HookDecision>,
 }
 
-/// Pending permission requests awaiting an answer from the Terax UI.
+/// Pending permission requests awaiting an answer from the Warp_Alt UI.
 #[derive(Default)]
 pub struct DecisionBroker {
     ready_windows: Mutex<HashSet<String>>,
@@ -631,7 +631,7 @@ fn handle_impl(
         return reject(request, "invalid_params", "unknown agent");
     };
     let Some(pane_id) = request.caller.pane_id else {
-        return reject(request, "unknown_pane", "hook requires a Terax pane");
+        return reject(request, "unknown_pane", "hook requires a Warp_Alt pane");
     };
     let Some(target) = host.pane(pane_id, expected_pty) else {
         return if expected_pty.is_some() {
@@ -672,9 +672,6 @@ fn handle_impl(
                 ..HookResult::default()
             }),
         );
-    }
-    if params.event == "PermissionRequest" {
-        target.link.ask();
     }
     #[cfg(unix)]
     if lead && expected_pty.is_some() && !claude_helper(request) {
@@ -721,9 +718,6 @@ fn handle_impl(
     }
 
     let intent = intent_for(&facts);
-    if facts.kind == HookKind::Notification && intent == HookIntent::Attention {
-        target.link.ask();
-    }
     let (transitions, run) = target.link.apply_hook(agent.as_str(), intent);
 
     let wait = params

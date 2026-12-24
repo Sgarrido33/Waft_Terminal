@@ -48,7 +48,6 @@ fn session(path: PathBuf) -> Session {
         saved: 0,
         deadline: Instant::now(),
         scheduled: false,
-        published_diffs: HashSet::new(),
         agent_tabs: Default::default(),
     }
 }
@@ -185,110 +184,6 @@ fn a_burst_saves_the_latest_generation_and_goes_idle() {
     let restored = persistence::load_workspace(&std::fs::read(path).unwrap()).unwrap();
     assert!(
         matches!(&restored.spaces()[0].tabs[1].kind, TabKind::Markdown { path, .. } if path == "/launch/notes.md")
-    );
-}
-
-#[test]
-fn large_diff_is_recovered_from_a_snapshot_without_republishing_on_editor_changes() {
-    use terax_state::Change;
-
-    let mut session = session("unused".into());
-    open_files(&mut session.model, &["/launch/app.rs".into()]).unwrap();
-    let editor = session.model.spaces()[0].tabs[1].id;
-    let ids = ["default".to_owned()];
-    let body = "x".repeat(600 * 1024);
-    let diff = session
-        .model
-        .apply(
-            WorkspaceCommand::OpenTab {
-                space_id: ids[0].clone(),
-                activate: true,
-                tab: OpenTab::AiDiff {
-                    path: "/launch/app.rs".into(),
-                    original_content: body.clone(),
-                    proposed_content: body.clone(),
-                    approval_id: "approval-1".into(),
-                    is_new_file: false,
-                },
-            },
-            0.0,
-        )
-        .unwrap()
-        .unwrap();
-    let stream = StateStream::default();
-    let hub = stream.test_hub();
-    let diff_topic = format!("workspace-diff:{diff}");
-    assert!(session.publish(&stream, &ids));
-    hub.open_window("main");
-    for topic in ["space:default", diff_topic.as_str()] {
-        hub.set_subscribed("main", topic.into(), true).unwrap();
-    }
-    let poll = |rev| hub.begin_poll("main", rev).unwrap().timeout().unwrap();
-    let initial = poll(0);
-    assert!(initial.snapshot);
-    let diff_body = Change::Replace(serde_json::json!({
-        "originalContent": body, "proposedContent": body,
-    }));
-    assert_eq!(
-        initial
-            .frames
-            .iter()
-            .find(|frame| frame.topic == diff_topic)
-            .unwrap()
-            .change,
-        diff_body
-    );
-
-    session
-        .model
-        .apply(
-            WorkspaceCommand::SetEditorDirty {
-                tab_id: editor,
-                dirty: true,
-            },
-            1.0,
-        )
-        .unwrap();
-    assert!(session.publish(&stream, &ids));
-    let update = poll(initial.rev);
-    assert!(!update.snapshot);
-    assert_eq!(update.frames.len(), 1);
-    assert_eq!(update.frames[0].topic, "space:default");
-    let Change::Replace(space) = &update.frames[0].change else {
-        panic!("expected space metadata");
-    };
-    assert_eq!(space["tabs"][1]["dirty"], true);
-    assert!(space["tabs"][2].get("originalContent").is_none());
-    let recovery = poll(initial.rev);
-    assert!(recovery.snapshot);
-    assert_eq!(
-        recovery
-            .frames
-            .iter()
-            .find(|frame| frame.topic == diff_topic)
-            .unwrap()
-            .change,
-        diff_body
-    );
-
-    let policy = ClosePolicy {
-        confirm_running_terminal: false,
-    };
-    let plan = session
-        .model
-        .close_plan(CloseTarget::Tab { tab_id: diff }, policy, |_| false)
-        .unwrap();
-    session.model.apply_close(plan, policy, |_| false).unwrap();
-    assert!(session.publish(&stream, &ids));
-    let removal = poll(recovery.rev);
-    assert_eq!(
-        removal
-            .frames
-            .iter()
-            .find(|frame| frame.topic == diff_topic)
-            .unwrap()
-            .change,
-        Change::Replace(serde_json::Value::Null)
     );
 }
 

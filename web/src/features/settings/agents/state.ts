@@ -57,7 +57,7 @@ export const restartText = (agent: SetupAgent) =>
 
 /** A session without a pane lives in Claude's background service. */
 export const BACKGROUND_RESTART =
-  "Runs in the background. Let it finish, then stop it and resume it in a Terax tab in the same folder.";
+  "Runs in the background. Let it finish, then stop it and resume it in a Warp_Alt tab in the same folder.";
 
 const needRestart = (count: number) =>
   count === 1

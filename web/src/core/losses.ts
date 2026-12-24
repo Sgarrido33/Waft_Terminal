@@ -19,7 +19,7 @@ export function lossText({ kind, name, agent, folder }: Loss): string {
     case "file":
       return `${name ?? "A file"} has unsaved changes`;
     case "answer":
-      return "Ask Terax is still answering";
+      return "Ask Warp_Alt is still answering";
     case "unsaved":
       return "Results are not saved yet because the disk is full";
   }

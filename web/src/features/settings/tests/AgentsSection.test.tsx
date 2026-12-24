@@ -137,7 +137,7 @@ it("shows the changes first, applies them, and names the sessions to restart", a
   const review = within(
     await claude.findByRole("region", { name: /Review the changes/ }),
   );
-  expect(review.getByText("Replaces 3 older Terax hooks.")).toBeTruthy();
+  expect(review.getByText("Replaces 3 older Warp_Alt hooks.")).toBeTruthy();
   expect(review.queryByText(/review hooks/)).toBeNull();
   expect(review.getByText("/home/me/.claude/settings.json")).toBeTruthy();
   expect(setup).not.toHaveBeenCalledWith("claude", false, "r1");
@@ -605,7 +605,7 @@ it("leaves a status line of the person's own alone", async () => {
   const claude = await claudeDetails();
   expect(
     await claude.findByText(
-      "You already use a status line in Claude, so Terax leaves it alone.",
+      "You already use a status line in Claude, so Warp_Alt leaves it alone.",
     ),
   ).toBeTruthy();
   const toggle = claude.getByRole("switch", { name: "Claude usage limits" });

@@ -4,11 +4,11 @@ import { toast } from "@/ui/toast";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { createEffect, onCleanup } from "solid-js";
 
-/** What Terax could not open or save. Each stays until it is read or over. */
+/** What Warp_Alt could not open or save. Each stays until it is read or over. */
 export default function Notices(props: { items: readonly Notice_Serialize[] }) {
   const shown = new Set<string>();
   const read = (id: string) => {
-    // Still in the set, so the person closed it and not Terax.
+    // Still in the set, so the person closed it and not Warp_Alt.
     if (shown.delete(id)) void commands.noticeDismiss(id).catch(console.error);
   };
   const over = (id: string) => {

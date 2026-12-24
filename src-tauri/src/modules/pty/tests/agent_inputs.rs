@@ -88,9 +88,9 @@ fn pty_reader_supplies_agent_inputs_before_session_close() {
             shell.arg(concat!(
                 r"printf '\033]133;C;codex\007\033]0;shell title\007\033[?2004h",
                 r"\033]0;Check cache\007\033]2;Check cache\007",
-                r"\033]777;notify;Terax;codex;attention\007",
-                r"\033]777;notify;Terax;codex;working\007",
-                r"\033]777;notify;Terax;codex;finished\007",
+                r"\033]777;notify;Warp_Alt;codex;attention\007",
+                r"\033]777;notify;Warp_Alt;codex;working\007",
+                r"\033]777;notify;Warp_Alt;codex;finished\007",
                 r"\033]133;D;0\007'",
             ));
             Ok(shell)

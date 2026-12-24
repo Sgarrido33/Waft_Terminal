@@ -232,7 +232,7 @@ impl Scan {
         self.exclude_managed(&known, workers.as_ref(), millis(SystemTime::now()) as u64);
     }
 
-    /// Join rows with what Terax itself runs, without hiding any.
+    /// Join rows with what Warp_Alt itself runs, without hiding any.
     pub(super) fn link(
         &mut self,
         app: &AppHandle,
@@ -343,7 +343,7 @@ mod tests {
         db.execute_batch("CREATE TABLE threads(id TEXT, cwd TEXT, name TEXT, archived INTEGER)")
             .unwrap();
         let mut scan = Scan::default();
-        let name = "Read Terax project guidance";
+        let name = "Read Warp_Alt project guidance";
         let mut picked = String::new();
         for n in 0..13 {
             let cwd = if n < 7 { &repo } else { &other }.to_str().unwrap();

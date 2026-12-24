@@ -117,7 +117,7 @@ fn formats_agent_labels_case_insensitively_with_fallback() {
         ("pi", "Pi"),
         ("opencode", "OpenCode"),
         ("grok", "Grok"),
-        ("terax", "Terax"),
+        ("terax", "Warp_Alt"),
         ("foobar", "Foobar"),
         ("", "Agent"),
     ] {
@@ -138,13 +138,13 @@ fn local_status_updates_badges_and_only_notifies_for_transitions() {
     assert_eq!(run.live_status(), Some(LocalAgentStatus::Waiting));
     assert_eq!(approval.target.source, AgentSource::Local);
     assert_eq!(approval.target.kind, NotificationKind::Attention);
-    assert_eq!(approval.title, "Terax needs your approval");
+    assert_eq!(approval.title, "Warp_Alt needs your approval");
     assert_eq!(approval.body.as_deref(), Some("Approve a tool to continue"));
     assert!(run.update(LocalRunStatus::AwaitingApproval, None).is_none());
 
     let finished = run.update(LocalRunStatus::Idle, None).unwrap();
     assert_eq!(finished.target.kind, NotificationKind::Finished);
-    assert_eq!(finished.title, "Terax finished");
+    assert_eq!(finished.title, "Warp_Alt finished");
     assert_eq!(run.live_status(), None);
     let mut notifications = NotificationState::default();
     assert_eq!(
@@ -157,7 +157,7 @@ fn local_status_updates_badges_and_only_notifies_for_transitions() {
         .update(LocalRunStatus::Error, Some("timeout".into()))
         .unwrap();
     assert_eq!(error.target.kind, NotificationKind::Error);
-    assert_eq!(error.title, "Terax run failed");
+    assert_eq!(error.title, "Warp_Alt run failed");
     assert_eq!(error.body.as_deref(), Some("timeout"));
     assert_eq!(run.live_status(), None);
     assert!(run

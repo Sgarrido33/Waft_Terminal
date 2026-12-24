@@ -1,4 +1,4 @@
-//! Exact configurations emitted by Terax; never infer ownership from a substring.
+//! Exact configurations emitted by Warp_Alt; never infer ownership from a substring.
 //! Historical generators: b021c071, 89e399a4, 1b877c39, 73fda1ae, 1bfe961c.
 use super::*;
 
@@ -33,11 +33,11 @@ pub(super) fn group(spec: &AgentSpec, event: &EventSpec, value: &Value) -> bool 
     };
     let command = if spec.agent == "claude" {
         format!(
-            r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Terax;{marker}\\u0007"}}' || true"#
+            r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Warp_Alt;{marker}\\u0007"}}' || true"#
         )
     } else {
         format!(
-            r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;notify;Terax;{};{marker}\007' > /dev/tty; printf '{{}}'"#,
+            r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;notify;Warp_Alt;{};{marker}\007' > /dev/tty; printf '{{}}'"#,
             spec.agent
         )
     };

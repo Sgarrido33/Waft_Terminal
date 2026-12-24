@@ -93,7 +93,7 @@ export function LspServersGroup() {
       <SettingGroup
         title="Language servers"
         setting="editor.lsp"
-        note="They add completion, errors and go to definition. Terax starts one only for files it knows."
+        note="They add completion, errors and go to definition. Warp_Alt starts one only for files it knows."
         action={
           <Button variant="outline" size="xs" onClick={() => setAdding(true)}>
             Add a server
@@ -359,7 +359,7 @@ function InstallDialog(props: {
       onDismiss={props.onClose}
       description={
         <>
-          Terax could not find{" "}
+          Warp_Alt could not find{" "}
           <code class="font-mono text-foreground">{props.server.command}</code>{" "}
           on your PATH. Install it, then check again to enable this language
           server.

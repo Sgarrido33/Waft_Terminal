@@ -99,7 +99,7 @@ export function TerminalSection() {
           field="terminalShell"
           description={
             bareShell()
-              ? "Terax cannot follow folders or show command blocks in this shell."
+              ? "Warp_Alt cannot follow folders or show command blocks in this shell."
               : undefined
           }
           choices={[

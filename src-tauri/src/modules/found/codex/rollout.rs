@@ -582,7 +582,7 @@ mod tests {
         line(&path, tokens("2026-01-01T00:00:40Z", 20_300, rate));
         assert_eq!(snapshot(&mut codex, T), first);
 
-        // A session in a Terax tab leaves the list; its pane keeps the numbers.
+        // A session in a Warp_Alt tab leaves the list; its pane keeps the numbers.
         let key = format!("codex:{ID}");
         let mut tabbed = Scan::default();
         codex.content(home, &project, &mut tabbed);

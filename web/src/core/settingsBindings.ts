@@ -12,37 +12,13 @@ export const commands = {
 	 *  to Claude's settings: it lets the next reviewed setup add the entry.
 	 */
 	settingsClaudeStatusLine: (enabled: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<StatusLineState>("settings_claude_status_line", { enabled }, options),
-	settingsAssistantLibrary: (edit: AssistantLibraryEdit | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("settings_assistant_library", { edit }, options),
-	settingsEditEndpoint: (id: string, edit: EndpointEdit, durable: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("settings_edit_endpoint", { id, edit, durable }, options),
-	settingsKeyMasks: (service: string, accounts: string[], options?: InvokeOptions) => __TAURI_INVOKE<(string | null)[]>("settings_key_masks", { service, accounts }, options),
 };
 
 /* Types */
-export type AgentProfile = {
-	id: string,
-	name: string,
-	description: string,
-	instructions: string,
-	icon: AgentProfileIcon,
-	builtIn: boolean,
-};
-
-export type AgentProfileIcon = "coder" | "architect" | "reviewer" | "security" | "designer" | "spark";
-
-export type AssistantLibraryEdit = { kind: "selectProfile"; value: string } | { kind: "saveProfile"; value: AgentProfile } | { kind: "deleteProfile"; value: string } | { kind: "saveSnippet"; value: PromptSnippet } | { kind: "deleteSnippet"; value: string };
-
-export type AssistantLibrarySnapshot = {
-	profiles: AgentProfile[],
-	activeId: string,
-	snippets: PromptSnippet[],
-};
-
 export type Change = {
 	path: string,
 	edits: string[],
 };
-
-export type EndpointEdit = { kind: "add" } | { kind: "name"; value: string } | { kind: "baseURL"; value: string } | { kind: "modelId"; value: string } | { kind: "contextLimit"; value: number | null } | { kind: "remove" };
 
 /**  Whether the plan adds the entry that tells Claude's limits. */
 export type LimitsChange = "none" | "added" |
@@ -97,14 +73,6 @@ export type Preview_Serialize = {
 	replacements: number,
 	coordination: boolean,
 	status: SetupStatus_Serialize | null,
-};
-
-export type PromptSnippet = {
-	id: string,
-	handle: string,
-	name: string,
-	description: string,
-	content: string,
 };
 
 export type SetupState = "notInstalled" | "tooOld" | "notSignedIn" | "ready" | "needsUpdate" | "setUp" | "changed" | "needsSession" | "unavailable";

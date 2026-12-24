@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -31,7 +30,6 @@ struct Session {
     saved: u64,
     deadline: Instant,
     scheduled: bool,
-    published_diffs: HashSet<TabId>,
     agent_tabs: std::collections::BTreeMap<String, (TabId, u32)>,
 }
 
@@ -68,33 +66,7 @@ impl Session {
             )
         }));
 
-        // Diff text is immutable for the lifetime of its tab ID. Keep its
-        // content in a dedicated topic so metadata changes never queue it.
-        let mut live_diffs = HashSet::new();
-        for tab in self.model.spaces().iter().flat_map(|space| &space.tabs) {
-            if let TabKind::AiDiff {
-                original_content,
-                proposed_content,
-                ..
-            } = &tab.kind
-            {
-                live_diffs.insert(tab.id);
-                if !self.published_diffs.remove(&tab.id) {
-                    updates.push((
-                        format!("workspace-diff:{}", tab.id),
-                        Some(serde_json::json!({
-                            "originalContent": original_content,
-                            "proposedContent": proposed_content,
-                        })),
-                    ));
-                }
-            }
-        }
-        for id in self.published_diffs.drain() {
-            updates.push((format!("workspace-diff:{id}"), None));
-        }
         stream.attention_update(|l| l.workspace(&self.model));
-        self.published_diffs = live_diffs;
         stream.replace_topics(updates)
     }
 }
@@ -540,7 +512,6 @@ fn boot(app: &AppHandle) -> Result<(), String> {
         pending_plan: None,
         deadline: Instant::now(),
         scheduled: false,
-        published_diffs: HashSet::new(),
         agent_tabs: Default::default(),
     });
     session.publish(&app.state::<StateStream>(), &ids);
@@ -836,8 +807,26 @@ pub(crate) async fn workspace_flush(webview: Webview) -> Result<(), String> {
     fs::blocking(move || app.state::<WorkspaceService>().flush()).await
 }
 
+pub(crate) fn check_agent_leaf(
+    app: &AppHandle,
+    space: &str,
+    env: &WorkspaceEnv,
+    tab: TabId,
+    leaf: u32,
+) -> Result<(), String> {
+    app.state::<WorkspaceService>().with_session(|session| {
+        let (terminal, actual_space) = terminal_leaf(&session.model, tab, leaf)
+            .ok_or("agent terminal is no longer available")?;
+        if actual_space.id != space || &actual_space.env != env {
+            return Err("agent terminal has moved to another workspace".into());
+        }
+        if terminal.private {
+            return Err("agent terminal is in Privacy mode".into());
+        }
+        Ok(())
+    })
+}
+
 #[cfg(test)]
 #[path = "tests/service.rs"]
 mod tests;
-
-pub(crate) mod assistant;

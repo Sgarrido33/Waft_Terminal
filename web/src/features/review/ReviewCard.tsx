@@ -715,7 +715,7 @@ function Review(props: Props & { root: string; narrow: boolean }) {
     const working = folder()?.working ?? [];
     const shared =
       at.kind !== "turn" && working.length > 1
-        ? ` ${new Intl.ListFormat("en").format(working)} work here now, and Terax cannot tell whose change is whose.`
+        ? ` ${new Intl.ListFormat("en").format(working)} work here now, and Warp_Alt cannot tell whose change is whose.`
         : "";
     return (
       scopeSentence(

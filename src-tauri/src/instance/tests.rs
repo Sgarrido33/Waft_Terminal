@@ -9,11 +9,11 @@ fn preflight_matches_tauris_data_folder() {
         None,
         Some(AppDirectoriesOverride::Root(temp.path().into())),
         Some(AppDirectoriesOverride::Root(
-            "$DATA/app.crynta.terax.test/agents-v010".into(),
+            "$DATA/io.github.sgarrido33.warpalt.test/agents-v010".into(),
         )),
     ] {
         let mut context = tauri::test::mock_context(tauri::test::noop_assets());
-        context.config_mut().identifier = "app.crynta.terax.test".into();
+        context.config_mut().identifier = "io.github.sgarrido33.warpalt.test".into();
         context.config_mut().app.app_directories_override = override_path;
         let dir = data_dir(context.config()).unwrap();
         let app = tauri::test::mock_builder().build(context).unwrap();
@@ -29,12 +29,12 @@ fn a_development_build_never_shares_the_installed_apps_folder() {
     config.identifier = RELEASE.into();
     let installed = data_dir(config).unwrap();
     development(config);
-    assert_eq!(config.identifier, "app.crynta.terax.dev");
+    assert_eq!(config.identifier, "io.github.sgarrido33.warpalt.dev");
     assert_ne!(data_dir(config).unwrap(), installed);
     // Previews and test builds already have their own.
-    config.identifier = "app.crynta.terax.preview".into();
+    config.identifier = "io.github.sgarrido33.warpalt.preview".into();
     development(config);
-    assert_eq!(config.identifier, "app.crynta.terax.preview");
+    assert_eq!(config.identifier, "io.github.sgarrido33.warpalt.preview");
 }
 
 #[test]

@@ -222,7 +222,7 @@ impl Github {
             ));
             let answer = self.run(&repo.host, None, &args, ticket)?;
             let files: Vec<Listed> = serde_json::from_value(parse(&answer)?)
-                .map_err(|_| GithubProblem::failed("GitHub sent an answer Terax cannot read."))?;
+                .map_err(|_| GithubProblem::failed("GitHub sent an answer Warp_Alt cannot read."))?;
             let full = files.len() == PAGE;
             all.extend(files);
             if !full {

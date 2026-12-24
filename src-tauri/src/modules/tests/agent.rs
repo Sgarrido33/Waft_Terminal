@@ -379,7 +379,7 @@ fn agent_json_strip(text: &str) -> String {
 
 #[test]
 fn legacy_hooks_are_migrated_not_duplicated() {
-    let command = r#"[ -n "$TERAX_TERMINAL" ] && printf '{"terminalSequence":"\\u001b]777;notify;Terax;attention\\u0007"}' || true"#;
+    let command = r#"[ -n "$TERAX_TERMINAL" ] && printf '{"terminalSequence":"\\u001b]777;notify;Warp_Alt;attention\\u0007"}' || true"#;
     let legacy = json!({"hooks":{"Notification":[{"hooks":[{"type":"command","command":command}]}],"Stop":[{"hooks":[{"type":"command","command":"mine"}]}]}});
     let out = parsed(&install("claude", Some(&legacy.to_string()), false));
     assert_eq!(commands(&out, "Notification").len(), 1);
@@ -665,6 +665,6 @@ fn unknown_agents_and_actions_are_rejected() {
 fn conout_marker_matches_detector_format() {
     assert_eq!(
         conout_marker("gemini", "attention"),
-        "\u{1b}]777;notify;Terax;gemini;attention\u{7}"
+        "\u{1b}]777;notify;Warp_Alt;gemini;attention\u{7}"
     );
 }

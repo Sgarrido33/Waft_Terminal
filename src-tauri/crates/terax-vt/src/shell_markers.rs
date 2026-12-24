@@ -1,4 +1,4 @@
-// The C semantic-prompt callback omits Terax's Bash capability option,
+// The C semantic-prompt callback omits Warp_Alt's Bash capability option,
 // and ED does not trigger the RIS callback. Observe these shell sequences
 // only in block sessions and let Ghostty determine whether an introducer is
 // in ground state (including across split writes and inside OSC/DCS strings).

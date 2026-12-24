@@ -78,7 +78,7 @@ export type ShellEditorOptions = {
 
 /** The empty-input hint; `hint` is the shortcut that opens the chat. */
 export const shellPlaceholder = (hint: string) =>
-  `Run a command  -  ↑ history  ${hint} ask Terax`;
+  `Run a command  -  ↑ history  ${hint} ask Warp_Alt`;
 
 export type ShellEditorHandle = {
   readonly view: EditorView;

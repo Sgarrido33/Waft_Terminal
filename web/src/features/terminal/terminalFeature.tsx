@@ -45,8 +45,6 @@ export function createTerminalFeature(options: {
   environment: Accessor<WorkspaceEnv | undefined>;
   close(target: CloseTarget): void;
   beginEditorNavigation: BeginEditorNavigation;
-  attach?(text: string): void;
-  toggleAssistant(): void;
 }) {
   const drop = createTerminalFileDrop();
   const launch = createAgentGroupLauncher(options.space, options.spaceId);
@@ -122,9 +120,6 @@ export function createTerminalFeature(options: {
         clear: () => {
           clearGhosttySession(leafId);
         },
-        get toggleInput() {
-          return props.tab.blocks ? options.toggleAssistant : undefined;
-        },
         get navigateBlocks() {
           return props.tab.blocks
             ? (direction: -1 | 1) => {
@@ -184,7 +179,6 @@ export function createTerminalFeature(options: {
             .catch(reportError);
         }}
         onExit={() => options.close({ kind: "exitedLeaf", leafId })}
-        onAttachToChat={options.attach}
         beginEditorNavigation={options.beginEditorNavigation}
       />
     );

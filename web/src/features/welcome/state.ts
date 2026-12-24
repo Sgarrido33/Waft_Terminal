@@ -48,7 +48,7 @@ export function welcomeRow(
         text: open
           ? "Usage limits are off"
           : applied && agent === "codex"
-            ? "Approve the Terax hooks when Codex asks"
+            ? "Approve the Warp_Alt hooks when Codex asks"
             : "Set up",
         open,
         done: !open,
