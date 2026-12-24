@@ -1,0 +1,5 @@
+conhost-pwsh: conhost-pwsh showed no window
+at <ScriptBlock>, D:\a\Warp_Alt\Warp_Alt\scripts\windows\measure.ps1: line 72
+at Measure-App, D:\a\_temp\a9947497-aea1-4f3c-8ade-1015c6caa0dc.ps1: line 7
+at <ScriptBlock>, D:\a\_temp\a9947497-aea1-4f3c-8ade-1015c6caa0dc.ps1: line 9
+at <ScriptBlock>, <No file>: line 1
