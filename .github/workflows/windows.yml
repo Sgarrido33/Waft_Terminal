@@ -73,6 +73,31 @@ jobs:
           path: out/*
           retention-days: 30
 
+      # One commit without history, so the installer can be fetched with git alone.
+      - name: Offer the installer in a branch
+        if: contains(github.event.head_commit.message, '[installer]')
+        shell: bash
+        run: |
+          git init -q ../installer && cp out/*-setup.exe ../installer/ && cd ../installer
+          git add -A
+          git -c user.name=Sgarrido33 -c user.email=103430365+Sgarrido33@users.noreply.github.com commit -qm "chore: installer of run $GITHUB_RUN_NUMBER"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            push -q "https://github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/installer/run-$GITHUB_RUN_NUMBER"
+
+      - name: No other window appears
+        id: windows
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          Start-Process (Get-ChildItem out/*-setup.exe)[0].FullName '/S' -Wait
+          ./scripts/windows/check-windows.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/windows
+          if ('${{ contains(github.event.head_commit.message, '[control]') }}' -eq 'true') {
+            # Terax 1.0.1 has the fault, so the check has to notice it there.
+            Invoke-WebRequest https://github.com/crynta/terax-ai/releases/download/v1.0.1/Terax_1.0.1_x64-setup.exe -OutFile terax-setup.exe
+            Start-Process ./terax-setup.exe '/S' -Wait
+            ./scripts/windows/check-windows.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Terax/terax.exe') -Identifier app.crynta.terax -Out results/windows-control -ExpectFailure
+          }
+
       # Windows minutes count double in a private repository, so this is on request.
       - name: Install and measure on Windows
         id: measure
@@ -114,7 +139,7 @@ jobs:
       - name: Save the results
         if: always()
         shell: bash
-        run: .github/save-results.sh build ${{ steps.build.outcome }} measure ${{ steps.measure.outcome }}
+        run: .github/save-results.sh build ${{ steps.build.outcome }} windows ${{ steps.windows.outcome }} measure ${{ steps.measure.outcome }}
 
   tests:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')
