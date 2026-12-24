@@ -22,6 +22,16 @@ try {
     $global:OutputEncoding    = [System.Text.UTF8Encoding]::new($false)
 } catch {}
 
+# PowerShell 7 shows folders on a blue background, where the black text of a
+# light theme cannot be read. A color chosen by the user stays.
+try {
+    $__terax_esc = [char]27
+    if ($PSStyle.FileInfo.Directory -eq "$__terax_esc[44;1m") {
+        $PSStyle.FileInfo.Directory = "$__terax_esc[34;1m"
+    }
+    Remove-Variable __terax_esc
+} catch {}
+
 if (Test-Path Function:prompt) {
     Copy-Item Function:prompt Function:__terax_user_prompt -Force -ErrorAction SilentlyContinue
 }
