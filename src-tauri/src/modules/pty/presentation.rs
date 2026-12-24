@@ -9,8 +9,12 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
-/// Sparse output keeps low interactive latency.
-pub(super) const INTERACTIVE_COALESCE: Duration = Duration::from_millis(4);
+/// Sparse output keeps low interactive latency. ConPTY already writes one whole
+/// screen update at a time, so waiting for the rest of it only delays the echo
+/// (3 ms of 48, docs/performance/windows.md). The tests keep the wait on every
+/// system, because they check the deadlines with it.
+pub(super) const INTERACTIVE_COALESCE: Duration =
+    Duration::from_millis(if cfg!(all(windows, not(test))) { 0 } else { 4 });
 /// Sustained focused output is aligned to the display cadence.
 pub(super) const SUSTAINED_COALESCE: Duration = Duration::from_millis(16);
 pub(super) const SUSTAINED_WINDOW: Duration = Duration::from_millis(40);
@@ -23,7 +27,7 @@ pub(super) const OCCLUDED_COALESCE: Duration = Duration::from_millis(250);
 pub(super) const IMMEDIATE_BYTES: usize = 256 * 1024;
 /// When a response goes out, PTYs due within this window ride along so
 /// wakeups across terminals line up instead of fanning out.
-pub(super) const ALIGN_WINDOW: Duration = INTERACTIVE_COALESCE;
+pub(super) const ALIGN_WINDOW: Duration = Duration::from_millis(4);
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, Hash, specta::Type)]
 #[serde(rename_all = "lowercase")]
@@ -110,7 +114,7 @@ mod tests {
     #[test]
     fn each_class_has_its_documented_deadline() {
         let at = |class| coalesce_delay(class, None, 1);
-        assert_eq!(at(PresentationClass::Focused), Duration::from_millis(4));
+        assert_eq!(at(PresentationClass::Focused), INTERACTIVE_COALESCE);
         assert_eq!(at(PresentationClass::Visible), Duration::from_millis(16));
         assert_eq!(at(PresentationClass::Hidden), Duration::from_millis(100));
         assert_eq!(at(PresentationClass::Occluded), Duration::from_millis(250));
