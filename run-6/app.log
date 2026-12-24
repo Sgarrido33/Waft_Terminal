@@ -1,0 +1,48 @@
+[2026-12-24][11:33:05][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:33:05][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:33:05][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:33:13][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:33:13][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:33:13][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:33:21][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:33:21][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:33:21][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:33:29][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:33:29][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:33:29][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:33:36][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:33:36][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:33:36][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:36:32][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:36:32][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:36:32][terax_lib::modules::pty][INFO] pty opened id=2 cols=65 rows=30
+[2026-12-24][11:36:35][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:36:35][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:36:35][terax_lib::modules::pty][INFO] pty opened id=3 cols=65 rows=30
+[2026-12-24][11:36:38][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:36:38][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:36:38][terax_lib::modules::pty][INFO] pty opened id=4 cols=65 rows=30
+[2026-12-24][11:40:48][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:40:48][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:40:48][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:40:55][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:40:55][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:40:55][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:41:02][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:41:02][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:41:02][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:41:10][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:41:10][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:41:10][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:41:17][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:41:17][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:41:17][terax_lib::modules::pty][INFO] pty opened id=1 cols=53 rows=28
+[2026-12-24][11:42:20][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:42:20][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:42:20][terax_lib::modules::pty][INFO] pty opened id=2 cols=65 rows=30
+[2026-12-24][11:42:23][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:42:23][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:42:23][terax_lib::modules::pty][INFO] pty opened id=3 cols=65 rows=30
+[2026-12-24][11:42:26][terax_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Warp_Alt\Warp_Alt
+[2026-12-24][11:42:26][terax_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-24][11:42:26][terax_lib::modules::pty][INFO] pty opened id=4 cols=65 rows=30
