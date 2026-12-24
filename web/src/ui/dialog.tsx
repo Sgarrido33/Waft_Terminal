@@ -12,6 +12,8 @@ export type DialogProps = {
   /** A press beside it does not put it away. */
   keepOpenOutside?: boolean;
   showCloseButton?: boolean;
+  /** Is there from its first frame instead of fading in. */
+  atOnce?: boolean;
   initialFocus?: () => HTMLElement | undefined;
   returnFocus?: HTMLElement;
   onEscapeKeyDown?: (event: KeyboardEvent) => void;

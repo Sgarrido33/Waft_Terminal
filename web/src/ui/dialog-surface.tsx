@@ -83,6 +83,8 @@ function playExit(
   });
 }
 
+const AT_ONCE = "motion-safe:data-expanded:animate-none";
+
 export function DialogSurface(
   props: DialogProps & { alert?: boolean; restoreFocus: Element | null },
 ) {
@@ -114,6 +116,7 @@ export function DialogSurface(
           class={cn(
             "fixed inset-0 z-50 bg-black/30 duration-100 supports-backdrop-filter:backdrop-blur-sm motion-safe:data-expanded:animate-in motion-safe:data-expanded:fade-in-0 motion-safe:data-closed:animate-out motion-safe:data-closed:fade-out-0",
             !props.alert && "isolate",
+            props.atOnce && AT_ONCE,
           )}
         />
         <Surface
@@ -131,6 +134,7 @@ export function DialogSurface(
               ? "group/alert-dialog-content max-w-xs sm:max-w-md"
               : "max-w-[calc(100%-2rem)] sm:max-w-md",
             props.wide && "sm:max-w-[440px]",
+            props.atOnce && AT_ONCE,
             props.class,
           )}
           onOpenAutoFocus={(event) => {

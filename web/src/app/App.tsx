@@ -1,6 +1,7 @@
 import { reportError } from "@/app/close";
 import { NewFileDialog } from "@/app/NewFileDialog";
 import { folderChanges } from "@/app/folderChanges";
+import { firstScreenReady, hasOpened } from "@/app/opening";
 import { repositorySummary } from "@/app/repositorySummary";
 import {
   AfterFirstShow,
@@ -780,6 +781,12 @@ export function App(props: {
     const kind = prefs?.value?.welcome;
     return kind !== "seen" && kind;
   };
+  createEffect(
+    () => !native || (!!prefs?.value && (__TERAX_BENCH__ || !welcome())),
+    (ready) => {
+      if (ready) firstScreenReady();
+    },
+  );
   const shortcut = (id: keyof ShortcutHandlers) =>
     shortcutLabel(id, overrides());
   installShortcuts({
@@ -1223,6 +1230,8 @@ export function App(props: {
               kind={kind}
               activeTabId={space() && (active()?.id ?? null)}
               palette={!!palette()}
+              atOnce={!hasOpened()}
+              onShown={firstScreenReady}
               onClosed={() => requestAnimationFrame(focusPane)}
             />
           </Loading>

@@ -28,10 +28,14 @@ export default function Welcome(props: {
   /** `null` when no tab is open, nothing while tabs are still restored. */
   activeTabId?: number | null;
   palette: boolean;
+  /** The first thing in a new window, so nothing may show before it. */
+  atOnce?: boolean;
+  onShown?(): void;
   onClosed(): void;
 }) {
   // Answering changes the setting, and the screen is still leaving then.
   const kind = untrack(() => props.kind);
+  const atOnce = untrack(() => props.atOnce);
   const whole = kind !== "agents";
   const [step, setStep] = createSignal(whole ? 0 : 2);
   const [part, setPart] = createSignal(0);
@@ -87,6 +91,7 @@ export default function Welcome(props: {
         onDismiss={answer}
         keepOpenOutside={whole}
         showCloseButton={false}
+        atOnce={atOnce}
         // Not a button: a key meant for the terminal must not press it.
         initialFocus={() => main}
         class={
@@ -100,7 +105,15 @@ export default function Welcome(props: {
           if (event.key === "ArrowLeft") move(-1);
         }}
       >
-        <div ref={main} tabindex={-1} class="wl-main" data-step={step()}>
+        <div
+          ref={(element) => {
+            main = element;
+            props.onShown?.();
+          }}
+          tabindex={-1}
+          class="wl-main"
+          data-step={step()}
+        >
           <Switch>
             <Match when={step() === 0}>
               <Hello />

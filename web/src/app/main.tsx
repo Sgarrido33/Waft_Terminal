@@ -2,6 +2,7 @@ import { installWindowErrorLogging } from "@/core/windowErrors";
 import { loadTerminalFeature } from "@/features/terminal";
 import "@/app/styles/globals.css";
 import { App } from "@/app/App";
+import { firstScreen, firstScreenReady } from "@/app/opening";
 import { commands } from "@/core/commands";
 import { migratePalette } from "@/core/migratePalette";
 import { ThemeProvider } from "@/features/theme";
@@ -43,11 +44,14 @@ if (root) {
   void start(root)
     .catch((error: unknown) => {
       root.textContent = `Could not open workspace. ${String(error)}`;
+      firstScreenReady();
     })
     .finally(() => {
       if (!isTauri()) return;
       const show = () => void getCurrentWindow().show().catch(console.error);
-      setTimeout(show, 50);
-      setTimeout(show, 500);
+      void firstScreen().then(() => {
+        show();
+        setTimeout(show, 500);
+      });
     });
 }
