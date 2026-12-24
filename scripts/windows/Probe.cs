@@ -112,7 +112,7 @@ public static class Probe
     }
 
     // Time from `since` until the window has shown something and then nothing
-    // more changed for `quiet` ms. Returns { window, a fifth of it painted, last change }.
+    // more changed for `quiet` ms. Returns { window, the first content, last change }.
     public static double[] Settled(IntPtr h, Stopwatch since, int quiet, int limit)
     {
         RECT r; GetWindowRect(h, out r);
@@ -124,7 +124,7 @@ public static class Probe
                 Thread.Sleep(15); var now = a.Read(); int changed = 0;
                 for (int i = 0; i < now.Length; i += 3) if (now[i] != prev[i]) changed++;
                 double t = since.Elapsed.TotalMilliseconds;
-                if (painted < 0 && changed > now.Length / 15) painted = t;
+                if (painted < 0 && changed > now.Length / 600) painted = t;
                 if (changed > 20) { last = t; Array.Copy(now, prev, now.Length); }
                 else if (t - last > quiet) break;
             }
@@ -153,6 +153,10 @@ public static class Probe
             while (result.Count < count)
             {
                 Thread.Sleep(gap + rnd.Next(0, 17)); int[] was = (int[])a.Read().Clone();
+                // A screen read ends with a display frame. Without this wait every
+                // key would come at the same point of the frame and hide small gains.
+                double phase = rnd.NextDouble() * 1000 / 60; clock.Restart();
+                while (clock.Elapsed.TotalMilliseconds < phase) Thread.SpinWait(50);
                 clock.Restart(); Key((byte)(0x41 + rnd.Next(0, 26))); typed++;
                 double seen = -1;
                 while (clock.ElapsedMilliseconds < 1000)

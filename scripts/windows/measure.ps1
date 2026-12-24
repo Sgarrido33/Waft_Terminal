@@ -8,6 +8,9 @@ param(
   [string]$Identifier = '',
   # Extra WebView2 switches, to compare them on the same build.
   [string]$Browser = '',
+  # Extra environment variables, and only the latency, to compare builds.
+  [hashtable]$Environment = @{},
+  [switch]$OnlyLatency,
   [string]$Out = 'measurements',
   [int]$Starts = 4,
   [int]$Keys = 120,
@@ -31,7 +34,7 @@ function Usage([int]$root) {
   $ids = Tree $root
   $perf = Get-CimInstance Win32_PerfRawData_PerfProc_Process | Where-Object { $ids.Contains([uint32]$_.IDProcess) }
   $cpu = 0.0; foreach ($i in $ids) { $q = Get-Process -Id $i -ErrorAction SilentlyContinue; if ($q) { $cpu += $q.TotalProcessorTime.TotalMilliseconds } }
-  $own = $perf | Where-Object { $_.Name -notmatch '^(pwsh|powershell|cmd|conhost|OpenConsole)' }
+  $own = $perf | Where-Object { $Name -like 'conhost*' -or $_.Name -notmatch '^(pwsh|powershell|cmd|conhost|OpenConsole)' }
   [ordered]@{
     privateMB = [math]::Round(($own | Measure-Object WorkingSetPrivate -Sum).Sum / 1MB, 1)
     commitMB  = [math]::Round(($own | Measure-Object PrivateBytes -Sum).Sum / 1MB, 1)
@@ -56,9 +59,12 @@ if ($Name -eq 'floor') {
 }
 else {
   $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $Browser; $result.browser = $Browser
+  foreach ($key in $Environment.Keys) { Set-Item "env:$key" $Environment[$key] }
   if ($Identifier) {
     # Skips the welcome screen, as after the first start.
-    $dir = Join-Path $env:APPDATA $Identifier; New-Item -ItemType Directory -Force $dir | Out-Null
+    $dir = Join-Path $env:APPDATA $Identifier
+    # The tabs of the measurement before this one must not come back.
+    Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
     '{"welcome":"seen","confirmCloseRunningTerminal":false}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
   }
   $firstMs = @(); $paintedMs = @(); $readyMs = @()
@@ -68,7 +74,7 @@ else {
     $h = [IntPtr]::Zero
     while ($h -eq [IntPtr]::Zero -and $clock.ElapsedMilliseconds -lt 40000) {
       # A console window belongs to the shell inside it, not to conhost.
-      if ($clock.ElapsedMilliseconds -gt 1500 -and $Name -like 'conhost*') { $ids = Tree $p.Id }
+      if ($clock.ElapsedMilliseconds -gt 100 -and $Name -like 'conhost*') { $ids = Tree $p.Id }
       else { $ids = [System.Collections.Generic.HashSet[uint32]]::new(); [void]$ids.Add($p.Id) }
       $h = [Probe]::FindWindow($ids); if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 5 }
     }
@@ -86,6 +92,12 @@ else {
   $note = ''; $all = [Probe]::Latency($h, $Keys, $Gap, [ref]$note)
   $result.latencyMs = Stats ($all | Where-Object { $_ -ge 0 }); $result.lost = @($all | Where-Object { $_ -lt 0 }).Count; $result.note = $note
   $result.raw = @($all | ForEach-Object { [math]::Round($_, 1) })
+  if ($OnlyLatency) {
+    [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { $p.Kill($true) }
+    $result | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$Out/$Name.json"
+    foreach ($key in $Environment.Keys) { Remove-Item "env:$key" }
+    return
+  }
   [Probe]::Type('dir'); [Probe]::Key(0x0D); Start-Sleep 2; [Probe]::Shot($h, "$Out/$Name-2-dir.png")
   $probes = @(); Start-Sleep 10; $a = Usage $p.Id; $probes += $a
   foreach ($n in 1..2) { Start-Sleep 10; $b = Usage $p.Id; $probes += $b }
