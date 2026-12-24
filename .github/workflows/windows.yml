@@ -73,8 +73,10 @@ jobs:
           path: out/*
           retention-days: 30
 
+      # Windows minutes count double in a private repository, so this is on request.
       - name: Install and measure on Windows
         id: measure
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[measure]')
         continue-on-error: true
         shell: pwsh
         timeout-minutes: 45

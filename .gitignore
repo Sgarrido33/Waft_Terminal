@@ -37,3 +37,7 @@ __pycache__/
 
 # Native VT toolchain and source archives
 /.tools/
+
+# Output of the Windows workflow
+/results/
+/out/
