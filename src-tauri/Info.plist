@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>A program running within Terax would like to use the camera.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Terax writes what you say, and programs running within it may ask to listen.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Terax writes what you say. This Mac does it, nothing is sent.</string>
+</dict>
+</plist>
