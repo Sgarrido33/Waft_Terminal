@@ -7,6 +7,7 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	settingsAgentSetup: (agent: string, remove: boolean, revision: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Preview_Serialize>("settings_agent_setup", { agent, remove, revision }, options),
+	settingsAgentInstall: (agent: string, action: InstallAction, options?: InvokeOptions) => __TAURI_INVOKE<null>("settings_agent_install", { agent, action }, options),
 	/**
 	 *  `enabled` of null only reads. False removes our entry. True writes nothing
 	 *  to Claude's settings: it lets the next reviewed setup add the entry.
@@ -19,6 +20,8 @@ export type Change = {
 	path: string,
 	edits: string[],
 };
+
+export type InstallAction = "install" | "update";
 
 /**  Whether the plan adds the entry that tells Claude's limits. */
 export type LimitsChange = "none" | "added" |

@@ -1,5 +1,6 @@
 import {
   commands,
+  type InstallAction,
   type Preview_Serialize as Preview,
 } from "@/core/settingsBindings";
 import { listen } from "@tauri-apps/api/event";
@@ -16,6 +17,9 @@ export function createAgentSetup(agent: SetupAgent) {
   const [plan, setPlan] = createSignal<Preview & { removing: boolean }>();
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal("");
+  const [installing, setInstalling] = createSignal<InstallAction>();
+  /** Outlives a new look at the setup, which happens on every focus. */
+  const [installError, setInstallError] = createSignal("");
   let alive = true;
   let working = false;
   let reviewing = false;
@@ -55,7 +59,10 @@ export function createAgentSetup(agent: SetupAgent) {
   }
   const read = async () => {
     const next = await commands.settingsAgentSetup(agent, false, null);
-    if (alive) setCurrent(next);
+    if (!alive) return;
+    setCurrent(next);
+    if (!["notInstalled", "tooOld"].includes(next.status?.state ?? ""))
+      setInstallError("");
   };
   const load = () => run(read);
   /** A review on screen stays until the person decides. */
@@ -83,8 +90,31 @@ export function createAgentSetup(agent: SetupAgent) {
     status: () => current()?.status ?? undefined,
     plan,
     busy,
-    error,
+    error: () => error() || installError(),
+    /** What its own installer is doing right now. */
+    installing,
     load,
+    /** Runs the command shown for this agent, then reads the setup again. */
+    install: async (action: InstallAction) => {
+      await last;
+      let done = true;
+      const ran = await run(async () => {
+        setInstalling(action);
+        setInstallError("");
+        try {
+          await commands.settingsAgentInstall(agent, action);
+        } catch (cause) {
+          done = false;
+          if (alive) setInstallError(describeError(cause));
+        }
+        try {
+          await read();
+        } finally {
+          if (alive) setInstalling(undefined);
+        }
+      });
+      return ran && done;
+    },
     review: (removing: boolean) =>
       run(async () => {
         const next = await commands.settingsAgentSetup(agent, removing, null);

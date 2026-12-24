@@ -250,6 +250,7 @@ fn pi_extension() -> String {
     out
 }
 
+pub mod install;
 mod owned;
 mod status;
 pub mod status_line;

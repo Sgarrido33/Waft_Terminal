@@ -447,6 +447,7 @@ command_group!(
     settings_commands,
     [
         agent::setup::settings_agent_setup,
+        agent::install::settings_agent_install,
         agent::status_line::settings_claude_status_line,
     ]
 );
@@ -686,6 +687,7 @@ pub fn run() {
             match invoke.message.command() {
                 "lsp_spawn" | "pty_write" => raw_handler(invoke),
                 "settings_agent_setup"
+                | "settings_agent_install"
                 | "settings_claude_status_line" => settings_handler(invoke),
                 "fs_read_editor_file" | "fs_save_editor_file" | "fs_save_file_as" | "lsp_probe" => {
                     editor_handler(invoke)

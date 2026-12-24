@@ -10,7 +10,7 @@ export type WelcomeRow = {
   /** The main button changes something here. */
   open?: boolean;
   done?: boolean;
-  /** Its command has to be run in a terminal. */
+  /** Its own command has to run first, here or in a terminal. */
   command?: "install" | "update";
   retry?: boolean;
   problem?: string;
@@ -33,9 +33,14 @@ export function welcomeRow(
     !!current?.revision && !!current.status?.canApply && !!current.files.length;
   switch (view.state) {
     case "notInstalled":
-      return { ...row, command: "install" };
+      return { ...row, command: "install", problem: error };
     case "tooOld":
-      return { ...row, text: "Needs a newer version", command: "update" };
+      return {
+        ...row,
+        text: "Needs a newer version",
+        command: "update",
+        problem: error,
+      };
     case "notSignedIn":
       return row;
     case "unavailable":

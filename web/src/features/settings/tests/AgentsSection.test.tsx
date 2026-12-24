@@ -49,6 +49,7 @@ vi.mock("@tauri-apps/api/webviewWindow", () => ({
 vi.mock("@/core/settingsBindings", () => ({
   commands: {
     settingsAgentSetup: vi.fn(),
+    settingsAgentInstall: vi.fn(),
     settingsClaudeStatusLine: vi.fn(),
   },
 }));
@@ -360,6 +361,14 @@ it("explains an old version only with what is known about it", async () => {
   flush();
   expect(claude.getByText("claude update")).toBeTruthy();
   expect(claude.queryByText("Connector unavailable")).toBeNull();
+
+  setup.mockImplementation(async () => report("ready"));
+  fireEvent.click(claude.getByRole("button", { name: "Update now" }));
+  await claude.findByRole("button", { name: "Set up" });
+  expect(engine.settingsAgentInstall).toHaveBeenCalledExactlyOnceWith(
+    "claude",
+    "update",
+  );
 });
 
 it("follows changes from the other window, also during a check, but keeps an open review", async () => {

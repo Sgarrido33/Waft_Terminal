@@ -87,6 +87,12 @@ pub(super) fn availability(agent: &str) -> Availability {
 /// gets the focus, and starting a whole agent for each of those is not free.
 static PROBES: Probes = Probes(Mutex::new(BTreeMap::new()));
 
+/// For an agent that was just installed or updated.
+pub(super) fn forget() {
+    let mut known = PROBES.0.lock().unwrap_or_else(PoisonError::into_inner);
+    known.clear();
+}
+
 type Program = (PathBuf, Option<SystemTime>);
 
 struct Probes(Mutex<BTreeMap<Program, (Instant, Availability)>>);

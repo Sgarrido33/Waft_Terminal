@@ -1,6 +1,9 @@
 import { IS_WINDOWS } from "@/core/platform";
 
-/** The commands of the agents' own documentation. */
+/**
+ * The commands of the agents' own documentation. `install.rs` runs the same
+ * ones, and a test there compares them.
+ */
 export const INSTALL = {
   claude: {
     install: IS_WINDOWS

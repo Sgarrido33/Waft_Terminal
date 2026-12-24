@@ -149,6 +149,17 @@ function Agent(props: {
   const [looking, setLooking] = createSignal(false);
   const sessions = () =>
     props.row.checking ? [] : (props.setup.status()?.sessions ?? []);
+  const command = () => props.row.command;
+  /** The command stays hidden until it is needed by hand. */
+  const install = (action: "install" | "update") =>
+    void props.setup.install(action).then((done) => {
+      if (!done) setOpened(true);
+    });
+  const status = () => {
+    const action = props.setup.installing();
+    if (!action) return props.row.text;
+    return action === "update" ? "Updating…" : "Installing…";
+  };
   const look = async () => {
     setLooking(true);
     await props.setup.load();
@@ -169,11 +180,18 @@ function Agent(props: {
         <div class="min-w-0 flex-1">
           <h3 class="truncate text-[13.5px] font-medium">{name()}</h3>
           <p role="status" class="text-[12px] text-muted-foreground">
-            {props.row.text}
+            {status()}
           </p>
         </div>
         <Switch>
-          <Match when={props.working || props.row.checking || looking()}>
+          <Match
+            when={
+              props.working ||
+              props.row.checking ||
+              looking() ||
+              props.setup.installing()
+            }
+          >
             <Spinner class="mr-0.5 text-muted-foreground" />
           </Match>
           <Match when={props.row.done}>
@@ -184,13 +202,24 @@ function Agent(props: {
               class="mr-px shrink-0 text-emerald-600 duration-200 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 dark:text-emerald-500"
             />
           </Match>
-          <Match when={props.row.command && !props.bare}>
-            <CollapsibleTrigger
-              aria-label={`${props.row.command === "update" ? "Update" : "Install"} ${name()}`}
-              class={cn(buttonVariants({ variant: "outline", size: "xs" }))}
-            >
-              {props.row.command === "update" ? "Update" : "Install"}
-            </CollapsibleTrigger>
+          <Match when={command()}>
+            {(action) => (
+              <>
+                <CollapsibleTrigger
+                  aria-label={`Command for ${name()}`}
+                  class={cn(buttonVariants({ variant: "ghost", size: "xs" }))}
+                >
+                  Command
+                </CollapsibleTrigger>
+                <Button
+                  size="xs"
+                  aria-label={`${action() === "update" ? "Update" : "Install"} ${name()}`}
+                  onClick={() => install(action())}
+                >
+                  {action() === "update" ? "Update" : "Install"}
+                </Button>
+              </>
+            )}
           </Match>
           <Match when={props.row.retry}>
             <Button

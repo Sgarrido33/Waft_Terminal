@@ -20,7 +20,7 @@ vi.mock("@/core/commands", () => ({
   commands: { settingsUpdate: vi.fn(async () => 1) },
 }));
 vi.mock("@/core/settingsBindings", () => ({
-  commands: { settingsAgentSetup: vi.fn() },
+  commands: { settingsAgentSetup: vi.fn(), settingsAgentInstall: vi.fn() },
 }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 
@@ -49,6 +49,7 @@ const report = (
   ...extra,
 });
 const setup = vi.mocked(engine.settingsAgentSetup);
+const install = vi.mocked(engine.settingsAgentInstall);
 const says: Record<string, Preview_Serialize> = {};
 const writes = () => setup.mock.calls.filter(([, , revision]) => revision);
 const answers = () => vi.mocked(commands.settingsUpdate).mock.calls;
@@ -200,14 +201,64 @@ it("gives both commands when neither agent is here", async () => {
 it("sets up the one that is here and offers the command for the other", async () => {
   says.codex = report("codex", "tooOld");
   show();
-  const update = await button("Update Codex");
-  expect(update.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(update);
+  const command = await button("Command for Codex");
+  expect(command.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(command);
   flush();
-  expect(update.getAttribute("aria-expanded")).toBe("true");
+  expect(command.getAttribute("aria-expanded")).toBe("true");
   await setUp();
   await waitFor(() => expect(writes()).toHaveLength(1));
   expect(writes()[0][0]).toBe("claude");
+});
+
+it("updates an old agent on the spot and then offers its setup", async () => {
+  says.claude = report("claude", "tooOld");
+  let finish = () => {};
+  install.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = () => {
+          says.claude = report("claude", "ready");
+          resolve(null);
+        };
+      }),
+  );
+  show();
+  fireEvent.click(await button("Update Claude Code"));
+  await waitFor(() => expect(states()[0]).toBe("Updating…"));
+  expect(install).toHaveBeenCalledExactlyOnceWith("claude", "update");
+  expect(
+    screen.queryByRole("button", { name: "Update Claude Code" }),
+  ).toBeNull();
+  finish();
+  await waitFor(() => expect(states()[0]).toBe("Ready to set up"));
+});
+
+it("says why an update failed, also after a new look, and gives the command", async () => {
+  says.claude = report("claude", "tooOld");
+  install.mockRejectedValue("npm ERR! EACCES");
+  show();
+  fireEvent.click(await button("Update Claude Code"));
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "npm ERR! EACCES",
+  );
+  const command = await button("Command for Claude Code");
+  await waitFor(() =>
+    expect(command.getAttribute("aria-expanded")).toBe("true"),
+  );
+  const reads = setup.mock.calls.length;
+  window.dispatchEvent(new Event("focus"));
+  await waitFor(() => expect(setup.mock.calls.length).toBeGreaterThan(reads));
+  flush();
+  expect(screen.getByRole("alert").textContent).toBe("npm ERR! EACCES");
+
+  install.mockImplementation(async () => {
+    says.claude = report("claude", "ready");
+    return null;
+  });
+  fireEvent.click(await button("Update Claude Code"));
+  await waitFor(() => expect(states()[0]).toBe("Ready to set up"));
+  expect(screen.queryByRole("alert")).toBeNull();
 });
 
 it("keeps what worked, names what did not, and can be pressed again", async () => {

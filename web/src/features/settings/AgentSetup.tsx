@@ -1,7 +1,9 @@
 import type { ConnectorStatus_Serialize } from "@/core/commands";
+import type { InstallAction } from "@/core/settingsBindings";
 import { displayAgent } from "@/features/agents";
 import { Button } from "@/ui/button";
 import { Icon } from "@/ui/Icon";
+import { Spinner } from "@/ui/spinner";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
@@ -134,7 +136,7 @@ export function AgentSetupRow(props: {
                       ? props.connector.reason.message
                       : undefined
                   }
-                  check={() => void setup.load()}
+                  setup={setup}
                 />
               )}
             </Show>
@@ -218,17 +220,24 @@ function Guide(props: {
   agent: SetupAgent;
   state: "notInstalled" | "tooOld" | "notSignedIn";
   detail?: string;
-  check: () => void;
+  setup: AgentSetup;
 }) {
+  const setup = untrack(() => props.setup);
+  const action = (): InstallAction | undefined =>
+    props.state === "tooOld"
+      ? "update"
+      : props.state === "notInstalled"
+        ? "install"
+        : undefined;
   const guide = () => INSTALL[props.agent];
   const [error, setError] = createSignal("");
   return (
     <div class="flex flex-col gap-2">
       <p class="text-[12.5px]">
         {props.state === "tooOld"
-          ? "Run this in a terminal."
+          ? "Update it here, or run this in a terminal."
           : props.state === "notInstalled"
-            ? `Run this in a terminal, then start ${props.agent} and sign in.`
+            ? `Install it here, or run this in a terminal. Then start ${props.agent} and sign in.`
             : "Run this in a terminal and sign in."}
       </p>
       <CopyCommand
@@ -244,7 +253,30 @@ function Guide(props: {
         <p class="text-[11.5px] text-muted-foreground">{props.detail}</p>
       </Show>
       <div class="flex items-center gap-1">
-        <Button variant="outline" size="sm" onClick={props.check}>
+        <Show when={action()}>
+          {(action) => (
+            <Button
+              size="sm"
+              disabled={setup.busy()}
+              onClick={() => void setup.install(action())}
+            >
+              {setup.installing() && <Spinner />}
+              {action() === "update"
+                ? setup.installing()
+                  ? "Updating…"
+                  : "Update now"
+                : setup.installing()
+                  ? "Installing…"
+                  : "Install now"}
+            </Button>
+          )}
+        </Show>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!!setup.installing()}
+          onClick={() => void setup.load()}
+        >
           Check again
         </Button>
         <Button
