@@ -9,7 +9,7 @@ param(
   # Extra WebView2 switches, to compare them on the same build.
   [string]$Browser = '',
   [string]$Out = 'measurements',
-  [int]$Starts = 5,
+  [int]$Starts = 4,
   [int]$Keys = 120,
   [int]$Gap = 60
 )
@@ -52,6 +52,7 @@ if ($Name -eq 'floor') {
   $h = [Probe]::Floor(); [void][Probe]::Front($h); $note = ''
   $all = [Probe]::Latency($h, $Keys, $Gap, [ref]$note)
   $result.latencyMs = Stats ($all | Where-Object { $_ -ge 0 }); $result.lost = @($all | Where-Object { $_ -lt 0 }).Count; $result.note = $note
+  [Probe]::Close($h)
 }
 else {
   $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $Browser; $result.browser = $Browser
@@ -60,38 +61,52 @@ else {
     $dir = Join-Path $env:APPDATA $Identifier; New-Item -ItemType Directory -Force $dir | Out-Null
     '{"welcome":"seen","confirmCloseRunningTerminal":false}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
   }
-  $firstMs = @(); $readyMs = @()
+  $firstMs = @(); $paintedMs = @(); $readyMs = @()
   for ($i = 0; $i -le $Starts; $i++) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $p = if ($Arguments) { Start-Process $Exe $Arguments -PassThru } else { Start-Process $Exe -PassThru }
     $h = [IntPtr]::Zero
     while ($h -eq [IntPtr]::Zero -and $clock.ElapsedMilliseconds -lt 40000) {
-      $ids = [System.Collections.Generic.HashSet[uint32]]::new(); [void]$ids.Add($p.Id)
+      # A console window belongs to the shell inside it, not to conhost.
+      if ($clock.ElapsedMilliseconds -gt 1500 -and $Name -like 'conhost*') { $ids = Tree $p.Id }
+      else { $ids = [System.Collections.Generic.HashSet[uint32]]::new(); [void]$ids.Add($p.Id) }
       $h = [Probe]::FindWindow($ids); if ($h -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 5 }
     }
     if ($h -eq [IntPtr]::Zero) { throw "$Name showed no window" }
     $times = [Probe]::Settled($h, $clock, 2000, 40000)
     # The first start fills caches (WebView2 profile), so it is reported apart.
-    if ($i -eq 0) { $result.firstStartMs = [ordered]@{ window = [math]::Round($times[0]); ready = [math]::Round($times[1]) } }
-    else { $firstMs += $times[0]; $readyMs += $times[1] }
+    if ($i -eq 0) { $result.firstStartMs = [ordered]@{ window = [math]::Round($times[0]); painted = [math]::Round($times[1]); ready = [math]::Round($times[2]) } }
+    else { $firstMs += $times[0]; $paintedMs += $times[1]; $readyMs += $times[2] }
     if ($i -lt $Starts) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { $p.Kill($true) }; Start-Sleep 2 }
   }
-  $result.windowMs = Stats $firstMs; $result.readyMs = Stats $readyMs
-  [Probe]::Place($h, 1100, 720); Start-Sleep 2
-  $result.foreground = [Probe]::Front($h); [Probe]::Click($h, 0.6, 0.4); Start-Sleep 1
+  $result.windowMs = Stats $firstMs; $result.paintedMs = Stats $paintedMs; $result.readyMs = Stats $readyMs
+  [Probe]::Place($h, 960, 640); Start-Sleep 2
+  $result.foreground = [Probe]::Front($h); [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Probe]::Check($h)
   [Probe]::Shot($h, "$Out/$Name-1-start.png")
   $note = ''; $all = [Probe]::Latency($h, $Keys, $Gap, [ref]$note)
   $result.latencyMs = Stats ($all | Where-Object { $_ -ge 0 }); $result.lost = @($all | Where-Object { $_ -lt 0 }).Count; $result.note = $note
   $result.raw = @($all | ForEach-Object { [math]::Round($_, 1) })
   [Probe]::Type('dir'); [Probe]::Key(0x0D); Start-Sleep 2; [Probe]::Shot($h, "$Out/$Name-2-dir.png")
-  Start-Sleep 10; $a = Usage $p.Id; Start-Sleep 20; $b = Usage $p.Id
-  $result.memory = $b; $result.idleCpuPercent = [math]::Round(($b.cpuMs - $a.cpuMs) / 200, 2)
-  # 200,000 lines, to see throughput and what stays in memory.
-  $clock = [Diagnostics.Stopwatch]::StartNew()
-  if ($Name -ne 'conhost-cmd') {
-    [Probe]::Type('1..200000'); [Probe]::Key(0x0D); $t = [Probe]::Settled($h, $clock, 2500, 90000); $result.output200kLinesMs = [math]::Round($t[1])
+  $probes = @(); Start-Sleep 10; $a = Usage $p.Id; $probes += $a
+  foreach ($n in 1..2) { Start-Sleep 10; $b = Usage $p.Id; $probes += $b }
+  $result.memory = $b; $result.memoryMB = Stats ($probes | ForEach-Object { $_.privateMB })
+  $result.idleCpuPercent = [math]::Round(($b.cpuMs - $a.cpuMs) / 200, 2)
+  if ($Identifier) {
+    # Three more tabs, each with its shell, as with several agents.
+    foreach ($n in 1..3) { [Probe]::Chord(0x54); Start-Sleep 3 }
+    [Probe]::Shot($h, "$Out/$Name-tabs.png"); Start-Sleep 8; $result.memoryFourTabs = Usage $p.Id
+  }
+  # 200,000 lines. The shell itself writes the time down, so a run that never
+  # reached the terminal cannot pass for a fast one.
+  [Probe]::Check($h); $mark = Join-Path $env:TEMP 'mark.txt'; Remove-Item $mark -ErrorAction SilentlyContinue
+  $line = '$t=[datetime]::Now;1..200000;([datetime]::Now-$t).TotalMilliseconds>$env:TEMP/mark.txt'
+  [Probe]::Type($line); $clock = [Diagnostics.Stopwatch]::StartNew(); [Probe]::Key(0x0D)
+  while (-not (Test-Path $mark) -and $clock.ElapsedMilliseconds -lt 60000) { Start-Sleep -Milliseconds 50 }
+  if (Test-Path $mark) {
+    Start-Sleep 1; $result.output200kLinesMs = [math]::Round([double]::Parse((Get-Content $mark -Raw).Trim(), [cultureinfo]::CurrentCulture))
     Start-Sleep 5; $result.memoryAfterOutput = Usage $p.Id
   }
+  else { $result.output200kLinesMs = $null; $result.outputError = 'the command did not finish or did not reach the shell' }
   [Probe]::Shot($h, "$Out/$Name-3-output.png")
   [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(8000)) { $result.killed = $true; $p.Kill($true) }
 }

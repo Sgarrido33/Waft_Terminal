@@ -34,6 +34,10 @@ public static class Probe
     [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
     [DllImport("gdi32.dll")] static extern IntPtr CreateDIBSection(IntPtr dc, ref BMI i, uint u, out IntPtr bits, IntPtr s, uint o);
+    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
     [StructLayout(LayoutKind.Sequential)]
     struct BMI { public int Size, W, H; public short Planes, Bits; public int Comp, Img, X, Y, Used, Imp, Pal; }
@@ -67,12 +71,30 @@ public static class Probe
         return best;
     }
 
-    public static void Place(IntPtr h, int w, int hh) { ShowWindow(h, 9); MoveWindow(h, 40, 40, w, hh, true); Front(h); }
+    public static void Place(IntPtr h, int w, int hh) { ShowWindow(h, 9); MoveWindow(h, 10, 10, w, hh, true); Front(h); }
     public static bool Front(IntPtr h)
     {
         for (int i = 0; i < 20 && GetForegroundWindow() != h; i++)
         { keybd_event(0x12, 0, 0, UIntPtr.Zero); SetForegroundWindow(h); keybd_event(0x12, 0, 2, UIntPtr.Zero); Thread.Sleep(50); }
         return GetForegroundWindow() == h;
+    }
+    // Fails when another window has the keyboard or covers this one, so that a
+    // measurement never belongs to some other window.
+    public static void Check(IntPtr h)
+    {
+        RECT r; GetWindowRect(h, out r);
+        if (GetForegroundWindow() != h) throw new InvalidOperationException("another window has the keyboard");
+        foreach (double fx in new[] { 0.1, 0.5, 0.9 }) foreach (double fy in new[] { 0.15, 0.5, 0.85 })
+        {
+            var p = new POINT { X = r.L + (int)((r.R - r.L) * fx), Y = r.T + (int)((r.B - r.T) * fy) };
+            if (GetAncestor(WindowFromPoint(p), 2) != h) throw new InvalidOperationException("another window covers this one at " + p.X + "," + p.Y);
+        }
+    }
+    public static void Close(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(500); }
+    public static void Chord(byte vk)
+    {
+        keybd_event(0x11, 0, 0, UIntPtr.Zero); keybd_event(0x10, 0, 0, UIntPtr.Zero); Key(vk);
+        keybd_event(0x10, 0, 2, UIntPtr.Zero); keybd_event(0x11, 0, 2, UIntPtr.Zero);
     }
     public static void Click(IntPtr h, double fx, double fy)
     {
@@ -90,22 +112,23 @@ public static class Probe
     }
 
     // Time from `since` until the window has shown something and then nothing
-    // more changed for `quiet` ms. Returns { first pixels, last change }.
+    // more changed for `quiet` ms. Returns { window, a fifth of it painted, last change }.
     public static double[] Settled(IntPtr h, Stopwatch since, int quiet, int limit)
     {
         RECT r; GetWindowRect(h, out r);
         using (var a = new Area(r.L, r.T, r.R - r.L, r.B - r.T))
         {
-            int[] prev = (int[])a.Read().Clone(); double first = since.Elapsed.TotalMilliseconds, last = first;
+            int[] prev = (int[])a.Read().Clone(); double first = since.Elapsed.TotalMilliseconds, last = first, painted = -1;
             while (since.ElapsedMilliseconds < limit)
             {
                 Thread.Sleep(15); var now = a.Read(); int changed = 0;
                 for (int i = 0; i < now.Length; i += 3) if (now[i] != prev[i]) changed++;
                 double t = since.Elapsed.TotalMilliseconds;
+                if (painted < 0 && changed > now.Length / 15) painted = t;
                 if (changed > 20) { last = t; Array.Copy(now, prev, now.Length); }
                 else if (t - last > quiet) break;
             }
-            return new[] { first, last };
+            return new[] { first, painted, last };
         }
     }
 
@@ -113,6 +136,7 @@ public static class Probe
     // Every sample is one real key; the first ones only find the place.
     public static double[] Latency(IntPtr h, int count, int gap, out string note)
     {
+        Check(h);
         RECT r; GetWindowRect(h, out r); int w = r.R - r.L, hh = r.B - r.T; note = "";
         int top = -1, bottom = -1, left = 0;
         using (var a = new Area(r.L, r.T, w, hh))
@@ -138,7 +162,7 @@ public static class Probe
                     if (diff) { seen = clock.Elapsed.TotalMilliseconds; break; }
                 }
                 result.Add(seen);
-                if (typed >= perLine) { for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); } Thread.Sleep(400); typed = 0; }
+                if (typed >= perLine) { for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); } Thread.Sleep(400); typed = 0; Check(h); }
             }
         for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); }
         return result.ToArray();
@@ -151,7 +175,7 @@ public static class Probe
         IntPtr handle = IntPtr.Zero; var ready = new ManualResetEvent(false);
         var t = new Thread(() =>
         {
-            var f = new Form { Text = "floor", StartPosition = FormStartPosition.Manual, Left = 40, Top = 40, Width = 900, Height = 600, BackColor = Color.Black, TopMost = true };
+            var f = new Form { Text = "floor", StartPosition = FormStartPosition.Manual, Left = 10, Top = 10, Width = 900, Height = 600, BackColor = Color.Black };
             int x = 10; var font = new Font("Consolas", 12);
             f.KeyPreview = true;
             f.KeyDown += (s, e) =>
