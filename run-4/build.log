@@ -1,0 +1,1263 @@
+$ tauri "build" "--bundles" "nsis"
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `pnpm build:cli && pnpm build`
+$ node scripts/build-cli.mjs --release
+[1m[92m    Updating[0m crates.io index
+[1m[92m   Compiling[0m proc-macro2 v1.0.106
+[1m[92m   Compiling[0m unicode-ident v1.0.24
+[1m[92m   Compiling[0m quote v1.0.45
+[1m[92m   Compiling[0m serde_core v1.0.229
+[1m[92m   Compiling[0m zmij v1.0.21
+[1m[92m   Compiling[0m syn v3.0.3
+[1m[92m   Compiling[0m serde_json v1.0.154
+[1m[92m   Compiling[0m getrandom v0.4.3
+[1m[92m   Compiling[0m windows-link v0.101.0
+[1m[92m   Compiling[0m serde v1.0.229
+[1m[92m   Compiling[0m windows-sys v0.101.0
+[1m[92m   Compiling[0m serde_derive v1.0.229
+[1m[92m   Compiling[0m windows-link v0.2.1
+[1m[92m   Compiling[0m itoa v1.0.18
+[1m[92m   Compiling[0m memchr v2.8.3
+[1m[92m   Compiling[0m option-ext v0.2.0
+[1m[92m   Compiling[0m cfg-if v1.0.4
+[1m[92m   Compiling[0m dirs-sys v0.5.0
+[1m[92m   Compiling[0m windows-sys v0.61.2
+[1m[92m   Compiling[0m fastrand v2.4.1
+[1m[92m   Compiling[0m once_cell v1.21.4
+[1m[92m   Compiling[0m terax-control-protocol v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-control-protocol)
+[1m[92m   Compiling[0m tempfile v3.27.0
+[1m[92m   Compiling[0m dirs v7.0.0
+[1m[92m   Compiling[0m terax-cli v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-cli)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 30.25s
+Prepared src-tauri\binaries\terax-cli-x86_64-pc-windows-msvc.exe
+$ tsc -p web && vite build web
+[36mvite v8.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 7070 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/file-icons-a79a874dd6/vercel-ignore.svg                  0.17 kB │ gzip:   0.15 kB
+dist/assets/file-icons-a79a874dd6/vercel.svg                         0.17 kB │ gzip:   0.15 kB
+dist/assets/file-icons-a79a874dd6/amber.svg                          0.18 kB │ gzip:   0.15 kB
+dist/assets/file-icons-a79a874dd6/yaml.svg                           0.18 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/stackblitz.svg                     0.19 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/prisma.svg                         0.19 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/gitlab.svg                         0.19 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/modernizr.svg                      0.19 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/vim.svg                            0.19 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/zig.svg                            0.19 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/asciidoc.svg                       0.20 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/bitbucket.svg                      0.20 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/font.svg                           0.20 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/xml.svg                            0.20 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/scheme.svg                         0.20 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/toml.svg                           0.20 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/snowpack.svg                       0.21 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/stencil.svg                        0.21 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/uv.svg                             0.21 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/firebase.svg                       0.21 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/nuxt-ignore.svg                    0.21 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/nuxt.svg                           0.21 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/changelog.svg                      0.22 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/v.svg                              0.22 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/nginx.svg                          0.22 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/unity.svg                          0.22 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/scala.svg                          0.22 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/search.svg                         0.22 kB │ gzip:   0.17 kB
+dist/assets/file-icons-a79a874dd6/sublime.svg                        0.23 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/fsharp.svg                         0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/log.svg                            0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/prettier-ignore.svg                0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/histoire.svg                       0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/fortran.svg                        0.23 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/terraform.svg                      0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/antlr.svg                          0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/next.svg                           0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/ruby-gem.svg                       0.23 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/benchmark.svg                      0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/vue.svg                            0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/favicon.svg                        0.24 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/bazel.svg                          0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/windi.svg                          0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/roblox.svg                         0.24 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/taskfile.svg                       0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/drizzle-orm.svg                    0.24 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/file.svg                           0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/vitest.svg                         0.24 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/serverless.svg                     0.24 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/esbuild.svg                        0.25 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/fvm.svg                            0.25 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/dhall.svg                          0.26 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/eleventy.svg                       0.26 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/nunjucks.svg                       0.26 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/haskell.svg                        0.26 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/sonar-cloud.svg                    0.26 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/blitz.svg                          0.26 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/html.svg                           0.26 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/eslint-ignore.svg                  0.26 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/url.svg                            0.26 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/folder.svg                         0.26 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/luau.svg                           0.26 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/netlify.svg                        0.27 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/ejs.svg                            0.27 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/mermaid.svg                        0.27 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/vite.svg                           0.27 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/odin.svg                           0.27 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/biome.svg                          0.27 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/ember.svg                          0.27 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/twine.svg                          0.27 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/visual-studio.svg                  0.27 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/vscode-ignore.svg                  0.27 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/vscode.svg                         0.27 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/dependabot.svg                     0.27 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/phrase.svg                         0.27 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/semgrep-ignore.svg                 0.27 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/semgrep.svg                        0.27 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/cmake.svg                          0.27 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/license.svg                        0.27 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/solidity.svg                       0.27 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/code-climate.svg                   0.27 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/api-blueprint.svg                  0.28 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/zip.svg                            0.28 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/codeowners.svg                     0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/todo.svg                           0.28 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/eslint.svg                         0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/azure-pipelines.svg                0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/angular.svg                        0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/puppet.svg                         0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/stata.svg                          0.28 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/dart-generated.svg                 0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/dart.svg                           0.28 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/text.svg                           0.28 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/circle-ci.svg                      0.29 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/readme.svg                         0.29 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/folder-open.svg                    0.29 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/razor.svg                          0.29 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/d.svg                              0.30 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/devcontainer.svg                   0.30 kB │ gzip:   0.18 kB
+dist/assets/file-icons-a79a874dd6/heroku.svg                         0.30 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/unocss.svg                         0.30 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/remix.svg                          0.30 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/jinja.svg                          0.30 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/android.svg                        0.30 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/cuda.svg                           0.30 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-vercel.svg                  0.30 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/npm-ignore.svg                     0.30 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/pnpm.svg                           0.30 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/elm.svg                            0.31 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/exe.svg                            0.31 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/kotlin.svg                         0.31 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/gatsby.svg                         0.31 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/folder-video.svg                   0.31 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/key.svg                            0.31 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/wrangler.svg                       0.31 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/folder-download.svg                0.32 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/moonwave.svg                       0.32 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/deno.svg                           0.32 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-upload.svg                  0.32 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/csv.svg                            0.32 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-types.svg                   0.32 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/gulp.svg                           0.32 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/npm.svg                            0.32 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/workflow.svg                       0.32 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/go-mod.svg                         0.32 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/video.svg                          0.32 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-src.svg                     0.32 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/hugo.svg                           0.32 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/ansible-lint.svg                   0.33 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/nuget.svg                          0.33 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/folder-server.svg                  0.33 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/markdown-mdx.svg                   0.33 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/markdown.svg                       0.33 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/vue-config.svg                     0.33 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/commitlint.svg                     0.33 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/prettier.svg                       0.33 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/alex.svg                           0.33 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/reason.svg                         0.33 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/ms-word.svg                        0.33 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-node.svg                    0.33 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-prisma.svg                  0.33 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-firebase.svg                0.34 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/contributing.svg                   0.34 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/proto.svg                          0.34 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-temp.svg                    0.34 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/cspell.svg                         0.34 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/ms-excel.svg                       0.34 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-docs.svg                    0.34 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/folder-animation.svg               0.34 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-roblox.svg                  0.34 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/julia.svg                          0.34 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/folder-routes.svg                  0.35 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/luau-check.svg                     0.35 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-benchmark.svg               0.35 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-vercel-open.svg             0.35 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/xaml.svg                           0.35 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/darklua.svg                        0.35 kB │ gzip:   0.20 kB
+dist/assets/file-icons-a79a874dd6/folder-queue.svg                   0.35 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/ms-powerpoint.svg                  0.35 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/zap.svg                            0.35 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/assembly.svg                       0.35 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/docker-compose.svg                 0.35 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/docker-ignore.svg                  0.35 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/docker.svg                         0.35 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-next.svg                    0.35 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-android.svg                 0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/matlab.svg                         0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/javascript-test.svg                0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/web-assembly.svg                   0.36 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-video-open.svg              0.36 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/lua.svg                            0.36 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/erlang.svg                         0.36 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-circle-ci.svg               0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-fonts.svg                   0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/typst.svg                          0.36 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/package-json.svg                   0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/ionic.svg                          0.36 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/folder-download-open.svg           0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/c-header.svg                       0.36 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/c.svg                              0.36 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-upload-open.svg             0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/moonrepo.svg                       0.36 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/folder-config.svg                  0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-gitlab.svg                  0.36 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-types-open.svg              0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/haxe.svg                           0.36 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/marko.svg                          0.36 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/r.svg                              0.36 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/env.svg                            0.37 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/mjml.svg                           0.37 kB │ gzip:   0.19 kB
+dist/assets/file-icons-a79a874dd6/apollo.svg                         0.37 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/folder-connection.svg              0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/batch.svg                          0.37 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-src-open.svg                0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/plop.svg                           0.37 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/verilog.svg                        0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-locales.svg                 0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-server-open.svg             0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/xmake.svg                          0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/audio.svg                          0.37 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/cabal.svg                          0.37 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-constant.svg                0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-dist.svg                    0.37 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/http.svg                           0.37 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/webpack.svg                        0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-animation-open.svg          0.37 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-azure-pipelines.svg         0.37 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/sketch.svg                         0.37 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/elixir.svg                         0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/powershell.svg                     0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-hooks.svg                   0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-roblox-open.svg             0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-database.svg                0.38 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/cursor-ignore.svg                  0.38 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/cursor.svg                         0.38 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-node-open.svg               0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-prisma-open.svg             0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/latex.svg                          0.38 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/cargo.svg                          0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-benchmark-open.svg          0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-firebase-open.svg           0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-mocks.svg                   0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-layouts.svg                 0.38 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-packages.svg                0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/nextflow.svg                       0.38 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/go.svg                             0.38 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/just.svg                           0.38 kB │ gzip:   0.16 kB
+dist/assets/file-icons-a79a874dd6/stitches.svg                       0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-devcontainer.svg            0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-temp-open.svg               0.38 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/opentofu.svg                       0.38 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/tauri-ignore.svg                   0.38 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/folder-client.svg                  0.39 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-utils.svg                   0.39 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/helm.svg                           0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-android-open.svg            0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-docs-open.svg               0.39 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/typescript-test.svg                0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/laravel.svg                        0.39 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/wxt.svg                            0.39 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/database.svg                       0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-circle-ci-open.svg          0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-routes-open.svg             0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-azure-devops.svg            0.39 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/vital.svg                          0.39 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-queue-open.svg              0.39 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-audit.svg                   0.40 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-admin.svg                   0.40 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-config-open.svg             0.40 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/postcss.svg                        0.40 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/babel.svg                          0.40 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/ruby-gem-lock.svg                  0.40 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/sentry.svg                         0.40 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-next-open.svg               0.40 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/super-collider.svg                 0.40 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/hardhat.svg                        0.40 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/adobe-ai.svg                       0.40 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-connection-open.svg         0.40 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-coverage.svg                0.40 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-storybook.svg               0.40 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/rescript.svg                       0.40 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-fonts-open.svg              0.40 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/semantic-release.svg               0.40 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/storybook-svelte.svg               0.40 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/storybook-vue.svg                  0.40 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/storybook.svg                      0.40 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-constant-open.svg           0.41 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/luau-server.svg                    0.41 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-app.svg                     0.41 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/plantuml.svg                       0.41 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/bun.svg                            0.41 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-controllers.svg             0.41 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/midi.svg                           0.41 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/squirrel.svg                       0.41 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/vhs.svg                            0.41 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-gitlab-open.svg             0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/adobe-id.svg                       0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/lib.svg                            0.41 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/stylelint-ignore.svg               0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/stylelint.svg                      0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-plugins.svg                 0.41 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-scripts.svg                 0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/pre-commit.svg                     0.41 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/sass.svg                           0.41 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/cucumber.svg                       0.41 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/php.svg                            0.41 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-intellij.svg                0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/vento.svg                          0.41 kB │ gzip:   0.21 kB
+dist/assets/file-icons-a79a874dd6/cypress.svg                        0.41 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/luau-config.svg                    0.41 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-core.svg                    0.42 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-locales-open.svg            0.42 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-devcontainer-open.svg       0.42 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-dist-open.svg               0.42 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/java-class.svg                     0.42 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-client-open.svg             0.42 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/adonis.svg                         0.42 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/apache.svg                         0.42 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-azure-pipelines-open.svg    0.42 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/lisp.svg                           0.42 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/pdf.svg                            0.42 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/json-schema.svg                    0.42 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/makefile.svg                       0.42 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-hooks-open.svg              0.42 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/spwn.svg                           0.42 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-database-open.svg           0.42 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-drizzle-orm.svg             0.43 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-mocks-open.svg              0.43 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-azure-devops-open.svg       0.43 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-layouts-open.svg            0.43 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-packages-open.svg           0.43 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-tests.svg                   0.43 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/ninja.svg                          0.43 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/folder-audit-open.svg              0.43 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-cypress.svg                 0.43 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/deno-lock.svg                      0.43 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/groovy.svg                         0.43 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-utils-open.svg              0.43 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/racket.svg                         0.43 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-admin-open.svg              0.43 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/perl.svg                           0.43 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/binary.svg                         0.43 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-git.svg                     0.43 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-cursor.svg                  0.43 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-fvm.svg                     0.43 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-views.svg                   0.43 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/code-of-conduct.svg                0.43 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/typescript.svg                     0.43 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-coverage-open.svg           0.44 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/npm-lock.svg                       0.44 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/coffeescript.svg                   0.44 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-aws.svg                     0.44 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-styles.svg                  0.44 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-workflows.svg               0.44 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-app-open.svg                0.44 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/godot-assets.svg                   0.44 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/godot.svg                          0.44 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/shader.svg                         0.44 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-controllers-open.svg        0.44 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/ruby.svg                           0.44 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-shared.svg                  0.44 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/3d.svg                             0.44 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/prototools.svg                     0.44 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-vscode.svg                  0.45 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-storybook-open.svg          0.45 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-middleware.svg              0.45 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/json.svg                           0.45 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/folder-core-open.svg               0.45 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/phtml.svg                          0.45 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-assets.svg                  0.45 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/meson.svg                          0.45 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/vala.svg                           0.45 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/vapi.svg                           0.45 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/figma.svg                          0.45 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/pnpm-lock.svg                      0.45 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/adobe-xd.svg                       0.45 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-functions.svg               0.45 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-cursor-open.svg             0.45 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/swiftformat.svg                    0.46 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-scripts-open.svg            0.46 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-intellij-open.svg           0.46 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/nativescript.svg                   0.46 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/luau-test.svg                      0.46 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/tauri.svg                          0.46 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/rollup.svg                         0.46 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-cypress-open.svg            0.46 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-graphql.svg                 0.46 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-public.svg                  0.46 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-templates.svg               0.46 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-docker.svg                  0.46 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/jule.svg                           0.46 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/luau-client.svg                    0.46 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/security.svg                       0.47 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/svg.svg                            0.47 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/javascript.svg                     0.47 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-cargo.svg                   0.47 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-direnv.svg                  0.47 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/rmd.svg                            0.47 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/stylua-ignore.svg                  0.47 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/folder-aws-open.svg                0.47 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-images.svg                  0.47 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-tests-open.svg              0.47 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-windows.svg                 0.47 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/csharp.svg                         0.47 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-luau.svg                    0.47 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/hacking.svg                        0.47 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/nix.svg                            0.47 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-shared-open.svg             0.47 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/svelte.svg                         0.47 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/typescript-config.svg              0.47 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/arduino.svg                        0.48 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/gradle.svg                         0.48 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/knip.svg                           0.48 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-git-open.svg                0.48 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-views-open.svg              0.48 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-assets-open.svg             0.48 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-components.svg              0.48 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/jupyter.svg                        0.48 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/robots.svg                         0.48 kB │ gzip:   0.24 kB
+dist/assets/file-icons-a79a874dd6/folder-private.svg                 0.48 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/javascript-config.svg              0.48 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/latte.svg                          0.48 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-styles-open.svg             0.48 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-workflows-open.svg          0.48 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/kdl.svg                            0.48 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/nim.svg                            0.49 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/rust.svg                           0.49 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/cue.svg                            0.49 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/drawio.svg                         0.49 kB │ gzip:   0.22 kB
+dist/assets/file-icons-a79a874dd6/folder-debug.svg                   0.49 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/crystal.svg                        0.49 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-graphql-open.svg            0.49 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/handlebars.svg                     0.49 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/python-compiled.svg                0.49 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/python.svg                         0.49 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/cpp-header.svg                     0.49 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/cpp.svg                            0.49 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-vscode-open.svg             0.49 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-content.svg                 0.49 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-include.svg                 0.49 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-messages.svg                0.49 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-windows-open.svg            0.49 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/go-template.svg                    0.49 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-middleware-open.svg         0.49 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-drizzle-orm-open.svg        0.50 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-functions-open.svg          0.50 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/less.svg                           0.50 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-fvm-open.svg                0.50 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/haml.svg                           0.50 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/folder-luau-open.svg               0.51 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-public-open.svg             0.51 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/image.svg                          0.51 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/java-jar.svg                       0.51 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/java.svg                           0.51 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/envrc.svg                          0.51 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/folder-templates-open.svg          0.51 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/django.svg                         0.51 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/adobe-ae.svg                       0.51 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-cloud.svg                   0.51 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/folder-components-open.svg         0.51 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-plugins-open.svg            0.51 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/folder-private-open.svg            0.52 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-images-open.svg             0.52 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/puppeteer.svg                      0.52 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/dub.svg                            0.52 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/folder-moonrepo.svg                0.52 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/caddy.svg                          0.52 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-api.svg                     0.53 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-content-open.svg            0.53 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-include-open.svg            0.53 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-messages-open.svg           0.53 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/bash.svg                           0.53 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/folder-lune.svg                    0.53 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/git.svg                            0.53 kB │ gzip:   0.25 kB
+dist/assets/file-icons-a79a874dd6/flutter.svg                        0.53 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-nuxt.svg                    0.53 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/lua-server.svg                     0.53 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/folder-debug-open.svg              0.53 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/docusaurus.svg                     0.54 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/tailwind.svg                       0.54 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-cloud-open.svg              0.54 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/folder-kubernetes.svg              0.54 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/swift.svg                          0.55 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/nx-ignore.svg                      0.55 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/nx.svg                             0.55 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/properties.svg                     0.55 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/redwood.svg                        0.55 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/bun-lock.svg                       0.55 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/clojure.svg                        0.55 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/svelte-config.svg                  0.55 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-moonrepo-open.svg           0.55 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-api-open.svg                0.56 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-lune-open.svg               0.56 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/lua-test.svg                       0.56 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/git-cliff.svg                      0.56 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-composables.svg             0.57 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-direnv-open.svg             0.57 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/adobe-ps.svg                       0.57 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/cobol.svg                          0.57 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/bicep.svg                          0.57 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/certificate.svg                    0.57 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/javascript-react.svg               0.57 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/typescript-react.svg               0.58 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/apple.svg                          0.58 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/folder-sass.svg                    0.58 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/folder-nuxt-open.svg               0.58 kB │ gzip:   0.36 kB
+dist/assets/file-icons-a79a874dd6/rproj.svg                          0.58 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-command.svg                 0.59 kB │ gzip:   0.26 kB
+dist/assets/file-icons-a79a874dd6/folder-pre-commit.svg              0.59 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/gitpod.svg                         0.59 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/jest.svg                           0.59 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-docker-open.svg             0.59 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/folder-examples.svg                0.59 kB │ gzip:   0.36 kB
+dist/assets/file-icons-a79a874dd6/folder-kubernetes-open.svg         0.59 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/lua-client.svg                     0.59 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-cargo-open.svg              0.59 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-redux.svg                   0.59 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/nodemon.svg                        0.60 kB │ gzip:   0.36 kB
+dist/assets/file-icons-a79a874dd6/folder-linux.svg                   0.60 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/css-map.svg                        0.60 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-composables-open.svg        0.60 kB │ gzip:   0.36 kB
+dist/assets/file-icons-a79a874dd6/mdbook.svg                         0.61 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/salesforce.svg                     0.61 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/graphql.svg                        0.61 kB │ gzip:   0.23 kB
+dist/assets/file-icons-a79a874dd6/nix-lock.svg                       0.61 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/typescript-def.svg                 0.61 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-javascript.svg              0.61 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/folder-wxt.svg                     0.61 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-svg.svg                     0.62 kB │ gzip:   0.30 kB
+dist/assets/file-icons-a79a874dd6/folder-linux-open.svg              0.62 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-command-open.svg            0.62 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/liquid.svg                         0.62 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-sass-open.svg               0.62 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/cargo-lock.svg                     0.62 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-github.svg                  0.62 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/ocaml.svg                          0.63 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/rokit.svg                          0.63 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/folder-pre-commit-open.svg         0.63 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/prolog.svg                         0.63 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-examples-open.svg           0.63 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/folder-redux-open.svg              0.63 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/lua-rocks.svg                      0.64 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/folder-javascript-open.svg         0.65 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-wxt-open.svg                0.65 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/nest.svg                           0.65 kB │ gzip:   0.41 kB
+dist/assets/file-icons-a79a874dd6/folder-security.svg                0.65 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/folder-tauri.svg                   0.65 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/humans.svg                         0.66 kB │ gzip:   0.44 kB
+dist/assets/file-icons-a79a874dd6/rsml.svg                           0.66 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/folder-svg-open.svg                0.66 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/folder-turbo.svg                   0.67 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/lint-staged.svg                    0.67 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/folder-github-open.svg             0.67 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/husky.svg                          0.67 kB │ gzip:   0.38 kB
+dist/assets/file-icons-a79a874dd6/renovate.svg                       0.67 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/turbo.svg                          0.67 kB │ gzip:   0.27 kB
+dist/assets/file-icons-a79a874dd6/folder-caddy.svg                   0.68 kB │ gzip:   0.38 kB
+dist/assets/file-icons-a79a874dd6/folder-audio.svg                   0.68 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/gleam.svg                          0.68 kB │ gzip:   0.38 kB
+dist/assets/file-icons-a79a874dd6/slidesk.svg                        0.68 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/browserslist.svg                   0.68 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/folder-security-open.svg           0.69 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/folder-proto.svg                   0.69 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/javascript-map.svg                 0.69 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/rust-config.svg                    0.70 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/folder-tauri-open.svg              0.70 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/rdata.svg                          0.70 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/folder-audio-open.svg              0.71 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/folder-pesde.svg                   0.72 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/capacitor.svg                      0.72 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/folder-caddy-open.svg              0.72 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/pug.svg                            0.73 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/dub-selections.svg                 0.73 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/folder-xmake.svg                   0.74 kB │ gzip:   0.38 kB
+dist/assets/file-icons-a79a874dd6/folder-nix.svg                     0.74 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/astro.svg                          0.74 kB │ gzip:   0.45 kB
+dist/assets/file-icons-a79a874dd6/folder-lib.svg                     0.75 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/folder-pesde-open.svg              0.75 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/pesde.svg                          0.75 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/folder-xmake-open.svg              0.76 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/folder-turbo-open.svg              0.76 kB │ gzip:   0.32 kB
+dist/assets/file-icons-a79a874dd6/folder-fastlane.svg                0.77 kB │ gzip:   0.28 kB
+dist/assets/file-icons-a79a874dd6/foreman.svg                        0.78 kB │ gzip:   0.47 kB
+dist/assets/file-icons-a79a874dd6/panda-css.svg                      0.78 kB │ gzip:   0.46 kB
+dist/assets/file-icons-a79a874dd6/folder-lib-open.svg                0.78 kB │ gzip:   0.36 kB
+dist/assets/file-icons-a79a874dd6/folder-nix-open.svg                0.78 kB │ gzip:   0.39 kB
+dist/assets/file-icons-a79a874dd6/folder-gradle.svg                  0.78 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/folder-proto-open.svg              0.78 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/python-config.svg                  0.79 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/folder-forgejo.svg                 0.80 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/astro-config.svg                   0.80 kB │ gzip:   0.47 kB
+dist/assets/file-icons-a79a874dd6/css.svg                            0.80 kB │ gzip:   0.41 kB
+dist/assets/file-icons-a79a874dd6/folder-fastlane-open.svg           0.80 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/gleam-config.svg                   0.81 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/vanilla-extract.svg                0.81 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/release.svg                        0.81 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/playwright.svg                     0.83 kB │ gzip:   0.45 kB
+dist/assets/file-icons-a79a874dd6/xcode.svg                          0.83 kB │ gzip:   0.45 kB
+dist/assets/file-icons-a79a874dd6/folder-gradle-open.svg             0.83 kB │ gzip:   0.44 kB
+dist/assets/file-icons-a79a874dd6/autohotkey.svg                     0.85 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/pixi-lock.svg                      0.85 kB │ gzip:   0.43 kB
+dist/assets/file-icons-a79a874dd6/folder-forgejo-open.svg            0.87 kB │ gzip:   0.35 kB
+dist/assets/file-icons-a79a874dd6/yarn.svg                           0.88 kB │ gzip:   0.51 kB
+dist/assets/file-icons-a79a874dd6/premake.svg                        0.88 kB │ gzip:   0.51 kB
+dist/assets/file-icons-a79a874dd6/folder-themes.svg                  0.90 kB │ gzip:   0.38 kB
+dist/assets/file-icons-a79a874dd6/gcp.svg                            0.90 kB │ gzip:   0.49 kB
+dist/assets/file-icons-a79a874dd6/twig.svg                           0.91 kB │ gzip:   0.47 kB
+dist/assets/file-icons-a79a874dd6/mantle.svg                         0.91 kB │ gzip:   0.47 kB
+dist/assets/file-icons-a79a874dd6/macos.svg                          0.92 kB │ gzip:   0.31 kB
+dist/assets/file-icons-a79a874dd6/folder-renovate.svg                0.92 kB │ gzip:   0.51 kB
+dist/assets/file-icons-a79a874dd6/yarn-lock.svg                      0.92 kB │ gzip:   0.50 kB
+dist/assets/file-icons-a79a874dd6/bower.svg                          0.93 kB │ gzip:   0.48 kB
+dist/assets/file-icons-a79a874dd6/pesde-lock.svg                     0.93 kB │ gzip:   0.43 kB
+dist/assets/file-icons-a79a874dd6/org.svg                            0.94 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/rocket.svg                         0.94 kB │ gzip:   0.53 kB
+dist/assets/file-icons-a79a874dd6/folder-themes-open.svg             0.94 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/stylua.svg                         0.96 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/hare.svg                           0.97 kB │ gzip:   0.40 kB
+dist/assets/file-icons-a79a874dd6/poetry-lock.svg                    0.97 kB │ gzip:   0.49 kB
+dist/assets/file-icons-a79a874dd6/fastlane.svg                       0.98 kB │ gzip:   0.34 kB
+dist/assets/file-icons-a79a874dd6/folder-xcode.svg                   0.98 kB │ gzip:   0.53 kB
+dist/assets/file-icons-a79a874dd6/folder-renovate-open.svg           0.98 kB │ gzip:   0.52 kB
+dist/assets/file-icons-a79a874dd6/pixi.svg                           0.99 kB │ gzip:   0.43 kB
+dist/assets/file-icons-a79a874dd6/folder-husky.svg                   1.00 kB │ gzip:   0.46 kB
+dist/assets/file-icons-a79a874dd6/folder-yarn-open.svg               1.01 kB │ gzip:   0.57 kB
+dist/assets/file-icons-a79a874dd6/blink.svg                          1.01 kB │ gzip:   0.29 kB
+dist/assets/file-icons-a79a874dd6/folder-yarn.svg                    1.02 kB │ gzip:   0.55 kB
+dist/assets/file-icons-a79a874dd6/folder-husky-open.svg              1.05 kB │ gzip:   0.48 kB
+dist/assets/file-icons-a79a874dd6/msbuild.svg                        1.05 kB │ gzip:   0.51 kB
+dist/assets/file-icons-a79a874dd6/folder-macos.svg                   1.10 kB │ gzip:   0.37 kB
+dist/assets/file-icons-a79a874dd6/lerna.svg                          1.12 kB │ gzip:   0.61 kB
+dist/assets/file-icons-a79a874dd6/folder-macos-open.svg              1.12 kB │ gzip:   0.38 kB
+dist/assets/file-icons-a79a874dd6/folder-xcode-open.svg              1.13 kB │ gzip:   0.58 kB
+dist/assets/file-icons-a79a874dd6/ruff.svg                           1.14 kB │ gzip:   0.33 kB
+dist/assets/file-icons-a79a874dd6/juce.svg                           1.26 kB │ gzip:   0.42 kB
+dist/assets/file-icons-a79a874dd6/huff.svg                           1.39 kB │ gzip:   0.65 kB
+dist/assets/file-icons-a79a874dd6/editorconfig.svg                   1.59 kB │ gzip:   0.79 kB
+dist/settings.html                                                   1.91 kB │ gzip:   0.70 kB
+dist/assets/file-icons-a79a874dd6/wally.svg                          2.04 kB │ gzip:   0.94 kB
+dist/index.html                                                      3.18 kB │ gzip:   0.95 kB
+dist/assets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2        5.32 kB
+dist/assets/jetbrains-mono-cyrillic-700-normal-BWTpRfYl.woff2        5.33 kB
+dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2               18.74 kB
+dist/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2          21.16 kB
+dist/assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2          21.90 kB
+dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                  48.25 kB
+dist/assets/terax-terminal-symbols-mdi-C91efUNh.woff2              349.07 kB
+dist/assets/terax-terminal-symbols-1xd5Gr6m.woff2                  365.08 kB
+dist/assets/ghostty-vt-scalar-DtV8NG_A.wasm                        602.60 kB │ gzip: 188.37 kB
+dist/assets/ghostty-vt-RA0Cym9O.wasm                               830.76 kB │ gzip: 239.22 kB
+dist/assets/mark-D2Z9fl1O.css                                        0.17 kB │ gzip:   0.14 kB
+dist/assets/scroll-area-CghXLb0s.css                                 0.44 kB │ gzip:   0.22 kB
+dist/assets/AppearanceSection-BR4ODHbx.css                           1.28 kB │ gzip:   0.41 kB
+dist/assets/markdown-DxsI4wAK.css                                    1.58 kB │ gzip:   0.55 kB
+dist/assets/UsageChip-C47_IuBf.css                                   2.24 kB │ gzip:   0.83 kB
+dist/assets/panels-KphoVJKa.css                                      2.57 kB │ gzip:   0.96 kB
+dist/assets/ToastStack-xwTrMdLE.css                                  3.43 kB │ gzip:   1.15 kB
+dist/assets/block-CsJc0reC.css                                       4.61 kB │ gzip:   1.32 kB
+dist/assets/main-BNkMdSGZ.css                                        5.50 kB │ gzip:   1.61 kB
+dist/assets/createItem-DmA9mDD1.css                                  6.62 kB │ gzip:   1.60 kB
+dist/assets/ReviewCard-BE8mpwnQ.css                                 12.41 kB │ gzip:   2.90 kB
+dist/assets/Welcome-julUD583.css                                    15.02 kB │ gzip:   3.48 kB
+dist/assets/agents-Buo3D8lV.css                                     15.58 kB │ gzip:   3.64 kB
+dist/assets/sonner-jaNLy18A.css                                    129.62 kB │ gzip:  21.61 kB
+dist/assets/blockSessionRegistry-DWwzZbNp.js                         0.11 kB │ gzip:   0.10 kB
+dist/assets/Tick02Icon-BZZvPScA.js                                   0.15 kB │ gzip:   0.14 kB
+dist/assets/ArrowDown01Icon-DDfnNeUj.js                              0.19 kB │ gzip:   0.15 kB
+dist/assets/ArrowRight01Icon-CpyfVR64.js                             0.19 kB │ gzip:   0.15 kB
+dist/assets/ArrowLeft01Icon-BJdQ1Oac.js                              0.19 kB │ gzip:   0.16 kB
+dist/assets/showWelcome-BuhO9Mxi.js                                  0.20 kB │ gzip:   0.17 kB
+dist/assets/terminalLinkReplay-DatLOBSq.js                           0.21 kB │ gzip:   0.17 kB
+dist/assets/ArrowUp01Icon-DCpTLFPv.js                                0.21 kB │ gzip:   0.16 kB
+dist/assets/dist-js-CiVyluNi.js                                      0.22 kB │ gzip:   0.18 kB
+dist/assets/settingsBindings-BaDF-QDM.js                             0.22 kB │ gzip:   0.18 kB
+dist/assets/ArrowUpRight01Icon-C9pA22LI.js                           0.24 kB │ gzip:   0.18 kB
+dist/assets/dist-js-DS_OLFvG.js                                      0.25 kB │ gzip:   0.18 kB
+dist/assets/external-link-bHSFd0tb.js                                0.26 kB │ gzip:   0.21 kB
+dist/assets/native-CAlkvcBs.js                                       0.28 kB │ gzip:   0.22 kB
+dist/assets/focusRetry-C1CN6C7b.js                                   0.28 kB │ gzip:   0.22 kB
+dist/assets/errorText-BBoQ0-__.js                                    0.29 kB │ gzip:   0.22 kB
+dist/assets/diff-ChtP43wD.js                                         0.30 kB │ gzip:   0.23 kB
+dist/assets/RefreshIcon-C_kyWUfS.js                                  0.30 kB │ gzip:   0.21 kB
+dist/assets/ArrowUp02Icon-DdXzxfyQ.js                                0.31 kB │ gzip:   0.17 kB
+dist/assets/TerminalIcon-purX1obV.js                                 0.31 kB │ gzip:   0.17 kB
+dist/assets/spinner-mvdLNHL6.js                                      0.35 kB │ gzip:   0.26 kB
+dist/assets/UnfoldMoreIcon-hzM6Xh8R.js                               0.36 kB │ gzip:   0.19 kB
+dist/assets/replaceSessionSurface-3dKUbIe2.js                        0.37 kB │ gzip:   0.22 kB
+dist/assets/ArrowTurnBackwardIcon-DCwlFOVa.js                        0.38 kB │ gzip:   0.21 kB
+dist/assets/editorBindings-Ce83PNEJ.js                               0.38 kB │ gzip:   0.23 kB
+dist/assets/gitChanges-B9cL6HOP.js                                   0.44 kB │ gzip:   0.29 kB
+dist/assets/promptInjection-BPZSJAzm.js                              0.49 kB │ gzip:   0.28 kB
+dist/assets/PlayIcon-CqJmaCBZ.js                                     0.50 kB │ gzip:   0.32 kB
+dist/assets/windowFileDrop-eIHws3IB.js                               0.53 kB │ gzip:   0.37 kB
+dist/assets/ImeAnchor-D_mpYYhb.js                                    0.55 kB │ gzip:   0.27 kB
+dist/assets/SourceCodeIcon-XJ4gsx5b.js                               0.56 kB │ gzip:   0.24 kB
+dist/assets/desktopPaths-Blv5WrWy.js                                 0.60 kB │ gzip:   0.40 kB
+dist/assets/sound-9-649Fy7.js                                        0.61 kB │ gzip:   0.38 kB
+dist/assets/door-DAt1TIKj.js                                         0.63 kB │ gzip:   0.41 kB
+dist/assets/popoverStyles-CWj4mv-U.js                                0.63 kB │ gzip:   0.34 kB
+dist/assets/Notices-CkfK4a4Y.js                                      0.64 kB │ gzip:   0.42 kB
+dist/assets/properties-C357ku5U.js                                   0.66 kB │ gzip:   0.34 kB
+dist/assets/LinkSquare02Icon-CUFdTVAS.js                             0.69 kB │ gzip:   0.33 kB
+dist/assets/links-CaPpM94A.js                                        0.70 kB │ gzip:   0.45 kB
+dist/assets/rolldown-runtime-hePW80VL.js                             0.71 kB │ gzip:   0.42 kB
+dist/assets/check-control-DJSoAJ2g.js                                0.72 kB │ gzip:   0.42 kB
+dist/assets/PrivateBadge-UsY7BWKw.js                                 0.72 kB │ gzip:   0.49 kB
+dist/assets/cmake-84nbDH0I.js                                        0.75 kB │ gzip:   0.45 kB
+dist/assets/textarea-C0vXIzGg.js                                     0.76 kB │ gzip:   0.45 kB
+dist/assets/reading-CL5Bwnrx.js                                      0.77 kB │ gzip:   0.52 kB
+dist/assets/protobuf-D1ij_kNL.js                                     0.80 kB │ gzip:   0.51 kB
+dist/assets/kbd-D6vbnffj.js                                          0.80 kB │ gzip:   0.42 kB
+dist/assets/Alert02Icon-Cb_Wz6Pv.js                                  0.82 kB │ gzip:   0.36 kB
+dist/assets/PrivacySection-D_lSDqSA.js                               0.82 kB │ gzip:   0.49 kB
+dist/assets/PaintBoardIcon-DkjD9by4.js                               0.84 kB │ gzip:   0.37 kB
+dist/assets/Loading03Icon-BcN5iSGp.js                                0.87 kB │ gzip:   0.22 kB
+dist/assets/File02Icon-CsX8BzM8.js                                   0.93 kB │ gzip:   0.43 kB
+dist/assets/Delete02Icon-CsyBlwAn.js                                 0.99 kB │ gzip:   0.46 kB
+dist/assets/textClipboard-DYWuJ-Nc.js                                1.00 kB │ gzip:   0.53 kB
+dist/assets/EmptyState-Ce9u6pBe.js                                   1.02 kB │ gzip:   0.56 kB
+dist/assets/toml-BPTmHmyx.js                                         1.04 kB │ gzip:   0.53 kB
+dist/assets/path-CvhDUKfI.js                                         1.07 kB │ gzip:   0.53 kB
+dist/assets/MarkdownViewToggle-DTacIfG4.js                           1.22 kB │ gzip:   0.61 kB
+dist/assets/KeyboardIcon-BM4el9pX.js                                 1.23 kB │ gzip:   0.38 kB
+dist/assets/scroll-area-wbQlZjyx.js                                  1.25 kB │ gzip:   0.73 kB
+dist/assets/commandTracker-ByBTXSCI.js                               1.26 kB │ gzip:   0.76 kB
+dist/assets/languageCatalog-B9YfmtCs.js                              1.26 kB │ gzip:   0.72 kB
+dist/assets/GithubIcon-BdENgktT.js                                   1.28 kB │ gzip:   0.59 kB
+dist/assets/event-BJlcRXz4.js                                        1.31 kB │ gzip:   0.62 kB
+dist/assets/Popover-Dw2TKI_7.js                                      1.36 kB │ gzip:   0.74 kB
+dist/assets/notify-C8EZ1ilH.js                                       1.45 kB │ gzip:   0.71 kB
+dist/assets/shellQuote-1K9y47_9.js                                   1.47 kB │ gzip:   0.82 kB
+dist/assets/yaml-DjjjKWKb.js                                         1.49 kB │ gzip:   0.71 kB
+dist/assets/BellStates-BwgAI3Ap.js                                   1.61 kB │ gzip:   0.88 kB
+dist/assets/colorSwatches-jgwxDzpB.js                                1.64 kB │ gzip:   0.82 kB
+dist/assets/markdownExtras-JtjiGjp0.js                               1.71 kB │ gzip:   0.98 kB
+dist/assets/GitPullRequestIcon-D1fwPbgP.js                           1.76 kB │ gzip:   0.55 kB
+dist/assets/input-9mEDKc3R.js                                        1.82 kB │ gzip:   0.92 kB
+dist/assets/core-BiuzHSe1.js                                         2.18 kB │ gzip:   0.93 kB
+dist/assets/TerminalAccessibleOutput-BL1eE4ah.js                     2.25 kB │ gzip:   1.18 kB
+dist/assets/checkbox-C5V5z8Ya.js                                     2.29 kB │ gzip:   1.04 kB
+dist/assets/fonts-DtNxk4iM.js                                        2.39 kB │ gzip:   1.00 kB
+dist/assets/channelTransport-BG1p83aS.js                             2.39 kB │ gzip:   1.05 kB
+dist/assets/dist-HEsEnc4K.js                                         2.41 kB │ gzip:   1.50 kB
+dist/assets/shell-DC-nK8Tn.js                                        2.50 kB │ gzip:   1.25 kB
+dist/assets/TerminalSection-Dw0_gSwu.js                              2.51 kB │ gzip:   1.18 kB
+dist/assets/terminalLinkTargets-BL6KKLeD.js                          2.63 kB │ gzip:   1.11 kB
+dist/assets/LazyTerminalLinks-B6gIqrKF.js                            2.67 kB │ gzip:   1.12 kB
+dist/assets/highlight-BSwwV88N.js                                    2.67 kB │ gzip:   1.32 kB
+dist/assets/NotificationsSection-CSAyWAjE.js                         2.75 kB │ gzip:   1.30 kB
+dist/assets/repository-DyitB_h9.js                                   2.76 kB │ gzip:   1.35 kB
+dist/assets/ReturnedAgent-DUJLunMd.js                                2.85 kB │ gzip:   1.53 kB
+dist/assets/r-CxDmU1I4.js                                            2.92 kB │ gzip:   1.33 kB
+dist/assets/themeEditor-Bl3PmeY6.js                                  2.92 kB │ gzip:   1.34 kB
+dist/assets/setup-CC1Hu6C3.js                                        2.96 kB │ gzip:   1.35 kB
+dist/assets/_virtual_terax-editor-language-catalog-C44nbknC.js       2.98 kB │ gzip:   0.85 kB
+dist/assets/bgImageStore-B6AUPm99.js                                 3.02 kB │ gzip:   1.43 kB
+dist/assets/button-DgUKs2-v.js                                       3.03 kB │ gzip:   1.21 kB
+dist/assets/stex-DNzd62Q_.js                                         3.09 kB │ gzip:   1.17 kB
+dist/assets/lua-DPCEkfD_.js                                          3.12 kB │ gzip:   1.40 kB
+dist/assets/ghosttyBlockSessions-DfNbn79w.js                         3.19 kB │ gzip:   1.16 kB
+dist/assets/openTerminalLink-COIhuPr0.js                             3.28 kB │ gzip:   1.55 kB
+dist/assets/dist-DdmcYVD-.js                                         3.32 kB │ gzip:   1.69 kB
+dist/assets/TerminalMouse-DJMai8rs.js                                3.33 kB │ gzip:   1.32 kB
+dist/assets/GhosttySearchEngine-C2BX-Drn.js                          3.35 kB │ gzip:   1.09 kB
+dist/assets/watchPreviewFile-9Gui06kb.js                             3.44 kB │ gzip:   1.75 kB
+dist/assets/VirtualList-8y6u9v9e.js                                  3.45 kB │ gzip:   1.81 kB
+dist/assets/vb-BthdM_4N.js                                           3.65 kB │ gzip:   1.81 kB
+dist/assets/menu-popup-BhGqsJU-.js                                   3.69 kB │ gzip:   1.48 kB
+dist/assets/swift-DKB6_1j6.js                                        3.76 kB │ gzip:   1.81 kB
+dist/assets/editorLsp-e6offC00.js                                    3.81 kB │ gzip:   1.77 kB
+dist/assets/ProjectsSection-CBibN81D.js                              3.88 kB │ gzip:   1.82 kB
+dist/assets/GeneralSection-B3VZrhAd.js                               3.94 kB │ gzip:   1.89 kB
+dist/assets/createFound-tSZybFdP.js                                  4.02 kB │ gzip:   1.51 kB
+dist/assets/dockerfile-BDePf5PZ.js                                   4.12 kB │ gzip:   1.64 kB
+dist/assets/groovy-CUpZ7dEl.js                                       4.12 kB │ gzip:   1.74 kB
+dist/assets/haskell-BRsoo5mP.js                                      4.15 kB │ gzip:   1.91 kB
+dist/assets/terminalDiagnostics-QbZXcKfh.js                          4.17 kB │ gzip:   1.85 kB
+dist/assets/CloseDialog-Bf5n5tu5.js                                  4.26 kB │ gzip:   1.74 kB
+dist/assets/projects-Dp0VK7Nn.js                                     4.29 kB │ gzip:   2.01 kB
+dist/assets/Sessions-Cv9JCYwr.js                                     4.34 kB │ gzip:   1.83 kB
+dist/assets/ruby-ChfNwlCY.js                                         5.07 kB │ gzip:   2.15 kB
+dist/assets/ImageRenderer-N65EOqHd.js                                5.43 kB │ gzip:   2.55 kB
+dist/assets/xml-D5a14MHW.js                                          5.54 kB │ gzip:   2.16 kB
+dist/assets/lspPresets-Htoj70y1.js                                   5.69 kB │ gzip:   1.74 kB
+dist/assets/codeHighlight-ClrXZxLl.js                                5.87 kB │ gzip:   2.02 kB
+dist/assets/FolderPanel-CrlK3Ka4.js                                  6.00 kB │ gzip:   2.97 kB
+dist/assets/AnchoredPopover-BiTePRaq.js                              6.04 kB │ gzip:   2.39 kB
+dist/assets/createItem-p76YfbNe.js                                   6.14 kB │ gzip:   2.27 kB
+dist/assets/UsageChip-Bxlhf2BT.js                                    6.27 kB │ gzip:   2.59 kB
+dist/assets/ShortcutsSection-BONTIAKF.js                             6.41 kB │ gzip:   2.70 kB
+dist/assets/Tooltip-CDca4Es5.js                                      6.55 kB │ gzip:   2.57 kB
+dist/assets/AgentLauncher-Dhi9o8fj.js                                6.61 kB │ gzip:   2.87 kB
+dist/assets/agents-Bm_WWRs0.js                                       6.96 kB │ gzip:   3.14 kB
+dist/assets/TerminalSelectionController-p6rSRSqf.js                  7.01 kB │ gzip:   2.27 kB
+dist/assets/GhosttyBlocks-DdlzVFXc.js                                7.16 kB │ gzip:   2.63 kB
+dist/assets/legacyComputing-BdwNdg8N.js                              7.22 kB │ gzip:   2.75 kB
+dist/assets/controls-Cu7DVHmq.js                                     7.28 kB │ gzip:   2.96 kB
+dist/assets/WorkspaceCards-CMcWSQsJ.js                               7.32 kB │ gzip:   3.40 kB
+dist/assets/ToastStack-BIE1vvqR.js                                   7.36 kB │ gzip:   3.25 kB
+dist/assets/RichMarkdown-rhCvYuQt.js                                 7.37 kB │ gzip:   2.99 kB
+dist/assets/nginx-8H7HVH4w.js                                        7.40 kB │ gzip:   2.72 kB
+dist/assets/sessionController-CwC4k-ZW.js                            7.58 kB │ gzip:   3.07 kB
+dist/assets/preventScroll-Buk8eM3s.js                                7.60 kB │ gzip:   3.02 kB
+dist/assets/powershell-BcIto6Sf.js                                   7.69 kB │ gzip:   3.29 kB
+dist/assets/menu-surface-D2Fp0olv.js                                 8.09 kB │ gzip:   3.40 kB
+dist/assets/LspStatusPill-DHo7uLLH.js                                8.42 kB │ gzip:   2.91 kB
+dist/assets/CommitDetail-D35PZdAE.js                                 8.68 kB │ gzip:   3.41 kB
+dist/assets/dialog-surface-J2ExAHFP.js                               9.19 kB │ gzip:   3.47 kB
+dist/assets/clojure-BflJGmDX.js                                      9.40 kB │ gzip:   4.02 kB
+dist/assets/FilePane-CzG1kcag.js                                     9.41 kB │ gzip:   4.09 kB
+dist/assets/TerminalBlockOverlay-zdy1de4a.js                         9.42 kB │ gzip:   3.92 kB
+dist/assets/PreviewPane-CuaWRnYR.js                                  9.52 kB │ gzip:   3.85 kB
+dist/assets/perl-BkSkiI9m.js                                         9.73 kB │ gzip:   3.50 kB
+dist/assets/languageResolver-DUrkrd_8.js                             9.85 kB │ gzip:   2.72 kB
+dist/assets/shortcuts-DsfhWTKW.js                                    9.90 kB │ gzip:   2.98 kB
+dist/assets/agents-Cg1_cdwA.js                                      10.58 kB │ gzip:   4.70 kB
+dist/assets/foundSessions-CMzV3KKl.js                               11.26 kB │ gzip:   5.01 kB
+dist/assets/SpaceList-Lau-nlyX.js                                   12.00 kB │ gzip:   4.59 kB
+dist/assets/EditorSection-CAAACiRR.js                               12.02 kB │ gzip:   4.59 kB
+dist/assets/AgentMark-DYYAVhve.js                                   12.73 kB │ gzip:   4.60 kB
+dist/assets/form-k-bQ54SC.js                                        12.95 kB │ gzip:   4.90 kB
+dist/assets/git-history-BM-hFQVf.js                                 13.73 kB │ gzip:   5.34 kB
+dist/assets/AgentsSection-COFPuCYs.js                               13.97 kB │ gzip:   5.08 kB
+dist/assets/WebGlTerminalSurface-DMvg7mS9.js                        13.98 kB │ gzip:   3.81 kB
+dist/assets/terminalLinksRuntime-Kmfo8Tuo.js                        14.06 kB │ gzip:   5.42 kB
+dist/assets/dist-BVS-8tsI.js                                        14.35 kB │ gzip:   5.56 kB
+dist/assets/commands-BmjezDye.js                                    14.52 kB │ gzip:   3.98 kB
+dist/assets/clike-BdlA1uTu.js                                       16.52 kB │ gzip:   6.23 kB
+dist/assets/terminalFeature-SmUa-zKb.js                             16.95 kB │ gzip:   7.03 kB
+dist/assets/ItemView-BGKX3WVZ.js                                    17.75 kB │ gzip:   6.50 kB
+dist/assets/BellCard-Dv7LV1sM.js                                    18.09 kB │ gzip:   6.90 kB
+dist/assets/settings-5aT0AuQO.js                                    18.21 kB │ gzip:   7.09 kB
+dist/assets/BlockPrompt-ommPE3Ip.js                                 19.43 kB │ gzip:   8.01 kB
+dist/assets/AppearanceSection-LAAPHYi5.js                           20.50 kB │ gzip:   7.63 kB
+dist/assets/nativeSession-aEx6VK-Q.js                               21.11 kB │ gzip:   7.88 kB
+dist/assets/ClANTEbG-RVlSJlf3.js                                    23.81 kB │ gzip:   9.45 kB
+dist/assets/client-CIz9uvYZ.js                                      23.95 kB │ gzip:   7.77 kB
+dist/assets/dist-CcahuFTG.js                                        24.15 kB │ gzip:   8.37 kB
+dist/assets/dist-BVjYu6h5.js                                        26.45 kB │ gzip:   8.68 kB
+dist/assets/sql-CQl8KO3G.js                                         26.49 kB │ gzip:   8.63 kB
+dist/assets/web-BHMYj_Xz.js                                         26.50 kB │ gzip:   9.77 kB
+dist/assets/dist-DjrwKZol.js                                        26.83 kB │ gzip:  12.70 kB
+dist/assets/WorkspacePalette-C2LoNxOf.js                            28.11 kB │ gzip:  10.38 kB
+dist/assets/dist-Cy0UqZO_.js                                        28.42 kB │ gzip:  11.54 kB
+dist/assets/FileExplorer-BHgoyg9f.js                                28.47 kB │ gzip:  11.12 kB
+dist/assets/p4b_nLir-Cdv1LEec.js                                    30.33 kB │ gzip:  12.19 kB
+dist/assets/dist-n_xbXthF.js                                        30.73 kB │ gzip:  12.73 kB
+dist/assets/TerminalFitQueue-Bfq6poBx.js                            32.76 kB │ gzip:  12.52 kB
+dist/assets/Welcome-C9ZHt6J2.js                                     32.83 kB │ gzip:  11.50 kB
+dist/assets/dist-C3jjRhtB.js                                        35.21 kB │ gzip:  12.40 kB
+dist/assets/WebGlTerminalRuntime-U9zQGsB6.js                        40.30 kB │ gzip:  11.97 kB
+dist/assets/marked.esm-BFo-3w7u.js                                  40.77 kB │ gzip:  12.11 kB
+dist/assets/iconEngine-5alV6n0H.js                                  41.76 kB │ gzip:  11.01 kB
+dist/assets/dist-DQCDOk1U.js                                        43.92 kB │ gzip:  14.73 kB
+dist/assets/dist-B5hj4BK3.js                                        44.08 kB │ gzip:  15.18 kB
+dist/assets/dist-YDyAC_i_.js                                        44.59 kB │ gzip:  19.33 kB
+dist/assets/GhosttyCoreRuntime-BNmwnIVT.js                          48.81 kB │ gzip:  13.45 kB
+dist/assets/select-surface-TaWl-PC4.js                              51.40 kB │ gzip:  15.09 kB
+dist/assets/themes-CLkbzmyZ.js                                      63.87 kB │ gzip:  18.08 kB
+dist/assets/ReviewCard-Cye-YpyH.js                                  65.71 kB │ gzip:  23.86 kB
+dist/assets/solid-CHUxXokU.js                                       67.42 kB │ gzip:  26.34 kB
+dist/assets/dist-Bp4PCjLA.js                                        70.80 kB │ gzip:  26.10 kB
+dist/assets/dist-qdPLWUwC.js                                        72.62 kB │ gzip:  24.75 kB
+dist/assets/dist-CPqwoNWK.js                                        84.66 kB │ gzip:  33.76 kB
+dist/assets/dist-C-alEy2h.js                                        97.73 kB │ gzip:  28.63 kB
+dist/assets/sonner-CANtlOkT.js                                     111.29 kB │ gzip:  34.65 kB
+dist/assets/panels-CaU4EaDu.js                                     113.43 kB │ gzip:  39.25 kB
+dist/assets/TextFilePane-CYyoH-Cc.js                               134.46 kB │ gzip:  44.25 kB
+dist/assets/ghosttySession-DZnlPycy.js                             135.50 kB │ gzip:  42.90 kB
+dist/assets/main-KzvHKDyC.js                                       137.85 kB │ gzip:  47.55 kB
+dist/assets/dist-RQpvW37L.js                                       247.87 kB │ gzip:  79.72 kB
+dist/assets/markdown-B79KPcXf.js                                   324.91 kB │ gzip: 100.89 kB
+
+[32m✓ built in 4.15s[39m
+[1m[92m   Compiling[0m proc-macro2 v1.0.106
+[1m[92m   Compiling[0m quote v1.0.45
+[1m[92m   Compiling[0m serde_core v1.0.229
+[1m[92m   Compiling[0m syn v2.0.117
+[1m[92m   Compiling[0m syn v3.0.3
+[1m[92m   Compiling[0m synstructure v0.13.2
+[1m[92m   Compiling[0m zerofrom-derive v0.1.7
+[1m[92m   Compiling[0m yoke-derive v0.8.2
+[1m[92m   Compiling[0m serde_derive v1.0.229
+[1m[92m   Compiling[0m zerovec-derive v0.11.3
+[1m[92m   Compiling[0m displaydoc v0.2.5
+[1m[92m   Compiling[0m siphasher v1.0.2
+[1m[92m   Compiling[0m cfg-if v1.0.4
+[1m[92m   Compiling[0m phf_shared v0.13.1
+[1m[92m   Compiling[0m icu_properties_data v2.2.0
+[1m[92m   Compiling[0m icu_normalizer_data v2.2.0
+[1m[92m   Compiling[0m fastrand v2.4.1
+[1m[92m   Compiling[0m thiserror v2.0.21
+[1m[92m   Compiling[0m phf_generator v0.13.1
+[1m[92m   Compiling[0m stable_deref_trait v1.2.1
+[1m[92m   Compiling[0m thiserror-impl v2.0.21
+[1m[92m   Compiling[0m windows-link v0.2.1
+[1m[92m   Compiling[0m zerofrom v0.1.7
+[1m[92m   Compiling[0m smallvec v1.15.1
+[1m[92m   Compiling[0m yoke v0.8.2
+[1m[92m   Compiling[0m semver v1.0.28
+[1m[92m   Compiling[0m parking_lot_core v0.9.12
+[1m[92m   Compiling[0m zerovec v0.11.6
+[1m[92m   Compiling[0m serde v1.0.229
+[1m[92m   Compiling[0m phf_macros v0.13.1
+[1m[92m   Compiling[0m itoa v1.0.18
+[1m[92m   Compiling[0m typeid v1.0.3
+[1m[92m   Compiling[0m autocfg v1.5.0
+[1m[92m   Compiling[0m memchr v2.8.3
+[1m[92m   Compiling[0m time-core v0.1.8
+[1m[92m   Compiling[0m num-conv v0.2.1
+[1m[92m   Compiling[0m tinystr v0.8.3
+[1m[92m   Compiling[0m phf_codegen v0.13.1
+[1m[92m   Compiling[0m ident_case v1.0.1
+[1m[92m   Compiling[0m litemap v0.8.2
+[1m[92m   Compiling[0m writeable v0.6.3
+[1m[92m   Compiling[0m strsim v0.11.1
+[1m[92m   Compiling[0m erased-serde v0.4.10
+[1m[92m   Compiling[0m darling_core v0.23.0
+[1m[92m   Compiling[0m icu_locale_core v2.2.0
+[1m[92m   Compiling[0m potential_utf v0.1.5
+[1m[92m   Compiling[0m zerotrie v0.2.4
+[1m[92m   Compiling[0m utf8_iter v1.0.4
+[1m[92m   Compiling[0m anyhow v1.0.102
+[1m[92m   Compiling[0m icu_collections v2.2.0
+[1m[92m   Compiling[0m icu_provider v2.2.0
+[1m[92m   Compiling[0m new_debug_unreachable v1.0.6
+[1m[92m   Compiling[0m scopeguard v1.2.0
+[1m[92m   Compiling[0m lock_api v0.4.14
+[1m[92m   Compiling[0m darling_macro v0.23.0
+[1m[92m   Compiling[0m darling v0.23.0
+[1m[92m   Compiling[0m phf v0.13.1
+[1m[92m   Compiling[0m string_cache_codegen v0.6.1
+[1m[92m   Compiling[0m zmij v1.0.21
+[1m[92m   Compiling[0m precomputed-hash v0.1.1
+[1m[92m   Compiling[0m winnow v1.0.1
+[1m[92m   Compiling[0m serde_json v1.0.154
+[1m[92m   Compiling[0m web_atoms v0.2.4
+[1m[92m   Compiling[0m toml_parser v1.1.3+spec-1.1.0
+[1m[92m   Compiling[0m getrandom v0.4.3
+[1m[92m   Compiling[0m parking_lot v0.12.5
+[1m[92m   Compiling[0m serde_with_macros v3.18.0
+[1m[92m   Compiling[0m icu_normalizer v2.2.0
+[1m[92m   Compiling[0m icu_properties v2.2.0
+[1m[92m   Compiling[0m serde_spanned v1.1.1
+[1m[92m   Compiling[0m toml_writer v1.1.2+spec-1.1.0
+[1m[92m   Compiling[0m string_cache v0.9.0
+[1m[92m   Compiling[0m idna_adapter v1.2.1
+[1m[92m   Compiling[0m percent-encoding v2.3.2
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m utf-8 v0.7.6
+[1m[92m   Compiling[0m dtoa v1.0.11
+[1m[92m   Compiling[0m tendril v0.5.0
+[1m[92m   Compiling[0m dtoa-short v0.3.5
+[1m[92m   Compiling[0m form_urlencoded v1.2.2
+[1m[92m   Compiling[0m uuid v1.23.1
+[1m[92m   Compiling[0m idna v1.1.0
+[1m[92m   Compiling[0m selectors v0.38.0
+[1m[92m   Compiling[0m aho-corasick v1.1.4
+[1m[92m   Compiling[0m windows-sys v0.61.2
+[1m[92m   Compiling[0m indexmap v1.9.3
+[1m[92m   Compiling[0m cssparser-macros v0.7.1
+[1m[92m   Compiling[0m derive_more-impl v2.1.1
+[1m[92m   Compiling[0m alloc-no-stdlib v3.0.0
+[1m[92m   Compiling[0m regex-syntax v0.8.12
+[1m[92m   Compiling[0m powerfmt v0.2.0
+[1m[92m   Compiling[0m camino v1.2.2
+[1m[92m   Compiling[0m bitflags v2.11.1
+[1m[92m   Compiling[0m deranged v0.5.8
+[1m[92m   Compiling[0m regex-automata v0.4.19
+[1m[92m   Compiling[0m derive_more v2.1.1
+[1m[92m   Compiling[0m alloc-stdlib v0.3.0
+[1m[92m   Compiling[0m cssparser v0.37.0
+[1m[92m   Compiling[0m winapi-util v0.1.11
+[1m[92m   Compiling[0m url v2.5.8
+[1m[92m   Compiling[0m markup5ever v0.39.0
+[1m[92m   Compiling[0m servo_arc v0.4.3
+[1m[92m   Compiling[0m serde_derive_internals v0.29.1
+[1m[92m   Compiling[0m toml_datetime v1.1.1+spec-1.1.0
+[1m[92m   Compiling[0m rustc-hash v2.1.2
+[1m[92m   Compiling[0m web-time v1.1.0
+[1m[92m   Compiling[0m bit-vec v0.8.0
+[1m[92m   Compiling[0m schemars v0.8.22
+[1m[92m   Compiling[0m hashbrown v0.12.3
+[1m[92m   Compiling[0m hashbrown v0.17.0
+[1m[92m   Compiling[0m equivalent v1.0.2
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m indexmap v2.14.0
+[1m[92m   Compiling[0m cfb v0.14.0
+[1m[92m   Compiling[0m bit-set v0.8.0
+[1m[92m   Compiling[0m schemars_derive v0.8.22
+[1m[92m   Compiling[0m toml v1.1.6+spec-1.1.0
+[1m[92m   Compiling[0m html5ever v0.39.0
+[1m[92m   Compiling[0m regex v1.13.2
+[1m[92m   Compiling[0m same-file v1.0.6
+[1m[92m   Compiling[0m brotli-decompressor v6.0.1
+[1m[92m   Compiling[0m time v0.3.47
+[1m[92m   Compiling[0m jsonptr v0.7.1
+[1m[92m   Compiling[0m cargo-platform v0.1.9
+[1m[92m   Compiling[0m quick-xml v0.38.4
+[1m[92m   Compiling[0m bytes v1.12.2
+[1m[92m   Compiling[0m base64 v0.22.1
+[1m[92m   Compiling[0m dunce v1.0.5
+[1m[92m   Compiling[0m dyn-clone v1.0.20
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m dom_query v0.28.0
+[1m[92m   Compiling[0m plist v1.8.0
+[1m[92m   Compiling[0m http v1.4.0
+[1m[92m   Compiling[0m cargo_metadata v0.19.2
+[1m[92m   Compiling[0m json-patch v4.2.0
+[1m[92m   Compiling[0m brotli v9.0.0
+[1m[92m   Compiling[0m walkdir v2.5.0
+[1m[92m   Compiling[0m urlpattern v0.6.0
+[1m[92m   Compiling[0m serde-untagged v0.1.9
+[1m[92m   Compiling[0m infer v0.22.0
+[1m[92m   Compiling[0m serde_with v3.18.0
+[1m[92m   Compiling[0m glob v0.3.3
+[1m[92m   Compiling[0m ctor v1.0.13
+[1m[92m   Compiling[0m rustc_version v0.4.1
+[1m[92m   Compiling[0m shlex v1.3.0
+[1m[92m   Compiling[0m find-msvc-tools v0.1.9
+[1m[92m   Compiling[0m tauri-utils v2.10.1
+[1m[92m   Compiling[0m cc v1.2.60
+[1m[92m   Compiling[0m version_check v0.9.5
+[1m[92m   Compiling[0m windows_x86_64_msvc v0.52.6
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m vswhom-sys v0.1.3
+[1m[92m   Compiling[0m windows-targets v0.52.6
+[1m[92m   Compiling[0m tauri-plugin v2.7.1
+[1m[92m   Compiling[0m windows-sys v0.59.0
+[1m[92m   Compiling[0m toml_datetime v0.7.5+spec-1.1.0
+[1m[92m   Compiling[0m winnow v0.7.15
+[1m[92m   Compiling[0m windows-link v0.101.0
+[1m[92m   Compiling[0m windows-sys v0.101.0
+[1m[92m   Compiling[0m winreg v0.55.0
+[1m[92m   Compiling[0m toml v0.9.12+spec-1.1.0
+[1m[92m   Compiling[0m vswhom v0.1.0
+[1m[92m   Compiling[0m windows-strings v0.5.1
+[1m[92m   Compiling[0m windows-result v0.4.1
+[1m[92m   Compiling[0m option-ext v0.2.0
+[1m[92m   Compiling[0m dirs-sys v0.5.0
+[1m[92m   Compiling[0m embed-resource v3.0.8
+[1m[92m   Compiling[0m generic-array v0.14.7
+[1m[92m   Compiling[0m crc32fast v1.5.0
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m tauri-winres v0.3.5
+[1m[92m   Compiling[0m dirs v7.0.0
+[1m[92m   Compiling[0m cargo_toml v1.0.1
+[1m[92m   Compiling[0m windows-implement v0.60.2
+[1m[92m   Compiling[0m windows-interface v0.59.3
+[1m[92m   Compiling[0m rand_core v0.10.1
+[1m[92m   Compiling[0m windows-core v0.62.2
+[1m[92m   Compiling[0m tauri-build v2.7.2
+[1m[92m   Compiling[0m tauri v2.12.2
+[1m[92m   Compiling[0m windows-threading v0.2.1
+[1m[92m   Compiling[0m once_cell v1.21.4
+[1m[92m   Compiling[0m windows-future v0.3.2
+[1m[92m   Compiling[0m windows-numerics v0.3.1
+[1m[92m   Compiling[0m windows-collections v0.3.2
+[1m[92m   Compiling[0m windows v0.62.2
+[1m[92m   Compiling[0m crossbeam-utils v0.8.21
+[1m[92m   Compiling[0m simd-adler32 v0.3.9
+[1m[92m   Compiling[0m time-macros v0.2.27
+[1m[92m   Compiling[0m adler2 v2.0.1
+[1m[92m   Compiling[0m typenum v1.20.0
+[1m[92m   Compiling[0m miniz_oxide v0.8.9
+[1m[92m   Compiling[0m webview2-com-sys v0.39.1
+[1m[92m   Compiling[0m windows-version v0.1.7
+[1m[92m   Compiling[0m raw-window-handle v0.6.2
+[1m[92m   Compiling[0m flate2 v1.1.9
+[1m[92m   Compiling[0m fdeflate v0.3.7
+[1m[92m   Compiling[0m dpi v0.1.2
+[1m[92m   Compiling[0m cookie v0.18.1
+[1m[92m   Compiling[0m unicode-segmentation v1.13.2
+[1m[92m   Compiling[0m pin-project-lite v0.2.17
+[1m[92m   Compiling[0m crypto-common v0.1.7
+[1m[92m   Compiling[0m block-buffer v0.10.4
+[1m[92m   Compiling[0m webview2-com-macros v0.8.1
+[1m[92m   Compiling[0m bitflags v1.3.2
+[1m[92m   Compiling[0m png v0.17.16
+[1m[92m   Compiling[0m webview2-com v0.39.1
+[1m[92m   Compiling[0m digest v0.10.7
+[1m[92m   Compiling[0m crossbeam-channel v0.5.15
+[1m[92m   Compiling[0m tracing-core v0.1.36
+[1m[92m   Compiling[0m tracing-attributes v0.1.31
+[1m[92m   Compiling[0m byteorder v1.5.0
+[1m[92m   Compiling[0m wry v0.57.0
+[1m[92m   Compiling[0m tauri-runtime v2.12.1
+[1m[92m   Compiling[0m cpufeatures v0.2.17
+[1m[92m   Compiling[0m sha2 v0.10.9
+[1m[92m   Compiling[0m ico v0.5.0
+[1m[92m   Compiling[0m tracing v0.1.44
+[1m[92m   Compiling[0m png v0.18.1
+[1m[92m   Compiling[0m muda v0.20.0
+[1m[92m   Compiling[0m getrandom v0.3.4
+[1m[92m   Compiling[0m tauri-runtime-wry v2.12.1
+[1m[92m   Compiling[0m tauri-codegen v2.7.1
+[1m[92m   Compiling[0m tao v0.37.1
+[1m[92m   Compiling[0m softbuffer v0.4.8
+[1m[92m   Compiling[0m keyboard-types v0.8.3
+[1m[92m   Compiling[0m socket2 v0.6.3
+[1m[92m   Compiling[0m mio v1.2.0
+[1m[92m   Compiling[0m serialize-to-javascript-impl v0.1.2
+[1m[92m   Compiling[0m tokio-macros v2.7.0
+[1m[92m   Compiling[0m tokio v1.54.1
+[1m[92m   Compiling[0m serialize-to-javascript v0.1.2
+[1m[92m   Compiling[0m tauri-macros v2.7.1
+[1m[92m   Compiling[0m window-vibrancy v0.8.1
+[1m[92m   Compiling[0m serde_repr v0.1.20
+[1m[92m   Compiling[0m http-range v0.1.6
+[1m[92m   Compiling[0m mime v0.3.17
+[1m[92m   Compiling[0m paste v1.0.15
+[1m[92m   Compiling[0m specta v2.0.0-rc.28
+Removed unused commands from app: app_show, app_hide, exit, fetch_data_store_identifiers, remove_data_store, default_window_icon, set_app_theme, set_dock_visibility
+[1m[92m   Compiling[0m Inflector v0.11.4
+Removed unused commands from webview: create_webview_window, create_webview, webview_close, set_webview_size, set_webview_position, set_webview_focus, set_webview_auto_resize, set_webview_background_color, set_webview_zoom, webview_hide, webview_show, print, clear_all_browsing_data, reparent
+Removed unused commands from window: create, set_resizable, hide, set_content_protected, set_size, set_min_size, set_max_size, set_position, set_size_constraints, set_focusable, set_enabled, set_background_color, set_theme, center, request_user_attention, set_maximizable, set_minimizable, set_closable, maximize, unmaximize, unminimize, set_decorations, set_shadow, set_effects, set_always_on_top, set_always_on_bottom, set_fullscreen, set_fullscreen_on_monitor, set_simple_fullscreen, set_skip_taskbar, set_cursor_grab, set_cursor_visible, set_cursor_icon, set_cursor_position, set_ignore_cursor_events, start_resize_dragging, set_badge_count, set_badge_label, set_progress_bar, set_overlay_icon, set_icon, set_visible_on_all_workspaces, set_title_bar_style
+Removed unused commands from menu: new, append, prepend, insert, remove, remove_at, items, get, popup, create_default, set_as_app_menu, set_as_window_menu, text, set_text, is_enabled, set_enabled, set_accelerator, set_as_windows_menu_for_nsapp, set_as_help_menu_for_nsapp, is_checked, set_checked, set_icon
+[1m[92m   Compiling[0m specta-macros v2.0.0-rc.28
+[1m[92m   Compiling[0m num-traits v0.2.19
+[1m[92m   Compiling[0m winapi v0.3.9
+[1m[92m   Compiling[0m windows_x86_64_msvc v0.53.1
+[1m[92m   Compiling[0m tempfile v3.27.0
+[1m[92m   Compiling[0m terax-control-protocol v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-control-protocol)
+[1m[92m   Compiling[0m bstr v1.12.1
+[1m[92m   Compiling[0m cfg_aliases v0.1.1
+[1m[92m   Compiling[0m thiserror v1.0.69
+[1m[92m   Compiling[0m vcpkg v0.2.15
+[1m[92m   Compiling[0m pkg-config v0.3.33
+[1m[92m   Compiling[0m pxfm v0.1.29
+[1m[92m   Compiling[0m moxcms v0.8.1
+[1m[92m   Compiling[0m libsqlite3-sys v0.39.1
+[1m[92m   Compiling[0m nix v0.28.0
+[1m[92m   Compiling[0m windows-targets v0.53.5
+[1m[92m   Compiling[0m os_info v3.14.0
+[1m[92m   Compiling[0m tauri-plugin-clipboard-manager v2.5.0
+[1m[92m   Compiling[0m tauri-plugin-process v2.4.0
+[1m[92m   Compiling[0m tauri-plugin-notification v2.8.1
+[1m[92m   Compiling[0m tauri-plugin-autostart v2.7.0
+[1m[92m   Compiling[0m tauri-plugin-window-state v2.5.0
+[1m[92m   Compiling[0m tauri-plugin-store v2.5.1
+[1m[92m   Compiling[0m tauri-plugin-os v2.4.0
+[1m[92m   Compiling[0m tauri-plugin-opener v2.7.3
+[1m[92m   Compiling[0m tauri-plugin-log v2.10.2
+[1m[92m   Compiling[0m thiserror-impl v1.0.69
+[1m[92m   Compiling[0m bytemuck v1.25.0
+[1m[92m   Compiling[0m error-code v3.3.2
+[1m[92m   Compiling[0m cpufeatures v0.3.1
+[1m[92m   Compiling[0m terax-vt-sys v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-vt-sys)
+[1m[92m   Compiling[0m byteorder-lite v0.1.0
+[1m[92m   Compiling[0m winreg v0.10.1
+[1m[92m   Compiling[0m image v0.25.10
+[1m[92m   Compiling[0m chacha20 v0.10.2
+[1m[92m   Compiling[0m clipboard-win v5.4.1
+[1m[92m   Compiling[0m windows-sys v0.60.2
+[1m[92m   Compiling[0m tauri-winrt-notification v0.8.1
+[1m[92m   Compiling[0m crossbeam-epoch v0.9.18
+[1m[92m   Compiling[0m windows-registry v0.6.1
+[1m[92m   Compiling[0m grep-matcher v0.1.10
+[1m[92m   Compiling[0m encoding_rs v0.8.35
+[1m[92m   Compiling[0m lazy_static v1.5.0
+[1m[92m   Compiling[0m notify v9.0.0
+[1m[92m   Compiling[0m shared_library v0.1.9
+[1m[92m   Compiling[0m encoding_rs_io v0.1.7
+[1m[92m   Compiling[0m auto-launch v0.6.0
+[1m[92m   Compiling[0m crossbeam-deque v0.8.6
+[1m[92m   Compiling[0m notify-rust v4.18.2
+[1m[92m   Compiling[0m arboard v3.6.1
+[1m[92m   Compiling[0m filedescriptor v0.8.3
+[1m[92m   Compiling[0m rand v0.10.3
+[1m[92m   Compiling[0m globset v0.4.22
+[1m[92m   Compiling[0m serial2 v0.2.36
+[1m[92m   Compiling[0m specta-typescript v0.0.15
+[1m[92m   Compiling[0m nucleo-matcher v0.3.1
+[1m[92m   Compiling[0m open v5.3.4
+[1m[92m   Compiling[0m hashlink v0.12.3
+[1m[92m   Compiling[0m terax v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri)
+[1m[92m   Compiling[0m notify-types v2.3.1
+[1m[92m   Compiling[0m fern v0.7.1
+[1m[92m   Compiling[0m gethostname v1.1.0
+[1m[92m   Compiling[0m futures-macro v0.3.34
+[1m[92m   Compiling[0m downcast-rs v1.2.1
+[1m[92m   Compiling[0m shell-words v1.1.1
+[1m[92m   Compiling[0m futures-core v0.3.34
+[1m[92m   Compiling[0m memmap2 v0.9.10
+[1m[92m   Compiling[0m fallible-streaming-iterator v0.1.9
+[1m[92m   Compiling[0m slab v0.4.12
+[1m[92m   Compiling[0m xxhash-rust v0.8.21
+[1m[92m   Compiling[0m futures-sink v0.3.34
+[1m[92m   Compiling[0m sys-locale v0.3.2
+[1m[92m   Compiling[0m fallible-iterator v0.3.0
+[1m[92m   Compiling[0m futures-task v0.3.34
+[1m[92m   Compiling[0m rusqlite v0.41.1
+[1m[92m   Compiling[0m futures-util v0.3.34
+Removed unused commands from os: hostname
+[1m[92m   Compiling[0m grep-searcher v0.1.18
+[1m[92m   Compiling[0m portable-pty v0.9.0
+[1m[92m   Compiling[0m terax-state v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-state)
+Removed unused commands from opener: open_path
+[1m[92m   Compiling[0m ignore v0.4.35
+[1m[92m   Compiling[0m terax-vt v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-vt)
+Removed unused commands from clipboard-manager: read_image, write_image, write_html, clear, write_secret
+[1m[92m   Compiling[0m grep-regex v0.1.15
+[1m[92m   Compiling[0m terax-orchestrator v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-orchestrator)
+[1m[92m   Compiling[0m chrono v0.4.44
+[1m[92m   Compiling[0m trash v5.4.0
+[1m[92m   Compiling[0m shared_child v1.1.2
+[1m[92m   Compiling[0m which v8.0.6
+[1m[92m   Compiling[0m base64 v0.23.1
+[1m[92m   Compiling[0m terax-cli v0.1.0 (D:\a\Warp_Alt\Warp_Alt\src-tauri\crates\terax-cli)
+[1m[93mwarning[0m[1m[97m: method `owned_tail` is never used[0m
+   [1m[96m--> [0msrc\modules\pty\mod.rs:287:19
+    [1m[96m|[0m
+[1m[96m 76[0m [1m[96m|[0m impl PtyState {
+    [1m[96m|[0m [1m[96m-------------[0m [1m[96mmethod in this implementation[0m
+[1m[96m...[0m
+[1m[96m287[0m [1m[96m|[0m     pub(crate) fn owned_tail(
+    [1m[96m|[0m                   [1m[93m^^^^^^^^^^[0m
+    [1m[96m|[0m
+    [1m[96m= [0m[1m[97mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[93mwarning[0m[1m[97m: function `check_agent_leaf` is never used[0m
+   [1m[96m--> [0msrc\modules\workspace_state\mod.rs:810:15
+    [1m[96m|[0m
+[1m[96m810[0m [1m[96m|[0m pub(crate) fn check_agent_leaf(
+    [1m[96m|[0m               [1m[93m^^^^^^^^^^^^^^^^[0m
+
+[1m[93mwarning[0m[1m[97m: linker stdout:    Creating library D:\a\Warp_Alt\Warp_Alt\src-tauri\target\release\deps\terax_lib.dll.lib and object D:\a\Warp_Alt\Warp_Alt\src-tauri\target\release\deps\terax_lib.dll.exp[0m
+  [1m[96m|[0m
+  [1m[96m= [0m[1m[97mnote[0m: `#[warn(linker_messages)]` on by default
+
+[1m[93mwarning[0m: `terax` (lib) generated 3 warnings
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 18m 11s
+       Built application at: D:\a\Warp_Alt\Warp_Alt\src-tauri\target\release\warp_alt.exe
+        Info Patching D:\a\Warp_Alt\Warp_Alt\src-tauri\target\release\warp_alt.exe with bundle type information: nsis
+        Info Verifying NSIS package
+ Downloading https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip
+        Info validating hash
+        Info extracting NSIS
+ Downloading https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll
+        Info validating hash
+        Info Target: x64
+     Running makensis to produce D:\a\Warp_Alt\Warp_Alt\src-tauri\target\release\bundle\nsis\Warp_Alt_0.1.0_x64-setup.exe
+    Finished 1 bundle at:
+        D:\a\Warp_Alt\Warp_Alt\src-tauri\target\release\bundle\nsis\Warp_Alt_0.1.0_x64-setup.exe (8.82 MiB)
+
