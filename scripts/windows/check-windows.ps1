@@ -16,7 +16,10 @@ if ($LASTEXITCODE) { throw 'could not build the stand-in' }
 $env:CLAUDE_CALLS = $calls; $env:Path = "$work;$env:Path"
 # As on the first start, which offers to set up the agents.
 Remove-Item (Join-Path $env:APPDATA $Identifier) -Recurse -Force -ErrorAction SilentlyContinue
+$film = Start-Process powershell.exe -PassThru -WindowStyle Hidden "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\film-start.ps1`" -Out `"$([IO.Path]::GetFullPath("$Out-start", $PWD))`""
+Start-Sleep 2
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot/watch-windows.ps1" -Seconds 30 -Exe $Exe -Out "$Out.txt"
+$film.WaitForExit(20000) | Out-Null
 Get-Process ([IO.Path]::GetFileNameWithoutExtension($Exe)) -ErrorAction SilentlyContinue | Stop-Process -Force
 $foreign = @(Get-Content "$Out.txt" | Where-Object { $_ -match ' SHOW ' -and $_ -notmatch 'class=(Tauri|Chrome|tooltips|Windows\.UI|MSCTFIME|IME)' })
 $started = @(Get-Content $calls -ErrorAction SilentlyContinue).Count
