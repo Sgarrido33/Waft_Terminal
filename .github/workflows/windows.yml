@@ -1,0 +1,110 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Also measure Terax 1.0.1 on the same machine
+        type: boolean
+        default: false
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      BASELINE: ${{ inputs.baseline || contains(github.event.head_commit.message, '[baseline]') }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          components: clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - uses: ./.github/actions/native-vt
+        with:
+          platform: windows-latest
+          target: x86_64-pc-windows-msvc
+      - run: mkdir results
+        shell: bash
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the installer
+        shell: bash
+        env:
+          CI: 'true'
+        run: |
+          set -o pipefail
+          pnpm tauri build --bundles nsis 2>&1 | tee results/build.log
+          mkdir -p out && cp src-tauri/target/release/bundle/nsis/*-setup.exe out/
+          ls -l out src-tauri/target/release/warp_alt.exe | tee results/sizes.txt
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Warp_Alt-windows
+          path: out/*
+          retention-days: 30
+
+      - name: Install and measure on Windows
+        id: measure
+        continue-on-error: true
+        shell: pwsh
+        timeout-minutes: 25
+        run: |
+          $setup = (Get-ChildItem out/*-setup.exe)[0].FullName
+          Start-Process $setup '/S' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe'
+          Get-ChildItem (Split-Path $exe) -Recurse -File | Select-Object Length, FullName | Out-String -Width 200 | Set-Content results/installed.txt
+          function Measure-App { param([hashtable]$with)
+            try { ./scripts/windows/measure.ps1 @with -Out results } catch { "$($with.Name): $_`n$($_.ScriptStackTrace)" | Tee-Object -Append results/measure-errors.txt } }
+          Measure-App @{ Name = 'floor' }
+          Measure-App @{ Name = 'conhost-pwsh'; Exe = 'conhost.exe'; Arguments = 'pwsh.exe -NoLogo'; Starts = 2 }
+          Measure-App @{ Name = 'warp_alt'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt' }
+          if ($env:BASELINE -eq 'true') {
+            Invoke-WebRequest https://github.com/crynta/terax-ai/releases/download/v1.0.1/Terax_1.0.1_x64-setup.exe -OutFile terax-setup.exe
+            Start-Process ./terax-setup.exe '/S' -Wait
+            Measure-App @{ Name = 'terax-1.0.1'; Exe = (Join-Path $env:LOCALAPPDATA 'Terax/terax.exe'); Identifier = 'app.crynta.terax' }
+            Measure-App @{ Name = 'warp_alt-2'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt' }
+          }
+          Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.warpalt/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content results/app.log
+
+      - name: Rust tests on Windows
+        id: tests
+        if: always() && github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')
+        continue-on-error: true
+        shell: bash
+        working-directory: src-tauri
+        run: |
+          set -o pipefail
+          cargo test --locked --workspace --exclude terax-vt-sys --no-fail-fast 2>&1 | tee ../results/rust-tests.log | tail -40
+
+      # The results stay in the repository, so they can be compared over time.
+      - name: Save the results
+        if: always()
+        shell: bash
+        run: |
+          printf 'commit %s\nrun %s\nbuild %s\nmeasure %s\ntests %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "${{ job.status }}" "${{ steps.measure.outcome }}" "${{ steps.tests.outcome }}" > results/summary.txt
+          [ -f results/build.log ] && tail -n 400 results/build.log > b && mv b results/build.log
+          git config user.name Sgarrido33
+          git config user.email 103430365+Sgarrido33@users.noreply.github.com
+          git fetch origin ci-results && git worktree add ../ci -B ci-results origin/ci-results || git worktree add --orphan -b ci-results ../ci
+          mkdir -p "../ci/run-$GITHUB_RUN_NUMBER" && cp -r results/. "../ci/run-$GITHUB_RUN_NUMBER/"
+          cd ../ci && git add -A && git commit -qm "chore: results of run $GITHUB_RUN_NUMBER" && git push origin ci-results

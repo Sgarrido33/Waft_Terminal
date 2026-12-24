@@ -1,0 +1,167 @@
+// Real-window measurements for Windows: start time, key-to-screen latency and
+// memory. It works from outside the program, with real key events and the
+// pixels Windows shows, so any terminal can be measured the same way.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+
+public static class Probe
+{
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+    delegate bool EnumProc(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool r);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr d, int x, int y, int w, int h, IntPtr s, int sx, int sy, uint rop);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr h);
+    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
+    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateDIBSection(IntPtr dc, ref BMI i, uint u, out IntPtr bits, IntPtr s, uint o);
+    [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
+    [StructLayout(LayoutKind.Sequential)]
+    struct BMI { public int Size, W, H; public short Planes, Bits; public int Comp, Img, X, Y, Used, Imp, Pal; }
+
+    // One screen rectangle that can be read again and again without allocating.
+    public sealed class Area : IDisposable
+    {
+        public readonly int X, Y, W, H; readonly IntPtr screen, mem, bmp, old, bits; public readonly int[] Px;
+        public Area(int x, int y, int w, int h)
+        {
+            X = x; Y = y; W = w; H = h; screen = GetDC(IntPtr.Zero); mem = CreateCompatibleDC(screen);
+            var i = new BMI { Size = 40, W = w, H = -h, Planes = 1, Bits = 32 };
+            bmp = CreateDIBSection(mem, ref i, 0, out bits, IntPtr.Zero, 0); old = SelectObject(mem, bmp); Px = new int[w * h];
+        }
+        public int[] Read() { BitBlt(mem, 0, 0, W, H, screen, X, Y, 0x00CC0020); Marshal.Copy(bits, Px, 0, Px.Length); return Px; }
+        public void Dispose() { SelectObject(mem, old); DeleteObject(bmp); DeleteDC(mem); ReleaseDC(IntPtr.Zero, screen); }
+    }
+
+    public static void Init() { SetProcessDPIAware(); timeBeginPeriod(1); }
+
+    public static IntPtr FindWindow(HashSet<uint> pids)
+    {
+        IntPtr best = IntPtr.Zero; int size = 0;
+        EnumWindows((h, l) =>
+        {
+            uint pid; GetWindowThreadProcessId(h, out pid); RECT r;
+            if (pids.Contains(pid) && IsWindowVisible(h) && GetWindowRect(h, out r))
+            { int a = (r.R - r.L) * (r.B - r.T); if (a > size && a > 60000) { size = a; best = h; } }
+            return true;
+        }, IntPtr.Zero);
+        return best;
+    }
+
+    public static void Place(IntPtr h, int w, int hh) { ShowWindow(h, 9); MoveWindow(h, 40, 40, w, hh, true); Front(h); }
+    public static bool Front(IntPtr h)
+    {
+        for (int i = 0; i < 20 && GetForegroundWindow() != h; i++)
+        { keybd_event(0x12, 0, 0, UIntPtr.Zero); SetForegroundWindow(h); keybd_event(0x12, 0, 2, UIntPtr.Zero); Thread.Sleep(50); }
+        return GetForegroundWindow() == h;
+    }
+    public static void Click(IntPtr h, double fx, double fy)
+    {
+        RECT r; GetWindowRect(h, out r); SetCursorPos(r.L + (int)((r.R - r.L) * fx), r.T + (int)((r.B - r.T) * fy));
+        mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); Thread.Sleep(80);
+        SetCursorPos(2, 2);
+    }
+    public static void Key(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
+    public static void Type(string s) { foreach (char c in s) { SendKeys.SendWait(c == ' ' ? " " : "{" + c + "}"); Thread.Sleep(15); } }
+
+    public static void Shot(IntPtr h, string file)
+    {
+        RECT r; GetWindowRect(h, out r); int w = r.R - r.L, hh = r.B - r.T;
+        using (var b = new Bitmap(w, hh)) { using (var g = Graphics.FromImage(b)) g.CopyFromScreen(r.L, r.T, 0, 0, new Size(w, hh)); b.Save(file, ImageFormat.Png); }
+    }
+
+    // Time from `since` until the window has shown something and then nothing
+    // more changed for `quiet` ms. Returns { first pixels, last change }.
+    public static double[] Settled(IntPtr h, Stopwatch since, int quiet, int limit)
+    {
+        RECT r; GetWindowRect(h, out r);
+        using (var a = new Area(r.L, r.T, r.R - r.L, r.B - r.T))
+        {
+            int[] prev = (int[])a.Read().Clone(); double first = since.Elapsed.TotalMilliseconds, last = first;
+            while (since.ElapsedMilliseconds < limit)
+            {
+                Thread.Sleep(15); var now = a.Read(); int changed = 0;
+                for (int i = 0; i < now.Length; i += 3) if (now[i] != prev[i]) changed++;
+                double t = since.Elapsed.TotalMilliseconds;
+                if (changed > 20) { last = t; Array.Copy(now, prev, now.Length); }
+                else if (t - last > quiet) break;
+            }
+            return new[] { first, last };
+        }
+    }
+
+    // Presses a letter and waits for the pixels where the text appears.
+    // Every sample is one real key; the first ones only find the place.
+    public static double[] Latency(IntPtr h, int count, int gap, out string note)
+    {
+        RECT r; GetWindowRect(h, out r); int w = r.R - r.L, hh = r.B - r.T; note = "";
+        int top = -1, bottom = -1, left = 0;
+        using (var a = new Area(r.L, r.T, w, hh))
+        {
+            int[] before = (int[])a.Read().Clone(); Key(0x58); Thread.Sleep(600); int[] after = a.Read();
+            for (int y = 0; y < hh; y++) for (int x = 0; x < w; x++) if (before[y * w + x] != after[y * w + x])
+            { if (top < 0) { top = y; left = x; } bottom = y; left = Math.Min(left, x); }
+        }
+        if (top < 0) { note = "no echo"; return new double[0]; }
+        note = "row " + top + "-" + bottom + ", x " + left;
+        var result = new List<double>(); var rnd = new Random(7); var clock = new Stopwatch();
+        int perLine = 40, typed = 1;
+        using (var a = new Area(r.L + left, r.T + top, Math.Min(w - left, 640), Math.Max(4, Math.Min(bottom - top + 1, 40))))
+            while (result.Count < count)
+            {
+                Thread.Sleep(gap + rnd.Next(0, 17)); int[] was = (int[])a.Read().Clone();
+                clock.Restart(); Key((byte)(0x41 + rnd.Next(0, 26))); typed++;
+                double seen = -1;
+                while (clock.ElapsedMilliseconds < 1000)
+                {
+                    var now = a.Read(); bool diff = false;
+                    for (int i = 0; i < now.Length; i++) if (now[i] != was[i]) { diff = true; break; }
+                    if (diff) { seen = clock.Elapsed.TotalMilliseconds; break; }
+                }
+                result.Add(seen);
+                if (typed >= perLine) { for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); } Thread.Sleep(400); typed = 0; }
+            }
+        for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); }
+        return result.ToArray();
+    }
+
+    // How long one screen read takes, and the least a plain window needs from
+    // the key to the pixels. No terminal can measure below this floor here.
+    public static IntPtr Floor()
+    {
+        IntPtr handle = IntPtr.Zero; var ready = new ManualResetEvent(false);
+        var t = new Thread(() =>
+        {
+            var f = new Form { Text = "floor", StartPosition = FormStartPosition.Manual, Left = 40, Top = 40, Width = 900, Height = 600, BackColor = Color.Black, TopMost = true };
+            int x = 10; var font = new Font("Consolas", 12);
+            f.KeyPreview = true;
+            f.KeyDown += (s, e) =>
+            {
+                using (var g = f.CreateGraphics())
+                    if (e.KeyCode == Keys.Back) { x = Math.Max(10, x - 11); g.FillRectangle(Brushes.Black, x, 40, 14, 22); }
+                    else if (e.KeyCode >= Keys.A && e.KeyCode <= Keys.Z) { g.DrawString(e.KeyCode.ToString(), font, Brushes.White, x, 40); x += 11; }
+            };
+            f.Shown += (s, e) => { handle = f.Handle; ready.Set(); }; Application.Run(f);
+        });
+        t.SetApartmentState(ApartmentState.STA); t.IsBackground = true; t.Start(); ready.WaitOne(8000); return handle;
+    }
+}
