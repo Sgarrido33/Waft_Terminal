@@ -105,6 +105,13 @@ jobs:
         timeout-minutes: 8
         run: ./scripts/windows/check-background.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/background
 
+      - name: Each shell, with real keys
+        id: shells
+        if: ${{ !cancelled() && steps.windows.outcome == 'success' }}
+        shell: pwsh
+        timeout-minutes: 8
+        run: ./scripts/windows/check-shells.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/shells
+
       # Windows minutes count double in a private repository, so this is on request.
       - name: Install and measure on Windows
         id: measure
@@ -146,7 +153,7 @@ jobs:
       - name: Save the results
         if: always()
         shell: bash
-        run: .github/save-results.sh build ${{ steps.build.outcome }} windows ${{ steps.windows.outcome }} background ${{ steps.background.outcome }} measure ${{ steps.measure.outcome }}
+        run: .github/save-results.sh build ${{ steps.build.outcome }} windows ${{ steps.windows.outcome }} background ${{ steps.background.outcome }} shells ${{ steps.shells.outcome }} measure ${{ steps.measure.outcome }}
 
   tests:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')
