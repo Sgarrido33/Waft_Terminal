@@ -75,11 +75,12 @@ describe.each(["ghostty-vt", "ghostty-vt-scalar"])(
       }
     });
 
-    it("takes from the shell a command begun while the last one ran", () => {
+    it("joins the start of a command that the shell got while the last one ran", () => {
       const { blocks, write, dispose } = create();
       try {
+        write("\x1b]133;A\x07\r\n\x1b]133;B\x07echo ");
         blocks.submitted("ahead");
-        write("\x1b]133;C;echo ahead\x07ahead\r\n\x1b]133;D;0\x07");
+        write("ahead\r\n\x1b]133;C\x07ahead\r\n\x1b]133;D;0\x07");
         expect(blocks.visibleBlocks(10).blocks[0]).toMatchObject({
           command: "echo ahead",
           canRerun: true,

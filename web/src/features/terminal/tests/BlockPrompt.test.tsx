@@ -18,7 +18,10 @@ const mocks = vi.hoisted(() => {
       paste: null as GhosttyBlockSession["paste"],
       keyDown: null as ((event: KeyboardEvent) => boolean) | null,
       changed: vi.fn(),
-      controller: { clearSelection: vi.fn().mockReturnValue(true) },
+      controller: {
+        typedAhead: vi.fn(() => ""),
+        clearSelection: vi.fn().mockReturnValue(true),
+      },
       getMode: () => state.mode,
       subscribeMode: vi.fn((listener: () => void) => {
         listeners.add(listener);
@@ -302,6 +305,16 @@ it("routes command history, paste, shortcuts, interrupt and live presentation se
   expect(mocks.commands.historyRecord).toHaveBeenCalledExactlyOnceWith(
     "rg waft",
     "bash",
+  );
+
+  leaf.controller.typedAhead.mockReturnValueOnce("echo ");
+  expect(handle.options.onSubmit("ahead")).toBe(true);
+  expect(mocks.submit).toHaveBeenLastCalledWith(3, "ahead");
+  await vi.waitFor(() =>
+    expect(mocks.commands.historyRecord).toHaveBeenLastCalledWith(
+      "echo ahead",
+      "bash",
+    ),
   );
 
   handle.options.onInterrupt();

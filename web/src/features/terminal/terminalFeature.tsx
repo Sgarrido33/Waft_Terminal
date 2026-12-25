@@ -5,10 +5,11 @@ import {
   type SpaceView_Serialize,
   type WorkspaceEnv,
 } from "@/core/commands";
-import type { PaneContentRegistry } from "@/features/panes";
-import type { BeginEditorNavigation } from "@/features/panes";
-import { toast } from "@/ui/toast";
 import { changeFolder, clearLineKeys, shellDialect } from "@/core/shellQuote";
+import type {
+  BeginEditorNavigation,
+  PaneContentRegistry,
+} from "@/features/panes";
 import { ghosttyBlocks } from "@/features/terminal/ghostty/blockSessionRegistry";
 import {
   clearGhosttySession,
@@ -21,6 +22,7 @@ import {
   writeToGhosttySession,
 } from "@/features/terminal/ghostty/ghosttySession";
 import type { TerminalSearchController } from "@/features/terminal/search/TerminalSearchController";
+import { toast } from "@/ui/toast";
 import {
   type Accessor,
   createSignal,
@@ -157,6 +159,11 @@ export function createTerminalFeature(options: {
             );
           const command = `${clearLineKeys(dialect)}${changeFolder(path, dialect)}\r`;
           if (await terminal.writeAtPrompt(command)) terminal.focus();
+          else if (dialect === "cmd")
+            toast("Not available in cmd", {
+              description:
+                "cmd does not say when it is ready. Type cd, or use PowerShell.",
+            });
           else
             toast("Terminal is busy", {
               description:

@@ -112,14 +112,11 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
       },
       onChange: activity,
       onSubmit(text) {
-        // Keys pressed while the last command still ran are already in the
-        // shell, so this is only the end of the command. The shell saves it.
-        const partial = (state.model?.cursor().x ?? 0) > 0;
+        const command = (state.controller?.typedAhead() ?? "") + text;
         if (!submitToGhosttySession(leaf, text)) return false;
-        if (!partial)
-          void withShell()
-            .then((shell) => commands.historyRecord(text, shell))
-            .catch(() => {});
+        void withShell()
+          .then((shell) => commands.historyRecord(command, shell))
+          .catch(() => {});
         pasteRevision++;
         const first = text.trim().split(/\s+/)[0];
         if (first && !names.includes(first))
