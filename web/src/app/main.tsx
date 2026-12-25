@@ -1,3 +1,4 @@
+import { blockBrowserKeys } from "@/core/browserKeys";
 import { installWindowErrorLogging } from "@/core/windowErrors";
 import { loadTerminalFeature } from "@/features/terminal";
 import "@/app/styles/globals.css";
@@ -39,6 +40,7 @@ async function start(root: HTMLElement) {
 }
 
 installWindowErrorLogging();
+blockBrowserKeys();
 const root = document.getElementById("root");
 if (root) {
   void start(root)
