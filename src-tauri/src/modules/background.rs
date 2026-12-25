@@ -67,7 +67,11 @@ pub(crate) fn bring_back(app: &AppHandle, main: &WebviewWindow) -> tauri::Result
     tray::hide(app);
     #[cfg(not(windows))]
     let _ = app;
-    main.set_focus()
+    main.set_focus()?;
+    // Showing the window already made it the active one, while its page was not
+    // ready to take the keyboard. Windows does not offer it a second time.
+    let _ = AsRef::<Webview>::as_ref(main).set_focus();
+    Ok(())
 }
 
 /// Once per run. After that the person knows where it went.

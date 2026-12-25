@@ -146,7 +146,8 @@ export function TerminalPane(props: TerminalPaneProps) {
   return (
     <div
       ref={pane}
-      class="zoom-exempt relative h-full w-full overflow-hidden"
+      data-type-together={props.together ? "" : undefined}
+      class="zoom-exempt relative h-full w-full overflow-hidden data-type-together:rounded-sm data-type-together:outline-2 data-type-together:outline-offset-4 data-type-together:outline-amber-500/80"
       style={{
         visibility: props.visible ? "visible" : "hidden",
         "pointer-events": props.visible ? "auto" : "none",
@@ -185,12 +186,6 @@ export function TerminalPane(props: TerminalPaneProps) {
             />
           </Loading>
         )}
-      </Show>
-      <Show when={props.together}>
-        <div
-          data-type-together=""
-          class="pointer-events-none absolute -inset-1.5 z-10 rounded-md border-2 border-amber-500/80"
-        />
       </Show>
       <Show when={props.visible && props.dropTarget}>
         <div class="pointer-events-none absolute inset-2 grid place-items-center rounded-lg border border-primary/45 bg-background/70 text-xs font-medium text-foreground shadow-lg backdrop-blur-sm">

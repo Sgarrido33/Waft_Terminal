@@ -18,6 +18,8 @@ type Options = {
   activeTab: () => Tab | null | undefined;
   root: () => string | null | undefined;
   visiblePaneIds?: () => readonly number[] | undefined;
+  /** Takes the keyboard back from the close button. */
+  focusPane?: () => void;
   activateAgent: (notification: AgentNotification) => void | Promise<void>;
 };
 
@@ -136,7 +138,10 @@ export function createWindowLifecycle(options: Options) {
       log(error);
       return false;
     });
-    if (!away && !disposed) await close.request({ kind: "window" });
+    if (disposed) return;
+    // The window comes back with the keyboard where it was left.
+    if (away) options.focusPane?.();
+    else await close.request({ kind: "window" });
   }
 
   onSettled(() => {

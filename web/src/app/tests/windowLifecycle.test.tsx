@@ -168,7 +168,8 @@ it("puts the window away while something runs, and quits only when told to", asy
     ...closePlan,
     busyLeafIds: [14],
   });
-  const { close } = mount();
+  const focusPane = vi.fn();
+  const { close } = mount({ focusPane });
   const event = { preventDefault: vi.fn() };
   mocks.onCloseRequested.mock.calls[0][0](event);
   expect(event.preventDefault).toHaveBeenCalledOnce();
@@ -176,6 +177,7 @@ it("puts the window away while something runs, and quits only when told to", asy
   await Promise.resolve();
   expect(commands.workspaceClosePlan).not.toHaveBeenCalled();
   expect(mocks.close).not.toHaveBeenCalled();
+  await vi.waitFor(() => expect(focusPane).toHaveBeenCalledOnce());
 
   const [name, quit] = mocks.listen.mock.calls[0];
   expect(name).toBe("terax:quit");

@@ -477,6 +477,7 @@ export function App(props: {
     disposeLeaves: (ids) => terminalFeature?.dispose(ids),
     activeTab: active,
     root,
+    focusPane,
     visiblePaneIds: () => {
       if (!cards.layout()?.rects) return;
       return shownPanes().flatMap(({ leaves }) => leaves);
