@@ -18,7 +18,8 @@ export function quoteShellArg(
   )
     return value;
   if (windows) {
-    return `'${value.replace(/['‘’]/g, "$&$&")}'`;
+    // PowerShell ends the text at any of these. ‚ (U+201A) is not a comma.
+    return `'${value.replace(/['‘’‚‛]/g, "$&$&")}'`;
   }
   // Fish also interprets backslashes inside single quotes. Keep both
   // apostrophes and backslashes in unquoted escaped segments.
@@ -36,7 +37,7 @@ export function escapeForShell(path: string, windows = IS_WINDOWS): string {
 }
 
 export function shellQuoteChar(c: string, windows: boolean): string {
-  if (c === "'" || (windows && /[‘’]/.test(c))) return "'";
+  if (c === "'" || (windows && /[‘’‚‛]/.test(c))) return "'";
   if (c === '"' || (windows && /[“”]/.test(c))) return '"';
   return "";
 }

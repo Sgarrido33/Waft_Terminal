@@ -18,6 +18,8 @@ const names = [
   "café/日本語",
   "it’s here",
   "‘quoted’",
+  "low‚; echo sentinel",
+  "reversed‛ here",
   "line\nbreak",
   "it's\na file",
 ];
