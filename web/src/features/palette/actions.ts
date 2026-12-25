@@ -39,6 +39,11 @@ type Entry = Pick<
   "id" | "title" | "group" | "keywords" | "icon" | "trailing"
 > & { shortcutId?: ShortcutId };
 
+const APPEARANCES = [
+  ["light", "Use light mode"],
+  ["dark", "Use dark mode"],
+] as const;
+
 const catalogue: Entry[] = [
   {
     id: "settings.open",
@@ -52,7 +57,7 @@ const catalogue: Entry[] = [
     id: "theme.pick",
     title: "Change theme…",
     group: "General",
-    keywords: ["theme", "appearance", "color", "dark", "light"],
+    keywords: ["theme", "appearance", "color"],
     icon: PaintBoardIcon,
   },
   {
@@ -255,6 +260,7 @@ type Context = {
   savedCommands?: readonly SavedCommand[];
   openSavedCommands?(): void;
   useSavedCommand?(command: SavedCommand): void;
+  setAppearance?(theme: "light" | "dark"): void;
   quit?(): void;
   switchSpace(id: string): void;
   agents?: TabAgents;
@@ -370,6 +376,16 @@ export function paletteActions(ctx: Context): PaletteAction[] {
       icon: Bookmark02Icon,
       run: () => ctx.useSavedCommand?.(command),
     });
+  if (ctx.setAppearance)
+    for (const [theme, title] of APPEARANCES)
+      actions.push({
+        id: `appearance.${theme}`,
+        title,
+        group: "General",
+        keywords: ["appearance", "theme"],
+        icon: PaintBoardIcon,
+        run: () => ctx.setAppearance?.(theme),
+      });
   if (ctx.quit)
     actions.push({
       id: "app.quit",

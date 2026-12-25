@@ -116,6 +116,14 @@ it("finds the setup of the agents by what people call them", () => {
   expect(setUpAgents).toHaveBeenCalledOnce();
 });
 
+it("switches between light and dark by name", () => {
+  const setAppearance = vi.fn();
+  paletteActions({ ...ctx, setAppearance })
+    .find(({ title }) => title === "Use dark mode")
+    ?.run?.();
+  expect(setAppearance).toHaveBeenCalledExactlyOnceWith("dark");
+});
+
 it("lists servers and saved commands, and Remote Control only with a Claude session", () => {
   const command = { id: "x", name: "Logs", command: "tail -f {{file}}" };
   const target = { key: "config:web", name: "web", host: "web", detail: "web" };

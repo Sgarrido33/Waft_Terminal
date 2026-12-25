@@ -1431,6 +1431,9 @@ export function App(props: {
               savedCommands={prefs?.value?.savedCommands}
               openSavedCommands={() => setTool({ kind: "commands" })}
               useSavedCommand={useSavedCommand}
+              setAppearance={(theme) =>
+                void commands.settingsUpdate({ theme }, null).catch(reportError)
+              }
               quit={() => void close.request({ kind: "window" })}
               insertCommand={paneRuntime.terminal()?.insertCommand}
               onDismiss={() => setPalette(null)}

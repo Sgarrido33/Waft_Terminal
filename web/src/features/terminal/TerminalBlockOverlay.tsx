@@ -527,7 +527,7 @@ function Watermark(props: { state: GhosttyBlockSession }) {
       <div
         aria-hidden="true"
         class={[
-          "pointer-events-none absolute inset-0 z-[5] flex select-none flex-col items-center justify-center gap-8",
+          "pointer-events-none absolute inset-0 z-[5] @container flex select-none flex-col items-center justify-center gap-8",
           "transition-[opacity,transform] duration-500 ease-out",
           status() === "visible"
             ? "translate-y-0 opacity-100"
@@ -540,7 +540,7 @@ function Watermark(props: { state: GhosttyBlockSession }) {
           draggable={false}
           class="size-24 rounded-3xl shadow-lg shadow-black/25"
         />
-        <div class="grid grid-cols-[auto_auto] items-center gap-x-12 gap-y-3 text-[13px]">
+        <div class="hidden grid-cols-[auto_auto] items-center gap-x-12 gap-y-3 text-[13px] @xs:grid">
           <Hint label="Browse your command history" keys="↑" />
           <Hint label="Autocomplete paths and commands" keys="Tab" />
         </div>
