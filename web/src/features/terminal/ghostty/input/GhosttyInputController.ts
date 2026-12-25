@@ -94,6 +94,8 @@ export class GhosttyInputController {
   private readonly wheel = new WheelAccumulator();
   private readonly pasteQueue = new Set<QueuedPaste>();
   private composing = false;
+  /** A dead key (an accent) waits for the key after it. */
+  private deadKey = false;
   private optionKeys = 0;
   private lastData = "";
   private lastSource: InputSource | null = null;
@@ -279,6 +281,10 @@ export class GhosttyInputController {
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
     this.nativeSelection?.reset();
     this.trackOptionKeys(event, true);
+    const afterDead = this.deadKey;
+    if (!/^(Shift|Control|Alt|AltGraph)$/.test(event.key))
+      this.deadKey =
+        this.keyContext.isWindows && event.key === "Dead" && !afterDead;
     if (ignoredForIme(event, this.keyContext)) return;
 
     let route = routeKeyDown(event, this.keyContext);
@@ -299,6 +305,22 @@ export class GhosttyInputController {
     if (this.options.onKeyDown?.(event)) {
       consume(event);
       return;
+    }
+
+    if (afterDead) {
+      const plain =
+        !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
+      // Windows types an accent that the next key does not take before that key
+      // (`^`, then `f`), and only the text input gets both.
+      if (route.kind === "text" || (plain && event.key === "Enter")) {
+        this.lastData = "";
+        return;
+      }
+      // Backspace takes back the accent, not the character before it.
+      if (plain && event.key === "Backspace") {
+        consume(event);
+        return;
+      }
     }
 
     switch (route.kind) {
@@ -657,6 +679,7 @@ export class GhosttyInputController {
     this.mouse?.releaseButtons();
     this.optionKeys = 0;
     this.composing = false;
+    this.deadKey = false;
     this.imeAnchor?.end();
     this.wheel.reset();
     if (this.options.model.nativeInput)

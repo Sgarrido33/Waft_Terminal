@@ -177,8 +177,8 @@ async function keyboard(flags = 0) {
       for (const data of down.defaultPrevented ? "" : text)
         input.dispatchEvent(
           Object.assign(new Event("beforeinput", { cancelable: true }), {
-            inputType: "insertText",
-            data,
+            inputType: data === "\n" ? "insertLineBreak" : "insertText",
+            data: data === "\n" ? null : data,
             isComposing: false,
           }),
         );
@@ -186,6 +186,7 @@ async function keyboard(flags = 0) {
       input.dispatchEvent(keyEvent(values, "keyup"));
       return { bytes, prevented: down.defaultPrevented };
     },
+    blur: () => input.dispatchEvent(new Event("blur")),
     compose(text: string) {
       sent.length = 0;
       input.dispatchEvent(new Event("compositionstart"));
@@ -485,4 +486,83 @@ it("sends the keys Claude Code reads, with and without Kitty", async () => {
     }));
   expect(await wrong(0, rows(false))).toEqual([]);
   expect(await wrong(1, rows(true))).toEqual([]);
+});
+
+describe("an accent before a key that does not take it", () => {
+  const dead = { key: "Dead", code: "Quote", altGraph: true };
+  const f = { key: "f", code: "KeyF" };
+  const slash = { key: "/", code: "Digit7", shiftKey: true };
+  const shift = { key: "Shift", code: "ShiftLeft", shiftKey: true };
+  const named = (key: string, more: Press = {}) => ({
+    key,
+    code: key,
+    ...more,
+  });
+
+  /** Each step is a key and what Windows types for it if nothing takes it. */
+  it.each<[string, [Press, string?][], string]>([
+    ["a letter", [[dead], [f, "^f"]], "^f"],
+    ["a key with Shift", [[dead], [shift], [slash, "~/"]], "~/"],
+    ["the same letter again", [[f, "f"], [dead], [f, "^f"], [f, "f"]], "f^ff"],
+    ["Enter", [[dead], [named("Enter"), "~\n"]], "~\r"],
+    ["another accent", [[dead], [dead, "^^"], [f, "f"]], "^^f"],
+    [
+      "itself, held down",
+      [[dead], [{ ...dead, repeat: true }, "^^"], [{ ...dead, repeat: true }]],
+      "^^",
+    ],
+    ["a space", [[dead], [{ key: "^", code: "Space" }, "^"], [f, "f"]], "^f"],
+    [
+      "a vowel",
+      [[dead], [{ key: "\u00ea", code: "KeyE" }, "\u00ea"]],
+      "\u00ea",
+    ],
+    ["Backspace, which takes it back", [[dead], [named("Backspace")]], ""],
+    [
+      "a second Backspace",
+      [[dead], [named("Backspace")], [named("Backspace")]],
+      "\x7f",
+    ],
+    [
+      "Backspace after two accents",
+      [[dead], [dead, "^^"], [named("Backspace")]],
+      "^^\x7f",
+    ],
+    [
+      "Ctrl+Backspace, which deletes a word",
+      [[dead], [named("Backspace", { ctrlKey: true })]],
+      "\x17",
+    ],
+    ["Escape", [[dead], [named("Escape")], [f, "f"]], `${E}f`],
+    [
+      "Shift+Enter, still a new line",
+      [[dead], [named("Enter", { shiftKey: true })]],
+      `${E}\r`,
+    ],
+    [
+      "Ctrl+C",
+      [[dead], [{ key: "c", code: "KeyC", ctrlKey: true }], [f, "f"]],
+      "\x03f",
+    ],
+  ])("is typed once: %s", async (_, steps, bytes) => {
+    const h = await keyboard();
+    try {
+      expect(
+        steps.map(([press, text]) => h.press(press, text).bytes).join(""),
+      ).toBe(bytes);
+    } finally {
+      h.dispose();
+    }
+  });
+
+  it("is forgotten when the terminal loses focus", async () => {
+    const h = await keyboard();
+    try {
+      h.press(dead);
+      h.blur();
+      expect(h.press(named("Backspace")).bytes).toBe("\x7f");
+    } finally {
+      h.dispose();
+    }
+  });
 });
