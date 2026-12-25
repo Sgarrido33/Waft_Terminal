@@ -1172,6 +1172,9 @@ export function App(props: {
           }}
           searchTarget={paneRuntime.search()}
           searchShortcut={shortcut("search.focus").split(" ").join(KEY_SEP)}
+          paletteShortcut={shortcut("commandPalette.open")
+            .split(" ")
+            .join(KEY_SEP)}
           registerSearchFocus={(fn) => {
             focusSearch = fn;
           }}

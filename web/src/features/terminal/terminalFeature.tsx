@@ -73,6 +73,7 @@ export function createTerminalFeature(options: {
       findNext: (query: string) => search()?.findNext(query, { decorations }),
       findPrevious: (query: string) =>
         search()?.findPrevious(query, { decorations }),
+      results: () => search()?.results?.(),
       focus: () => handle?.focus(),
     };
     onSettled(() =>

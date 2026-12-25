@@ -1,3 +1,5 @@
+import type { SearchResults } from "@/core/searchTarget";
+
 type TerminalSearchOptions = {
   readonly incremental?: boolean;
   readonly decorations?: {
@@ -12,4 +14,5 @@ export interface TerminalSearchController {
   findNext(query: string, options?: TerminalSearchOptions): boolean;
   findPrevious(query: string, options?: TerminalSearchOptions): boolean;
   clearDecorations(): void;
+  results?(): SearchResults | undefined;
 }

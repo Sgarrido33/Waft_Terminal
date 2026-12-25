@@ -7,10 +7,7 @@ import {
 import { SearchInline } from "@/features/header/SearchInline";
 import { Button } from "@/ui/button";
 import { Icon } from "@/ui/Icon";
-import {
-  Settings01Icon,
-  SidebarLeftIcon,
-} from "@hugeicons/core-free-icons";
+import { Settings01Icon, SidebarLeftIcon } from "@hugeicons/core-free-icons";
 import { IS_MAC, USE_CUSTOM_WINDOW_CONTROLS } from "@/core/platform";
 import { type Accessor, createSignal, type Element, onSettled } from "solid-js";
 
@@ -22,6 +19,7 @@ type Props = {
   renderTabs: (compact: Accessor<boolean>) => Element;
   searchTarget?: SearchTarget | null;
   searchShortcut?: string;
+  paletteShortcut?: string;
   registerSearchFocus?: (focus: (() => void) | undefined) => void;
 };
 
@@ -78,6 +76,7 @@ export function Header(props: Props) {
         target={props.searchTarget}
         compact={compact()}
         shortcut={props.searchShortcut}
+        paletteShortcut={props.paletteShortcut}
         registerFocus={props.registerSearchFocus}
       />
       <NotificationBell {...props.bell} />

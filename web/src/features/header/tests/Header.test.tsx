@@ -87,9 +87,9 @@ it("dispatches toolbar actions and manages compact search focus and navigation",
   expect(view.getByText("Compact tabs")).toBeDefined();
   expect(view.queryByRole("textbox")).toBeNull();
 
-  view.getByRole("button", { name: "Search" }).click();
+  view.getByRole("button", { name: "Find in terminal" }).click();
   flush();
-  const field = view.getByRole("textbox", { name: "Search" });
+  const field = view.getByRole("textbox", { name: "Find in terminal" });
   await waitFor(() => expect(document.activeElement).toBe(field));
   fireEvent.input(field, { target: { value: "git" } });
   flush();

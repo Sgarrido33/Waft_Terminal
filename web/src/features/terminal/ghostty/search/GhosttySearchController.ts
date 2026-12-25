@@ -66,6 +66,10 @@ export class GhosttySearchController implements TerminalSearchController {
     this.search?.resume();
   }
 
+  results() {
+    return this.search?.results();
+  }
+
   clearDecorations(): void {
     if (this.search) {
       this.search.clearDecorations();

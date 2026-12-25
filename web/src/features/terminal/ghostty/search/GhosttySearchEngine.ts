@@ -68,6 +68,12 @@ export class GhosttySearchEngine implements TerminalSearchController {
     this.refresh();
   }
 
+  results() {
+    if (!this.query || !this.status.complete) return;
+    const { selectedIndex, totalMatches } = this.status;
+    return { current: selectedIndex + 1, total: totalMatches };
+  }
+
   clearDecorations(): void {
     if (this.disposed) return;
     this.cancelStep();

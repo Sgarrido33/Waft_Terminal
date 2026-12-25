@@ -88,6 +88,8 @@ export function TextFilePane(props: TextFileProps) {
       void props.onOpenFile?.(target, line, column),
   }));
   let view: EditorView | null = null;
+  /** The last find gave nothing. */
+  let missed = false;
   let copySubmitting = false;
   let writtenCopy: string | undefined;
   let saveTask:
@@ -108,17 +110,21 @@ export function TextFilePane(props: TextFileProps) {
           kind: "editor",
           setQuery(query) {
             updateQuery(query);
-            if (view && query) findNext(view);
+            missed = !!view && !!query && !findNext(view);
           },
-          clearQuery: () => updateQuery(""),
+          clearQuery: () => {
+            missed = false;
+            updateQuery("");
+          },
           findNext(query) {
             updateQuery(query);
-            if (view) findNext(view);
+            missed = !!view && !findNext(view);
           },
           findPrevious(query) {
             updateQuery(query);
-            if (view) findPrevious(view);
+            missed = !!view && !findPrevious(view);
           },
+          results: () => (missed ? { current: 0, total: 0 } : undefined),
           focus: () => view?.focus(),
         },
         selection: () => {
