@@ -542,6 +542,39 @@ fn arms_on_windows_command_forms() {
 }
 
 #[test]
+fn arms_only_when_a_command_starts_the_agent() {
+    for (command, agent) in [
+        ("cd claude-code", None),
+        ("cd C:\\repos\\codex", None),
+        ("Set-Location ..\\claude", None),
+        ("git commit -m \"ask claude\"", None),
+        ("git.exe add codex", None),
+        ("npm install -g @openai/codex", None),
+        ("npm run dev --workspace pi", None),
+        ("winget install claude", None),
+        ("where.exe claude", None),
+        ("Get-Command claude", None),
+        ("ls", None),
+        ("cd claude-code && codex", Some("codex")),
+        ("cd ..; claude", Some("claude")),
+        ("cat plan.md | claude -p hi", Some("claude")),
+        ("npm exec claude", Some("claude")),
+        ("pnpm dlx @openai/codex", Some("codex")),
+        ("npx claude@latest", Some("claude")),
+        ("FOO=1 sudo claude", Some("claude")),
+        ("ssh box claude", Some("claude")),
+        ("wsl claude", Some("claude")),
+    ] {
+        let mut d = AgentDetector::new();
+        assert_eq!(
+            run(&mut d, &osc(&format!("133;C;{command}"))),
+            agent.map(started).into_iter().collect::<Vec<_>>(),
+            "{command}"
+        );
+    }
+}
+
+#[test]
 fn windows_forms_do_not_arm_on_lookalikes() {
     for command in [
         "claude.txt",

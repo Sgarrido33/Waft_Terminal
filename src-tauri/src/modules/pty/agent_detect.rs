@@ -33,6 +33,109 @@ const DEFAULT_AGENTS: &[&str] = &["claude", "codex", "gemini", "agy", "pi", "ope
 /// Extensions a launcher shim or native binary carries on Windows.
 const LAUNCHER_EXTENSIONS: &[&str] = &[".exe", ".cmd", ".bat", ".ps1", ".com"];
 
+/// Commands that take names of files, folders, packages or text, where an
+/// agent's name is not an agent that starts: `cd claude-code`, `git add codex`.
+/// Any other first word may be a launcher, as in `npx claude` or `cmd /c claude`.
+const NOT_LAUNCHERS: &[&str] = &[
+    "add-content",
+    "bat",
+    "brew",
+    "cargo",
+    "cat",
+    "cd",
+    "chdir",
+    "choco",
+    "clip",
+    "code",
+    "copy",
+    "copy-item",
+    "cp",
+    "cursor",
+    "curl",
+    "del",
+    "dir",
+    
+    "echo",
+    "explorer",
+    "export",
+    "find",
+    "findstr",
+    "gc",
+    "gci",
+    "gcm",
+    "get-childitem",
+    "get-command",
+    "get-content",
+    "get-help",
+    "get-item",
+    "get-process",
+    "gh",
+    "git",
+    "grep",
+    "gps",
+    "help",
+    "ii",
+    "invoke-item",
+    "invoke-webrequest",
+    "iwr",
+    "kill",
+    "less",
+    "ls",
+    "man",
+    "md",
+    "mkdir",
+    "more",
+    "move",
+    "move-item",
+    "mv",
+    "nano",
+    "new-item",
+    "ni",
+    "notepad",
+    "nvim",
+    "pip",
+    "pkill",
+    "popd",
+    "ps",
+    "pushd",
+    "rd",
+    "remove-item",
+    "ren",
+    "rename-item",
+    "rg",
+    "ri",
+    "rm",
+    "rmdir",
+    "scoop",
+    "select-string",
+    "set-content",
+    "set-location",
+    "sl",
+    "sls",
+    "start-bitstransfer",
+    "stop-process",
+    "tail",
+    "tar",
+    "taskkill",
+    "test-path",
+    "touch",
+    "type",
+    "unzip",
+    "vi",
+    "vim",
+    "where",
+    "whereis",
+    "which",
+    "winget",
+    "write-host",
+    "write-output",
+    "z",
+];
+
+/// Package managers run an agent with these words and otherwise only name it.
+const PACKAGE_MANAGERS: &[&str] = &["npm", "pnpm", "yarn", "bun"];
+const PACKAGE_RUNS: &[&str] = &["exec", "x", "dlx"];
+
 // OSC 777 marker older agent hooks emit. Legacy 3-field `notify;Warp_Alt;<event>`
 // (Claude) or 4-field `notify;Warp_Alt;<agent>;<event>` (Codex/Gemini/Pi).
 const TERAX_MARKER: &[u8] = b"notify;Warp_Alt;";
@@ -879,22 +982,44 @@ impl AgentDetector {
 
     fn match_agent(&self, cmd: &[u8]) -> Option<String> {
         let cmd = std::str::from_utf8(cmd).ok()?;
-        for token in cmd.split_whitespace() {
-            let token = token.trim_matches(['"', '\'']);
-            if token.is_empty() || token.starts_with('-') {
-                continue;
-            }
-            let base = token.rsplit(['/', '\\']).next().unwrap_or(token);
-            let base = strip_launcher_extension(base).to_ascii_lowercase();
-            if let Some(agent) = self.agents.iter().find(|a| {
-                base.strip_prefix(a.as_str())
-                    .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
-            }) {
-                return Some(agent.clone());
+        cmd.split([';', '|', '&', '\n'])
+            .find_map(|part| self.launched_agent(part))
+    }
+
+    /// The agent that one command of a command line starts.
+    fn launched_agent(&self, part: &str) -> Option<String> {
+        let mut words = part
+            .split_whitespace()
+            .map(|word| word.trim_matches(['"', '\'', '(', ')']))
+            .filter(|word| !word.is_empty() && !word.starts_with('-'))
+            .map(command_name)
+            .peekable();
+        let first = words.peek()?.as_str();
+        if NOT_LAUNCHERS.contains(&first) {
+            return None;
+        }
+        if PACKAGE_MANAGERS.contains(&first) {
+            words.next();
+            if !PACKAGE_RUNS.contains(&words.next()?.as_str()) {
+                return None;
             }
         }
-        None
+        words.find_map(|word| {
+            self.agents
+                .iter()
+                .find(|agent| {
+                    word.strip_prefix(agent.as_str())
+                        .is_some_and(|rest| rest.is_empty() || rest.starts_with(['-', '@']))
+                })
+                .cloned()
+        })
     }
+}
+
+/// The name of a program without its folder or extension, in lower case.
+fn command_name(word: &str) -> String {
+    let base = word.rsplit(['/', '\\']).next().unwrap_or(word);
+    strip_launcher_extension(base).to_ascii_lowercase()
 }
 
 // Accept an exact local resume command only. A fork argument is the
