@@ -140,6 +140,14 @@ public static class Probe
         mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); Thread.Sleep(80);
         SetCursorPos(2, 2);
     }
+    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint kind);
+    // With the place of each key, as a keyboard sends it. SendKeys leaves it out.
+    public static void Ctrl(byte vk)
+    {
+        byte ctrl = (byte)MapVirtualKey(0x11, 0), key = (byte)MapVirtualKey(vk, 0);
+        keybd_event(0x11, ctrl, 0, UIntPtr.Zero); keybd_event(vk, key, 0, UIntPtr.Zero); Thread.Sleep(30);
+        keybd_event(vk, key, 2, UIntPtr.Zero); keybd_event(0x11, ctrl, 2, UIntPtr.Zero);
+    }
     public static void Key(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
     public static void Type(string s) { foreach (char c in s) { SendKeys.SendWait(c == ' ' ? " " : "{" + c + "}"); Thread.Sleep(15); } }
 

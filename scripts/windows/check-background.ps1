@@ -84,7 +84,7 @@ try {
   $result.keyboard = [Probe]::Keyboard()
   [Probe]::Type('k')
   Expect 'the keyboard works without a click' (Until 5 { Test-Path "$work/keys.txt" })
-  [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2; $before = Beats; Start-Sleep 2
+  [Probe]::Ctrl(0x43); Start-Sleep 2; $before = Beats; Start-Sleep 2
   Expect 'Ctrl+C stops the agent' ((Beats) -eq $before)
   # The checks that follow need it to end.
   New-Item "$work/end" | Out-Null; Start-Sleep 2
@@ -100,7 +100,8 @@ try {
   Expect 'a click on the icon brings it back' ($hidden -and (Until 10 { (Window) -eq $h }))
   Start-Sleep 2; $result.keyboardFromIcon = [Probe]::Keyboard()
   [void][Probe]::Front($h); [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 3
-  Expect 'Ctrl+C stops a program' (!(Get-Process ping -ErrorAction SilentlyContinue))
+  # SendKeys leaves out where the key is, as remote desktops and macros may do.
+  Expect 'Ctrl+C from another program stops one too' (!(Get-Process ping -ErrorAction SilentlyContinue))
   Get-Process ping -ErrorAction SilentlyContinue | Stop-Process; Start-Sleep 1
   [void]$app.CloseMainWindow()
   Expect 'closing ends it when nothing runs' ($app.WaitForExit(10000))
