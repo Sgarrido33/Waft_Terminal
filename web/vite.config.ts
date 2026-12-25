@@ -84,5 +84,5 @@ export default defineConfig(async () => ({
       },
     },
   },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", setupFiles: "./testSetup.ts" },
 }));
