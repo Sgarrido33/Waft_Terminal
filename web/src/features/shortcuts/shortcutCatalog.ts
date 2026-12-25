@@ -306,6 +306,19 @@ const UNSHIFTED_PUNCTUATION: Record<string, string> = {
   ">": ".",
   "?": "/",
 };
+/**
+ * What the key types without Shift on the Spanish keyboards (Spain and Latin
+ * America) and those alike, told by the symbol Shift gives on that key. Read
+ * before the US names, where the same symbol belongs to another key.
+ */
+const EUROPEAN_BASE: Record<string, readonly [shifted: string, base: string]> =
+  {
+    Period: [":", "."],
+    Comma: [";", ","],
+    Slash: ["_", "-"],
+    Minus: ["?", "'"],
+    BracketRight: ["*", "+"],
+  };
 const PUNCTUATION_BASE_KEYS = new Set(Object.values(UNSHIFTED_PUNCTUATION));
 
 // Option and Shift combinations rewrite e.key (macOS Option gives "«", "…",
@@ -338,6 +351,7 @@ export function matchBinding(
 ): boolean {
   const eventKey = e.key.toLowerCase();
   const bindingKey = binding.key.toLowerCase();
+  const european = EUROPEAN_BASE[e.code];
 
   // Special case for Jump to Tab 1-9
   if (id === "tab.selectByIndex") {
@@ -345,6 +359,8 @@ export function matchBinding(
   } else if (recorded) {
     // The recorder stores KeyboardEvent.key verbatim, including layout symbols.
     if (eventKey !== bindingKey) return false;
+  } else if (binding.shift && !binding.alt && european?.[0] === eventKey) {
+    if (european[1] !== bindingKey) return false;
   } else if (binding.shift && !binding.alt && UNSHIFTED_PUNCTUATION[eventKey]) {
     // Recognized shifted punctuation names its logical key, even on Dvorak.
     if (

@@ -16,9 +16,10 @@ import type { KeyBinding, ShortcutId } from "./shortcutTypes";
  * Ctrl+Shift+<key> as Windows Terminal and VS Code's terminal do, plus Ctrl
  * with a comma or an equals sign. Chords also avoid what the editor's
  * CodeMirror keymaps bind (shortcutDefaults.test.ts reads them from the
- * packages), and Jump to tab takes Ctrl+Shift+1 to 9 (Ctrl+2 to 8 are control
- * bytes). Ctrl+Shift+C/V are the clipboard,
- * and Ctrl+Shift+U/E belong to the GTK and IBus input methods. Editor
+ * packages), except that Go to Git takes Ctrl+Shift+G from find previous, which
+ * keeps Shift+F3. Jump to tab takes Ctrl+Shift+1 to 9 (Ctrl+2 to 8 are control
+ * bytes). Ctrl+Shift+C/V are the clipboard. A symbol is a default only where the
+ * US and the Spanish keyboards both type it without Shift (, . - ' +). Editor
  * shortcuts keep their plain Ctrl chords: the host only runs them in editor
  * tabs, which never hold a terminal.
  */
@@ -100,7 +101,7 @@ export const WIN_LINUX_DEFAULTS: Readonly<
   "tab.new": [{ ...CS, key: "t" }],
   "tab.newBlock": [{ ...CS, key: "q" }],
   "tab.newPrivate": [{ ...CS, key: "r" }],
-  "tab.newPreview": [{ ...CS, key: "`" }],
+  "tab.newPreview": [{ ...CS, key: "u" }],
   "tab.newEditor": [{ ...CS, key: "n" }],
   "tab.close": [{ ...CS, key: "w" }],
   "pane.splitRight": [{ ...CS, key: "d" }],
@@ -111,7 +112,7 @@ export const WIN_LINUX_DEFAULTS: Readonly<
   "pane.swapRight": [{ ctrl: true, alt: true, key: "ArrowRight" }],
   "pane.swapUp": [{ ctrl: true, alt: true, key: "ArrowUp" }],
   "pane.swapDown": [{ ctrl: true, alt: true, key: "ArrowDown" }],
-  "pane.source": [{ ...CS, key: ";" }],
+  "pane.source": [{ ...CS, key: "g" }],
   "agents.focus": [{ ctrl: true, alt: true, key: "Home" }],
   "review.toggle": [{ ...CS, key: "," }],
   "terminal.clear": [],
@@ -125,13 +126,14 @@ export const WIN_LINUX_DEFAULTS: Readonly<
   "space.next": [{ ctrl: true, alt: true, key: "PageDown" }],
   "space.prev": [{ ctrl: true, alt: true, key: "PageUp" }],
   "space.overview": [{ ...CS, key: "s" }],
-  "explorer.search": [{ ...CS, key: "/" }],
+  "explorer.search": [{ ...CS, key: "e" }],
   "search.focus": [{ ...CS, key: "f" }],
   "agent.focusAttention": [{ ...CS, key: "a" }],
   "sidebar.toggle": [{ ...CS, key: "b" }],
   "explorer.focus": [{ ...CS, key: "x" }],
   "explorer.toggleHidden": [{ ...CS, key: "." }],
   "view.zoomIn": [
+    { ctrl: true, key: "+" },
     { ctrl: true, key: "=" },
     { ...CS, key: "+" },
   ],

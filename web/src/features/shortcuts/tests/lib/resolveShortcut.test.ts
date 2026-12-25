@@ -83,8 +83,8 @@ describe("resolveShortcut on Windows and Linux", () => {
       expect(run(other, press(key, "C"))).toBeNull();
   });
 
-  it("keeps the chords the editor binds (Ctrl+Shift+L, G, \\, [ and ]) off the app", () => {
-    for (const key of ["L", "G"])
+  it("keeps the chords the editor binds (Ctrl+Shift+L, K, \\, [ and ]) off the app", () => {
+    for (const key of ["L", "K"])
       expect(run(other, press(key, "CS"))).toBeNull();
     expect(run(other, press("|", "CS", { code: "Backslash" }))).toBeNull();
     expect(run(other, press("{", "CS", { code: "BracketLeft" }))).toBeNull();
@@ -92,13 +92,10 @@ describe("resolveShortcut on Windows and Linux", () => {
   });
 
   it("opens a preview, splits down and shows source on chords nothing else reads", () => {
-    expect(run(other, press("~", "CS", { code: "Backquote" }))).toBe(
-      "tab.newPreview",
-    );
+    expect(run(other, press("U", "CS"))).toBe("tab.newPreview");
     expect(run(other, press("Enter", "CS"))).toBe("pane.splitDown");
-    expect(run(other, press(":", "CS", { code: "Semicolon" }))).toBe(
-      "pane.source",
-    );
+    expect(run(other, press("G", "CS"))).toBe("pane.source");
+    expect(run(other, press("E", "CS"))).toBe("explorer.search");
   });
 
   it("switches space on Ctrl+Alt+PageDown and PageUp", () => {
@@ -144,9 +141,9 @@ describe("resolveShortcut", () => {
   });
 
   it("does not reinterpret a recorded symbol as a default base key", () => {
-    const user = { "view.zenMode": [{ key: "/", ctrl: true, shift: true }] };
-    expect(run(other, press("?", "CS", { code: "Slash" }), { user })).toBe(
-      "explorer.search",
+    const user = { "view.zenMode": [{ key: ",", ctrl: true, shift: true }] };
+    expect(run(other, press("<", "CS", { code: "Comma" }), { user })).toBe(
+      "review.toggle",
     );
   });
 
