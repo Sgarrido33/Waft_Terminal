@@ -803,6 +803,11 @@ mod windows {
         if is_powershell {
             match prepare_ps_profile() {
                 Ok(profile) => {
+                    // Windows PowerShell cannot start in a folder with
+                    // brackets in its name. The profile goes there.
+                    if let Some(cwd) = cmd.get_cwd().cloned() {
+                        cmd.env("TERAX_START", cwd);
+                    }
                     cmd.arg("-NoLogo");
                     cmd.arg("-NoExit");
                     cmd.arg("-ExecutionPolicy");

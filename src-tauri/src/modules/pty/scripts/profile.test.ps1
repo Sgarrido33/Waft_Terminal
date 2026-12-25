@@ -6,8 +6,18 @@ $profilePath = Join-Path $PSScriptRoot 'profile.ps1'
 $env:TERAX_BLOCKS = ''
 function global:prompt { 'original prompt' }
 
+# Where Windows PowerShell ends up instead of a folder with brackets.
+$folder = Join-Path ([System.IO.Path]::GetTempPath()) "terax [$PID]"
+[void][System.IO.Directory]::CreateDirectory($folder)
+$env:TERAX_START = $folder
+Set-Location -LiteralPath $PSHOME
+
 # No Warp_Alt variables or native command status exist in a fresh shell.
 . $profilePath
+if ((Split-Path -Leaf (Get-Location).ProviderPath) -ne "terax [$PID]") { throw 'The shell did not go to its folder' }
+if (Test-Path Env:TERAX_START) { throw 'The folder to start in was left behind' }
+Set-Location -LiteralPath $PSScriptRoot
+Remove-Item -LiteralPath $folder
 Get-Variable -Name __terax_missing_test_variable -ErrorAction SilentlyContinue
 $first = prompt
 if (-not $first.Contains(']133;D;1')) {

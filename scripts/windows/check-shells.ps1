@@ -72,6 +72,8 @@ foreach ($shell in $shells) {
 
     # In a block tab, one command that fails and one that works after it.
     [Probe]::Chord(0x51); Start-Sleep 6
+    Run "$($shell.Folder)$to/block-$name"
+    Expect "$name`: a new tab opens in the same folder" ((Until 10 { Said "block-$name" }) -and (Said "block-$name") -like '*app `[id`]')
     Run 'ls /not-here'; Start-Sleep 2; Run 'echo fine'; Start-Sleep 2
     [Probe]::Shot($h, "$Out/$name-7-blocks.png")
     [Windows.Forms.SendKeys]::SendWait('^r'); Start-Sleep 1; [Probe]::Shot($h, "$Out/$name-8-history.png")

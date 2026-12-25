@@ -11,6 +11,15 @@ $global:__terax_readline_done = $false
 $global:__terax_block_seen = $false
 $global:__terax_last_error = $null
 
+# Windows PowerShell starts in its own folder when the name of the one it was
+# given has brackets. Any other place was chosen by the profile of the user.
+if ($env:TERAX_START) {
+    if ((Get-Location).Path -eq $PSHOME) {
+        Set-Location -LiteralPath $env:TERAX_START -ErrorAction SilentlyContinue
+    }
+    Remove-Item Env:TERAX_START
+}
+
 if ($env:TERAX_CLI -and (Test-Path -LiteralPath $env:TERAX_CLI -PathType Leaf)) {
     function global:terax {
         & $env:TERAX_CLI @args
