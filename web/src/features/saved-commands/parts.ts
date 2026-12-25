@@ -17,7 +17,7 @@ export function commandParts(command: string): Part[] {
 
 /** The name of a command that got none. */
 export const usualName = (command: string) =>
-  [...command.split("\n")[0]].slice(0, 80).join("");
+  [...command.split("\n")[0]].slice(0, 80).join("").trim();
 
 export function fillCommand(
   command: string,

@@ -11,8 +11,13 @@ import { usualName } from "./parts";
 type Draft = { id: string; saved?: SavedCommand; typed?: FormData };
 
 /** What was typed before Escape, or else what is saved. */
-const start = ({ saved, typed }: Draft, name: "command" | "name") =>
-  typed ? String(typed.get(name) ?? "") : (saved?.[name] ?? "");
+const start = ({ saved, typed }: Draft, name: "command" | "name") => {
+  if (typed) return String(typed.get(name) ?? "");
+  // A name that is the command was not chosen, so it changes with it.
+  if (name === "name" && saved?.name === usualName(saved?.command ?? ""))
+    return "";
+  return saved?.[name] ?? "";
+};
 
 /** The commands the person keeps. A press puts one at the prompt. */
 export default function SavedCommands(props: {

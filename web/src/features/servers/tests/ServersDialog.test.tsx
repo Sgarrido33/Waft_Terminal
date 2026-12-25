@@ -251,6 +251,19 @@ it("says what is missing and goes to the field to correct", async () => {
   expect(commands.settingsUpdate).not.toHaveBeenCalled();
 });
 
+it("lets a name that is the address change with it", async () => {
+  const { names } = showLive("10.0.0.5", "Web");
+  const move = async (name: string, address: string) => {
+    press(await screen.findByLabelText(`Edit ${name}`));
+    type("Address", address);
+    press(screen.getByRole("button", { name: "Save" }));
+    await screen.findByRole("button", { name: "Add server" });
+  };
+  await move("10.0.0.5", "10.0.0.6");
+  await move("Web", "10.0.0.7");
+  expect(names()).toEqual(["10.0.0.6", "Web"]);
+});
+
 it("uses the ssh of Windows from WSL and understands pasted addresses", () => {
   expect(sshCommand({ host: "web" }, { kind: "wsl", distro: "Ubuntu" })).toBe(
     "ssh.exe web",

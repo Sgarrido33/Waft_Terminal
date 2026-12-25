@@ -25,7 +25,12 @@ type Draft = { id: string; server?: SshServer; typed?: FormData };
 const start = (
   { server, typed }: Draft,
   name: "host" | "name" | "user" | "port",
-) => (typed ? String(typed.get(name) ?? "") : (server?.[name] ?? undefined));
+) => {
+  if (typed) return String(typed.get(name) ?? "");
+  // A name that is the address was not chosen, so it changes with it.
+  if (name === "name" && server?.name === server?.host) return "";
+  return server?.[name] ?? undefined;
+};
 
 export default function ServersDialog(props: {
   servers: readonly SshServer[];

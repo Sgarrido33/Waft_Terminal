@@ -206,6 +206,24 @@ it("asks for the command when only the name is there", async () => {
   expect(commands.settingsUpdate).not.toHaveBeenCalled();
 });
 
+it("lets a name that is the command change with it", async () => {
+  const { names } = showLive("A");
+  const save = async (button: HTMLElement, command: string) => {
+    press(button);
+    write("Command or prompt", command);
+    press(screen.getByRole("button", { name: "Save" }));
+    await screen.findByRole("button", { name: "New command" });
+  };
+  const first = "x".repeat(79);
+  await save(
+    await screen.findByRole("button", { name: "New command" }),
+    `${first} main`,
+  );
+  await save(screen.getByLabelText(`Edit ${first}`), "git switch main");
+  await save(screen.getByLabelText("Edit A"), "ls");
+  expect(names()).toEqual(["A", "git switch main"]);
+});
+
 it("keeps a command that ran once, and says when it cannot", async () => {
   const update = vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
   await keepCommand([], " pnpm test\n--run ");
