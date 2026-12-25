@@ -24,7 +24,7 @@ export function TerminalScene() {
           )}
         </For>
       </div>
-      <div class="wl-folders" role="group" aria-label="Go to folder">
+      <fieldset class="wl-folders" aria-label="Go to folder">
         <For each={FOLDERS}>
           {(folder, index) => (
             <button
@@ -42,7 +42,7 @@ export function TerminalScene() {
         <Show when={visited().length === 1}>
           <small>Press a folder</small>
         </Show>
-      </div>
+      </fieldset>
     </div>
   );
 }
