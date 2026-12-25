@@ -7,6 +7,7 @@ import {
   KeyboardIcon,
   MessageEdit02Icon,
   Target02Icon,
+  TerminalIcon,
 } from "@hugeicons/core-free-icons";
 import { For, Show } from "solid-js";
 import { AgentsScene } from "./scenes/Agents";
@@ -15,8 +16,15 @@ import { GitScene } from "./scenes/Git";
 import { KeysScene } from "./scenes/Keys";
 import { ReviewScene } from "./scenes/Review";
 import { SessionsScene } from "./scenes/Sessions";
+import { TerminalScene } from "./scenes/Terminal";
 
 export const TOUR = [
+  {
+    name: "Terminal",
+    text: "Change folder from the bar below, without cd. A block terminal keeps each command apart.",
+    icon: TerminalIcon,
+    scene: TerminalScene,
+  },
   {
     name: "Agents",
     text: "Every Claude Code and Codex session, also the ones you began elsewhere.",

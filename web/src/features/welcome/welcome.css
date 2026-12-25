@@ -349,6 +349,68 @@
     animation: wl-in var(--dur-slow) var(--ease-premium);
   }
 }
+.wl-terminal {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.wl-blocks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 19px;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px;
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+    animation: wl-in var(--dur-base) var(--ease-premium);
+  }
+  & small,
+  & span {
+    color: var(--muted-foreground);
+  }
+  & small {
+    font-size: 11px;
+  }
+  & b {
+    font-weight: 600;
+  }
+}
+.wl-folders {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  font-size: 12.5px;
+
+  & button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    outline: none;
+    transition: background var(--dur-fast);
+  }
+  & button:hover,
+  & button[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+  & button:focus-visible {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  & small {
+    margin-left: auto;
+    color: var(--muted-foreground);
+  }
+}
 .wl-agents-scene {
   display: flex;
   flex-direction: column;

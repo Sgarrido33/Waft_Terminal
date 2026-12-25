@@ -81,7 +81,7 @@ it("goes through the steps, back too, and is answered only at the end", async ()
   await show("updated");
   press("Continue");
   expect(screen.getByRole("dialog", { name: "What you can do" })).toBeTruthy();
-  for (let part = 1; part < 6; part++) press("Continue");
+  for (let part = 1; part < 7; part++) press("Continue");
   expect(
     screen.getByRole("tab", { name: /Keyboard/, selected: true }),
   ).toBeTruthy();
@@ -108,6 +108,18 @@ it("can be skipped at once", async () => {
   press("Skip");
   expect(commands.settingsUpdate).toHaveBeenCalledOnce();
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("changes the folder of the invented terminal with one press", async () => {
+  await tour(/Terminal/);
+  expect(screen.queryByText("~/lantern")).toBeNull();
+  press("lantern");
+  expect(screen.getByText("~/lantern")).toBeTruthy();
+  expect(
+    screen
+      .getByRole("button", { name: "lantern" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
 });
 
 it("answers the worker's question and hears back", async () => {
