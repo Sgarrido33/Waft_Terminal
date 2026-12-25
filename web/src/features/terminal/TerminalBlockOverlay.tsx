@@ -186,7 +186,7 @@ export default function TerminalBlockOverlay(props: {
     state,
     onRunAgain: (command: string) => submitToGhosttySession(leafId, command),
     onSave: (command: string) =>
-      void keepCommand(settings.value?.savedCommands ?? [], command),
+      void keepCommand(settings.value?.savedCommands, command),
     onSearch: (id: string) => {
       clear();
       setSearchId(id);

@@ -32,6 +32,8 @@ const mocks = vi.hoisted(() => {
     success: vi.fn(),
     submit: vi.fn(),
     keep: vi.fn(),
+    update: vi.fn().mockResolvedValue(1),
+    settings: {} as { value?: { savedCommands: unknown[] } },
     state: {
       subscribeViewport: () => () => {},
       subscribeMode: () => () => {},
@@ -65,7 +67,10 @@ vi.mock("@tauri-apps/plugin-clipboard-manager", () => ({
   writeText: mocks.copy,
   readText: mocks.read,
 }));
-vi.mock("@/core/state", () => ({ useTopic: () => ({}) }));
+vi.mock("@/core/state", () => ({ useTopic: () => mocks.settings }));
+vi.mock("@/core/commands", () => ({
+  commands: { settingsUpdate: mocks.update },
+}));
 vi.mock("@/features/saved-commands/keepCommand", () => ({
   keepCommand: mocks.keep,
 }));
@@ -80,6 +85,7 @@ vi.mock("@tauri-apps/api/path", () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mocks.settings.value = undefined;
 });
 
 async function chooseAction(label: string) {
@@ -113,6 +119,8 @@ it.each([
 });
 
 it("copies command and native output, restores prompt focus", async () => {
+  const saved = [{ id: "a", name: "Logs", command: "tail -f x" }];
+  mocks.settings.value = { savedCommands: saved };
   render(() => <TerminalBlockOverlay leafId={7} visible />);
   flush();
 
@@ -135,7 +143,7 @@ it("copies command and native output, restores prompt focus", async () => {
   expect(mocks.state.focus).toHaveBeenCalledTimes(2);
 
   await chooseAction("Save command");
-  expect(mocks.keep).toHaveBeenCalledWith([], "ls");
+  expect(mocks.keep).toHaveBeenCalledWith(saved, "ls");
 
   await chooseAction("Run again");
   expect(mocks.submit).toHaveBeenCalledWith(7, "ls");
@@ -263,4 +271,19 @@ it("cancels replaced block searches, wraps match navigation, and clears on Escap
   flush();
   expect(screen.queryByRole("textbox", { name: "Find in block" })).toBeNull();
   expect(controller.clearSearch).toHaveBeenCalledTimes(4);
+});
+
+it("never writes one command over the others while the settings load", async () => {
+  const { keepCommand } = await vi.importActual<
+    typeof import("@/features/saved-commands/keepCommand")
+  >("@/features/saved-commands/keepCommand");
+  mocks.keep.mockImplementationOnce(keepCommand);
+  render(() => <TerminalBlockOverlay leafId={7} visible />);
+  flush();
+  await chooseAction("Save command");
+  expect(mocks.update).not.toHaveBeenCalled();
+  expect(mocks.error).toHaveBeenCalledWith(
+    "Could not save this command",
+    expect.objectContaining({ description: expect.any(String) }),
+  );
 });
