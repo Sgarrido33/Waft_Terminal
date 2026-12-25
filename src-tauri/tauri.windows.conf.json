@@ -4,6 +4,12 @@
     "windows": [
       {
         "label": "main",
+        "width": 1200,
+        "height": 760,
+        "minWidth": 420,
+        "minHeight": 280,
+        "center": true,
+        "preventOverflow": true,
         "title": "Warp_Alt",
         "decorations": false,
         "transparent": true,
