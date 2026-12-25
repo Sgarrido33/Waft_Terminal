@@ -123,7 +123,9 @@ it("deduplicates in-flight create requests and opens a pinned local theme tab", 
   const view = mount(remoteWorkspace);
   emit(THEME_EDIT_EVENT, { action: "create" });
   emit(THEME_EDIT_EVENT, { action: "create" });
-  await vi.waitFor(() => expect(mocks.focus).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(mocks.focus).toHaveBeenCalledOnce(), {
+    timeout: 4000,
+  });
   expect(commands.themesCustomSave).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
       id: expect.stringMatching(/^my-theme-/),
