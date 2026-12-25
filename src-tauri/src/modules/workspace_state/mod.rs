@@ -653,6 +653,19 @@ pub(crate) async fn workspace_pane(
     let app = main_app(&webview)?;
     fs::blocking(move || {
         let service = app.state::<WorkspaceService>();
+        // The files of the folder where the shell is show next to it, as they
+        // do in a terminal that starts there. Outside the lock: a network
+        // folder can take long to answer.
+        if let PaneAction::SetCwd { cwd, .. } = &action {
+            let env = service.with_session(|s| {
+                Ok(s.model.space_for_tab(tab_id).map(|s| s.meta.env.clone()))
+            })?;
+            if let Some(env) = env {
+                let _ = app
+                    .state::<workspace::WorkspaceRegistry>()
+                    .authorize(workspace::resolve_path(cwd, &env));
+            }
+        }
         service.with_session(|s| {
             #[cfg(any(target_os = "macos", target_os = "linux"))]
             if let PaneAction::SetCwd { leaf_id, .. } = &action {
