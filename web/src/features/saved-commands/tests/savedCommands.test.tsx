@@ -147,6 +147,19 @@ it("brings back every deleted command, the last one first", async () => {
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
 });
 
+it("keeps the keyboard on Undo after a delete, away from the entries", async () => {
+  const { names, onUse } = showLive("A", "B");
+  press(await screen.findByLabelText("Delete A"));
+  const undo = await screen.findByRole("button", { name: "Undo" });
+  expect(document.activeElement).toBe(undo);
+  press(undo);
+  await vi.waitFor(() => expect(names()).toEqual(["A", "B"]));
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "New command" }),
+  );
+  expect(onUse).not.toHaveBeenCalled();
+});
+
 it("keeps a command that ran once, and says when it cannot", async () => {
   const update = vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
   await keepCommand([], " pnpm test\n--run ");

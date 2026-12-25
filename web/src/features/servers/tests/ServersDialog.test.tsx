@@ -174,6 +174,29 @@ it("brings back every deleted server, the last one first", async () => {
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
 });
 
+it("keeps the keyboard on Undo after a delete, away from the search", async () => {
+  const { names, onConnect } = showLive("A", "B");
+  press(await screen.findByLabelText("Delete A"));
+  const undo = await screen.findByRole("button", { name: "Undo" });
+  expect(document.activeElement).toBe(undo);
+  await vi.waitFor(() => expect(names()).toEqual(["B"]));
+  press(undo);
+  await vi.waitFor(() => expect(names()).toEqual(["A", "B"]));
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "Add server" }),
+  );
+  expect(onConnect).not.toHaveBeenCalled();
+
+  // When it cannot be deleted, it stays and so does the keyboard.
+  vi.mocked(commands.settingsUpdate).mockRejectedValueOnce("Disk full");
+  const bin = screen.getByLabelText("Delete A");
+  press(bin);
+  await screen.findByText("Disk full");
+  flush();
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  expect(document.activeElement).toBe(bin);
+});
+
 it("uses the ssh of Windows from WSL and understands pasted addresses", () => {
   expect(sshCommand({ host: "web" }, { kind: "wsl", distro: "Ubuntu" })).toBe(
     "ssh.exe web",

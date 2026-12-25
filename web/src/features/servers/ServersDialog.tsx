@@ -32,6 +32,7 @@ export default function ServersDialog(props: {
   const [draft, setDraft] = createSignal<Draft>();
   const [error, setError] = createSignal("");
   let search: HTMLInputElement | undefined;
+  let add: HTMLButtonElement | undefined;
   onSettled(() => {
     let active = true;
     void commands
@@ -65,7 +66,11 @@ export default function ServersDialog(props: {
       return false;
     }
   };
-  const removals = createRemovals(() => props.servers, store);
+  const removals = createRemovals(
+    () => props.servers,
+    store,
+    () => add,
+  );
   const edit = (next: Draft) => {
     setError("");
     setDraft(next);
@@ -160,6 +165,7 @@ export default function ServersDialog(props: {
               {(last) => (
                 <Removed
                   name={last().item.name}
+                  button={removals.undoButton}
                   onUndo={() => void removals.restore(last())}
                 />
               )}
@@ -169,6 +175,9 @@ export default function ServersDialog(props: {
             </p>
             <div class="flex justify-end">
               <Button
+                ref={(element: HTMLButtonElement) => {
+                  add = element;
+                }}
                 variant={all().length ? "outline" : "default"}
                 onClick={() => edit({ id: crypto.randomUUID() })}
               >

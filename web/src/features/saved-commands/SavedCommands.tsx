@@ -20,6 +20,7 @@ export default function SavedCommands(props: {
   const nameId = createUniqueId();
   const [draft, setDraft] = createSignal<Draft>();
   const [error, setError] = createSignal("");
+  let create: HTMLButtonElement | undefined;
   const store = async (savedCommands: SavedCommand[]) => {
     setError("");
     try {
@@ -30,7 +31,11 @@ export default function SavedCommands(props: {
       return false;
     }
   };
-  const removals = createRemovals(() => props.saved, store);
+  const removals = createRemovals(
+    () => props.saved,
+    store,
+    () => create,
+  );
   const show = (next?: Draft) => {
     setError("");
     setDraft(next);
@@ -86,6 +91,7 @@ export default function SavedCommands(props: {
               {(last) => (
                 <Removed
                   name={last().item.name}
+                  button={removals.undoButton}
                   onUndo={() => void removals.restore(last())}
                 />
               )}
@@ -95,6 +101,9 @@ export default function SavedCommands(props: {
             </p>
             <div class="flex justify-end">
               <Button
+                ref={(element: HTMLButtonElement) => {
+                  create = element;
+                }}
                 variant={props.saved.length ? "outline" : "default"}
                 onClick={() => show({ id: crypto.randomUUID() })}
               >

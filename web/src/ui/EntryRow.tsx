@@ -1,31 +1,48 @@
 import { Button } from "@/ui/button";
 import { Icon } from "@/ui/Icon";
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
-import { createSignal, Show } from "solid-js";
+import { createSignal, flush, Show } from "solid-js";
 
 type Removal<T> = { item: T; at: number };
 
-/** Deletes entries of a list and brings them back, the last one first. */
+/**
+ * Deletes entries of a list and brings them back, the last one first. The
+ * keyboard goes to Undo before the entry leaves. The dialog would put it where
+ * the next Enter uses another entry.
+ */
 export function createRemovals<T extends { id: string; name: string }>(
   items: () => readonly T[],
   store: (items: T[]) => Promise<boolean>,
+  /** Takes the keyboard when nothing is left to undo. */
+  next: () => HTMLElement | undefined,
 ) {
   const [removed, setRemoved] = createSignal<readonly Removal<T>[]>([]);
+  let undo: HTMLElement | undefined;
   const without = (item: T) => items().filter(({ id }) => id !== item.id);
   const forget = (removal: Removal<T>) =>
     setRemoved((all) => all.filter((other) => other !== removal));
   return {
     last: () => removed().at(-1),
+    undoButton(element: HTMLElement) {
+      undo = element;
+    },
     async remove(item: T) {
       if (removed().some((other) => other.item.id === item.id)) return;
       const at = items().findIndex(({ id }) => id === item.id);
       const removal = { item, at };
+      const pressed = document.activeElement;
       setRemoved((all) => [...all, removal]);
-      if (!(await store(without(item)))) forget(removal);
+      flush();
+      undo?.focus();
+      if (await store(without(item))) return;
+      forget(removal);
+      if (pressed instanceof HTMLElement) pressed.focus();
     },
     async restore(removal: Removal<T>) {
       const { item, at } = removal;
       forget(removal);
+      flush();
+      if (!removed().length) next()?.focus();
       const rest = without(item);
       if (!(await store([...rest.slice(0, at), item, ...rest.slice(at)])))
         setRemoved((all) => [...all, removal]);
@@ -34,7 +51,11 @@ export function createRemovals<T extends { id: string; name: string }>(
 }
 
 /** Says what was taken out of the list, with a way to bring it back. */
-export function Removed(props: { name: string; onUndo(): void }) {
+export function Removed(props: {
+  name: string;
+  button(element: HTMLElement): void;
+  onUndo(): void;
+}) {
   return (
     <p
       role="status"
@@ -42,6 +63,7 @@ export function Removed(props: { name: string; onUndo(): void }) {
     >
       <span class="truncate">Deleted {props.name}</span>
       <Button
+        ref={(element: HTMLButtonElement) => props.button(element)}
         type="button"
         variant="ghost"
         size="xs"
