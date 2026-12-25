@@ -1,0 +1,61 @@
+{
+  "startedIgnoringCtrlC": false,
+  "both panes get what is typed": true,
+  "only one pane gets it after turning that off": true,
+  "nothing keeps the computer awake without an agent": true,
+  "the agent starts": true,
+  "an agent at work keeps the computer awake": true,
+  "open": {
+    "memoryMB": 154.9,
+    "cpuPercent": 6.93,
+    "byProcess": [
+      "warp_alt=27.3",
+      "msedgewebview2=26.4",
+      "msedgewebview2#1=2.1",
+      "msedgewebview2#2=6.5",
+      "msedgewebview2#3=29.7",
+      "msedgewebview2#4=2.8",
+      "msedgewebview2#5=60",
+      "conhost#3=1.1",
+      "pwsh#1=39.4",
+      "conhost#4=1.1",
+      "pwsh#2=48"
+    ]
+  },
+  "closing hides the window": true,
+  "an icon by the clock leads back": true,
+  "closed": {
+    "memoryMB": 128.7,
+    "cpuPercent": 0.86,
+    "byProcess": [
+      "warp_alt=27.7",
+      "msedgewebview2=25.1",
+      "msedgewebview2#1=1.9",
+      "msedgewebview2#2=6.1",
+      "msedgewebview2#3=16.3",
+      "msedgewebview2#4=2.8",
+      "msedgewebview2#5=48.9",
+      "conhost#3=1.1",
+      "pwsh#1=39.4",
+      "conhost#4=1.1",
+      "pwsh#2=52.6"
+    ]
+  },
+  "the agent goes on": true,
+  "the computer still stays awake": true,
+  "opening it again shows the same window": true,
+  "backMs": 315,
+  "and leaves no second copy": true,
+  "the agent still goes on": true,
+  "keyboard": "process 2564, Chrome_WidgetWin_1",
+  "the keyboard works without a click": true,
+  "Ctrl+C stops the agent": true,
+  "the terminal goes on after the agent": true,
+  "the icon goes away": true,
+  "the computer may sleep once the agent ends": true,
+  "a click on the icon brings it back": true,
+  "keyboardFromIcon": "process 2564, Chrome_WidgetWin_1",
+  "Ctrl+C from another program stops one too": true,
+  "closing ends it when nothing runs": true,
+  "failed": []
+}
