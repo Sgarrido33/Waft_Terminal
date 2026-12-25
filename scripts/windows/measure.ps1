@@ -18,37 +18,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
-# The parts of Windows Forms are split differently in each version of .NET.
-$parts = Get-ChildItem $PSHOME -Filter *.dll | Where-Object Name -Match '^System\.(Windows\.Forms|Drawing|Private\.Windows)[\w.]*\.dll$'
-$basic = 'System.Collections', 'System.ComponentModel.Primitives', 'System.Diagnostics.Process', 'System.Threading', 'System.Threading.Thread', 'System.Runtime.InteropServices', 'System.Runtime', 'System.Linq', 'Microsoft.Win32.Primitives'
-Add-Type -Path "$PSScriptRoot/Probe.cs" -ReferencedAssemblies (@($parts.FullName) + $basic)
-[Probe]::Init()
+. "$PSScriptRoot/common.ps1"
 
-function Tree([int]$root) {
-  $all = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name
-  $ids = [System.Collections.Generic.HashSet[uint32]]::new(); [void]$ids.Add($root)
-  do { $more = $false; foreach ($p in $all) { if ($ids.Contains($p.ParentProcessId) -and $ids.Add($p.ProcessId)) { $more = $true } } } while ($more)
-  , $ids
-}
-function Usage([int]$root) {
-  $ids = Tree $root
-  $perf = Get-CimInstance Win32_PerfRawData_PerfProc_Process | Where-Object { $ids.Contains([uint32]$_.IDProcess) }
-  $cpu = 0.0; foreach ($i in $ids) { $q = Get-Process -Id $i -ErrorAction SilentlyContinue; if ($q) { $cpu += $q.TotalProcessorTime.TotalMilliseconds } }
-  $own = $perf | Where-Object { $Name -like 'conhost*' -or $_.Name -notmatch '^(pwsh|powershell|cmd|conhost|OpenConsole)' }
-  [ordered]@{
-    privateMB = [math]::Round(($own | Measure-Object WorkingSetPrivate -Sum).Sum / 1MB, 1)
-    commitMB  = [math]::Round(($own | Measure-Object PrivateBytes -Sum).Sum / 1MB, 1)
-    withShellPrivateMB = [math]::Round(($perf | Measure-Object WorkingSetPrivate -Sum).Sum / 1MB, 1)
-    processes = @($perf).Count
-    byProcess = @($perf | ForEach-Object { "$($_.Name)=$([math]::Round($_.WorkingSetPrivate/1MB,1))" })
-    cpuMs = [math]::Round($cpu, 1)
-  }
-}
-function Stats($values) {
-  $v = @($values | Sort-Object); if (!$v.Count) { return $null }
-  $at = { param($q) [math]::Round($v[[math]::Min($v.Count - 1, [int][math]::Floor($q * $v.Count))], 1) }
-  [ordered]@{ n = $v.Count; min = & $at 0; p50 = & $at 0.5; p90 = & $at 0.9; p99 = & $at 0.99; max = & $at 1 }
-}
 $result = [ordered]@{ name = $Name; when = (Get-Date).ToString('s'); os = [Environment]::OSVersion.VersionString; cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name; gpu = @(Get-CimInstance Win32_VideoController | ForEach-Object Name) }
 
 if ($Name -eq 'floor') {
@@ -65,7 +36,7 @@ else {
     $dir = Join-Path $env:APPDATA $Identifier
     # The tabs of the measurement before this one must not come back.
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-    '{"welcome":"seen","confirmCloseRunningTerminal":false}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
+    '{"welcome":"seen","confirmCloseRunningTerminal":false,"keepRunning":false}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
   }
   $firstMs = @(); $paintedMs = @(); $readyMs = @()
   for ($i = 0; $i -le $Starts; $i++) {
