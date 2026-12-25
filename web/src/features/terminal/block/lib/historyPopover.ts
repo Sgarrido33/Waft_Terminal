@@ -78,7 +78,7 @@ function historyTooltipView(view: EditorView): TooltipView {
   list.setAttribute("aria-label", "Command history");
   const footer = document.createElement("div");
   footer.className = "cm-history-footer";
-  footer.textContent = "↑↓ navigate · ↵ insert · Esc close";
+  footer.textContent = "Type to search · ↑↓ navigate · ↵ insert · Esc close";
   dom.append(list, footer);
 
   const items = view.state.field(historyField)?.items ?? [];
@@ -171,6 +171,16 @@ export function historyPopover(fetch: Fetcher) {
     return true;
   };
 
+  // As in a shell: the first press opens the list, the next ones go further back.
+  const search = (view: EditorView): boolean => {
+    const h = view.state.field(historyField);
+    if (!h) {
+      if (!view.state.readOnly) dispatch(view, pending());
+    } else if (h.index < h.items.length - 1)
+      dispatch(view, { ...h, index: h.index + 1 });
+    return true;
+  };
+
   const downOrClose = (view: EditorView): boolean => {
     const h = view.state.field(historyField);
     if (!h) return false;
@@ -200,6 +210,7 @@ export function historyPopover(fetch: Fetcher) {
     ),
     Prec.highest(
       keymap.of([
+        { key: "Ctrl-r", run: search, preventDefault: true },
         { key: "ArrowUp", run: upOrOpen },
         { key: "ArrowDown", run: downOrClose },
         { key: "Enter", run: accept },

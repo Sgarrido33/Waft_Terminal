@@ -200,3 +200,28 @@ it("tracks late terminal startup, replacement and the active pane", async () => 
   flush();
   expect(view.queryByText("pwsh")).toBeNull();
 });
+
+it("keeps the keyboard in the prompt after a click beside it", () => {
+  const Prompt = () => <div class="cm-content" tabindex={0} />;
+  const ui = render(() => (
+    <WorkspaceInputBar
+      onCd={() => {}}
+      native={false}
+      block
+      terminal
+      cwd={null}
+      home={null}
+      focused
+      leafId={2}
+      prompt={Prompt}
+    />
+  ));
+  const bar = ui.container.querySelector("[data-input-bar]")!;
+  const click = new MouseEvent("mousedown", {
+    bubbles: true,
+    cancelable: true,
+  });
+  bar.firstElementChild?.dispatchEvent(click);
+  expect(click.defaultPrevented).toBe(true);
+  expect(document.activeElement?.className).toBe("cm-content");
+});

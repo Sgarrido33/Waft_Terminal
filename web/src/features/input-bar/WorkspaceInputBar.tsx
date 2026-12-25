@@ -115,9 +115,20 @@ export function WorkspaceInputBar(props: {
     },
   );
 
+  // The space around the prompt belongs to it: a click there goes on typing.
+  const onMouseDown = (event: MouseEvent & { currentTarget: HTMLElement }) => {
+    const target = event.target as Element;
+    if (event.button !== 0 || target.closest("button, .cm-editor, input"))
+      return;
+    event.preventDefault();
+    event.currentTarget.querySelector<HTMLElement>(".cm-content")?.focus();
+  };
+
   return (
     <Show when={props.block || mounted()}>
       <div
+        role="presentation"
+        onMouseDown={onMouseDown}
         data-input-bar=""
         data-state={props.block ? "open" : "closed"}
         class="terax-reveal"

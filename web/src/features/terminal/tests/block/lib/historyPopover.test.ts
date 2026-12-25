@@ -32,10 +32,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function key(key: string) {
+function key(key: string, init: KeyboardEventInit = {}) {
   return runScopeHandlers(
     view,
-    new KeyboardEvent("keydown", { key }),
+    new KeyboardEvent("keydown", { key, ...init }),
     "editor",
   );
 }
@@ -158,4 +158,16 @@ test("multiline entries position the caret after normalized line breaks", async 
   expect(key("Enter")).toBe(true);
   expect(view.state.doc.toString()).toBe("echo a\necho b");
   expect(view.state.selection.main.head).toBe(view.state.doc.length);
+});
+
+test("Ctrl+R opens the history and goes further back, as in a shell", async () => {
+  const again = () => key("r", { ctrlKey: true });
+  expect(again()).toBe(true);
+  await reply(0, "git push", "git pull", "ls");
+  again();
+  again();
+  again();
+  expect(rows()[2].getAttribute("aria-selected")).toBe("true");
+  key("Enter");
+  expect(view.state.doc.toString()).toBe("ls");
 });
