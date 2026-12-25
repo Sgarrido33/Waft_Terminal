@@ -2195,6 +2195,36 @@ describe("hiding", () => {
     expect(native.orchRemove).not.toHaveBeenCalled();
   });
 
+  it("says which project a hidden session goes back to, and opens it", () => {
+    view(
+      [],
+      [],
+      {},
+      1,
+      found(
+        saved("plan"),
+        saved("draft", { cwd: "/work/site", projectRoot: "/work/site" }),
+        saved("notes", { cwd: "/work/site", projectRoot: "/work/site" }),
+      ),
+    );
+    if (!names().includes("draft")) fireEvent.click(button("site"));
+    flush();
+    fireEvent.keyDown(row("draft"), { key: "Delete" });
+    flush();
+    fireEvent.click(button("site"));
+    flush();
+    expect(names()).not.toContain("notes");
+    if (!names().includes("draft")) fireEvent.click(button("Hidden"));
+    flush();
+    expect(row("draft").textContent).toContain("site");
+    const head = row("draft").parentElement as HTMLElement;
+    fireEvent.click(within(head).getByRole("button", { name: "Show in site" }));
+    flush();
+    expect(names()).toContain("draft");
+    expect(names()).toContain("notes");
+    expect(names()).not.toContain("Hidden");
+  });
+
   it("forgets that it was hidden as soon as it works again", () => {
     const { set } = view([], [], {}, 1, found(saved("plan"), saved("notes")));
     fireEvent.keyDown(row("plan"), { key: "Delete" });

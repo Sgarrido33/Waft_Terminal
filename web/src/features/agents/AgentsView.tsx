@@ -508,6 +508,14 @@ export function AgentsView(props: {
         (root === undefined || describe(key, known())?.project === root),
     );
   };
+  const projectName = (root: string) =>
+    projects().find((project) => project.root === root)?.name ?? title(root);
+  /** So a session that comes back is in sight. */
+  const reveal = (root: string) => {
+    fold(root, false);
+    toggle("others", true);
+    toggle(`other:${root}`, true);
+  };
   /** Puts them away, or shows them again. */
   const hide = (nodes: AgentNode[], away: boolean) => {
     const index = stops().indexOf(document.activeElement as HTMLElement);
@@ -619,10 +627,17 @@ export function AgentsView(props: {
     depth: number,
     early = false,
     dated = false,
+    away = false,
   ) => (
     <For each={nodes()} keyed={(node) => node.key}>
       {(node) => (
-        <Row node={node()} depth={depth} early={early} dated={dated} />
+        <Row
+          node={node()}
+          depth={depth}
+          early={early}
+          dated={dated}
+          away={away}
+        />
       )}
     </For>
   );
@@ -633,6 +648,8 @@ export function AgentsView(props: {
     early: boolean;
     /** Named by its start, among others that have no title either. */
     dated: boolean;
+    /** Put away, so it says which project it goes back to. */
+    away: boolean;
   }) {
     const key = untrack(() => row.node.key);
     const depth = untrack(() => row.depth);
@@ -925,8 +942,12 @@ export function AgentsView(props: {
     const canHide = () =>
       isAway() || ((!depth || row.node.folded) && hideable(row.node));
     const hideRow = () => {
-      if (canHide()) hide([row.node], !isAway());
+      if (!canHide()) return;
+      const away = isAway();
+      if (away) reveal(item()?.project ?? "");
+      hide([row.node], !away);
     };
+    const home = () => projectName(item()?.project ?? "");
     const actions = (): RowAction[] => {
       const own = agent();
       const here = item();
@@ -991,7 +1012,7 @@ export function AgentsView(props: {
       const all = list.filter((action): action is RowAction => !!action);
       if (canHide())
         all.push({
-          label: isAway() ? "Show" : "Hide",
+          label: isAway() ? `Show in ${home()}` : "Hide",
           icon: isAway() ? ViewIcon : ViewOffSlashIcon,
           shortcut: IS_MAC ? "⌫" : "Del",
           select: hideRow,
@@ -1071,6 +1092,7 @@ export function AgentsView(props: {
                     sentence(item(), now()),
                     line(),
                     currentOutside() && step(),
+                    row.away && `hidden from ${home()}`,
                     twice(),
                     !row.early && model(),
                     !row.early && context(),
@@ -1124,12 +1146,23 @@ export function AgentsView(props: {
                     <Show
                       when={
                         twice() ||
+                        row.away ||
                         (row.early ? item().unsure : !(news() && expanded()))
                       }
                     >
                       <span class="agent-where">
                         <Show when={twice()}>
                           <span class="agent-twice">{twice()}</span>
+                        </Show>
+                        <Show when={row.away}>
+                          <span class="agent-branch">
+                            <Icon
+                              icon={Folder01Icon}
+                              size={12}
+                              strokeWidth={1.75}
+                            />
+                            <span class="truncate">{home()}</span>
+                          </span>
                         </Show>
                         <Show
                           when={news()}
@@ -1667,7 +1700,7 @@ export function AgentsView(props: {
                 onToggle={(open) => toggle("hidden", open)}
               />
               <Show when={isOpen("hidden")}>
-                <ul>{each(hiddenRows, 0, true)}</ul>
+                <ul>{each(hiddenRows, 0, true, false, true)}</ul>
               </Show>
             </li>
           </Show>

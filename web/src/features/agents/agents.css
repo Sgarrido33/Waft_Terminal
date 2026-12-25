@@ -53,6 +53,17 @@
     background: color-mix(in oklab, var(--foreground) 7%, var(--background));
   }
 
+  /* Its button takes the place of the end, so the name stops before both. */
+  &:has(.agent-actions):is(:hover, :has(:focus-visible)) {
+    & .agent-row {
+      padding-right: 2rem;
+    }
+
+    & .agent-end {
+      display: none;
+    }
+  }
+
   & .agent-row {
     padding-block: 0.4375rem;
 
@@ -74,17 +85,8 @@
   margin-bottom: 0.25rem;
 }
 
-.agents:has(> ul > [data-current]) {
-  display:flex;
-  flex-direction:column;
-
-  & > * {flex-shrink:0;}
-  & > ul {display:flex;flex-direction:column;flex:1 0 auto;}
-  & > ul > [data-current] {padding-bottom:1rem;}
-}
-
 .agents > ul > [data-current] + .agent-group {
-  margin-top: auto;
+  margin-top: 0.75rem;
   border-top: 1px solid var(--border);
   padding-top: 0.5rem;
 }
