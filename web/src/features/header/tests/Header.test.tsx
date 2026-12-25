@@ -38,7 +38,6 @@ afterEach(() => {
 
 it("dispatches toolbar actions and manages compact search focus and navigation", async () => {
   const onToggleSidebar = vi.fn();
-  const onOpenCommandPalette = vi.fn();
   const onOpenSettings = vi.fn();
   const registerSearchFocus = vi.fn();
   const searchTarget = {
@@ -65,7 +64,6 @@ it("dispatches toolbar actions and manages compact search focus and navigation",
   const view = render(() => (
     <Header
       onToggleSidebar={onToggleSidebar}
-      onOpenCommandPalette={onOpenCommandPalette}
       onOpenSettings={onOpenSettings}
       bell={{ count: 0, onLand: vi.fn(), onOpenTab: vi.fn() }}
       renderTabs={(compact) => (
@@ -76,10 +74,8 @@ it("dispatches toolbar actions and manages compact search focus and navigation",
     />
   ));
   view.getByRole("button", { name: "Toggle sidebar" }).click();
-  view.getByRole("button", { name: "Command palette" }).click();
   view.getByRole("button", { name: "Settings" }).click();
   expect(onToggleSidebar).toHaveBeenCalledOnce();
-  expect(onOpenCommandPalette).toHaveBeenCalledOnce();
   expect(onOpenSettings).toHaveBeenCalledOnce();
 
   expect(view.getByText("Tabs")).toBeDefined();
@@ -126,7 +122,6 @@ it("shows the engine's number and opens the list by click or shortcut", async ()
   const view = render(() => (
     <Header
       onToggleSidebar={vi.fn()}
-      onOpenCommandPalette={vi.fn()}
       onOpenSettings={vi.fn()}
       renderTabs={() => null}
       bell={{

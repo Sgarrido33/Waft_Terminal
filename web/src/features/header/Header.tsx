@@ -8,7 +8,6 @@ import { SearchInline } from "@/features/header/SearchInline";
 import { Button } from "@/ui/button";
 import { Icon } from "@/ui/Icon";
 import {
-  CommandIcon,
   Settings01Icon,
   SidebarLeftIcon,
 } from "@hugeicons/core-free-icons";
@@ -17,7 +16,6 @@ import { type Accessor, createSignal, type Element, onSettled } from "solid-js";
 
 type Props = {
   onToggleSidebar: () => void;
-  onOpenCommandPalette: () => void;
   onOpenSettings: () => void;
   bell: BellProps;
   spaceSwitcher?: Element;
@@ -42,8 +40,6 @@ export function Header(props: Props) {
     return () => observer.disconnect();
   });
 
-  const notifications = () => <NotificationBell {...props.bell} />;
-
   return (
     <div
       ref={root}
@@ -61,17 +57,6 @@ export function Header(props: Props) {
         >
           <Icon icon={SidebarLeftIcon} size={18} strokeWidth={1.75} />
         </Button>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          onClick={() => props.onOpenCommandPalette()}
-          title="Command palette"
-          aria-label="Command palette"
-          class="shrink-0 gap-1.5 rounded-md px-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-        >
-          <Icon icon={CommandIcon} size={14} strokeWidth={1.75} />
-        </Button>
-        {!IS_MAC && notifications()}
       </div>
 
       <span
@@ -95,7 +80,7 @@ export function Header(props: Props) {
         shortcut={props.searchShortcut}
         registerFocus={props.registerSearchFocus}
       />
-      {IS_MAC && notifications()}
+      <NotificationBell {...props.bell} />
       <Button
         variant="ghost"
         size="icon"

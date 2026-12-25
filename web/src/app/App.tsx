@@ -1134,7 +1134,6 @@ export function App(props: {
       >
         <Header
           onToggleSidebar={sidebar.toggle}
-          onOpenCommandPalette={() => setPalette("commands")}
           onOpenSettings={() => settings()}
           bell={{
             count: attention?.value?.needsCount ?? 0,

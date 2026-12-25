@@ -917,9 +917,10 @@ it("routes real palette selections to the focused terminal and registered explor
       }}
     />
   ));
-  const trigger = view.getByRole("button", { name: "Command palette" });
+  const trigger = view.getByRole("button", { name: "Settings" });
   trigger.focus();
-  fireEvent.click(trigger);
+  const palette = { key: "p", ctrlKey: true, shiftKey: true };
+  fireEvent.keyDown(window, palette);
   await vi.dynamicImportSettled();
   flush();
   const input = await screen.findByRole("combobox");
@@ -937,7 +938,7 @@ it("routes real palette selections to the focused terminal and registered explor
     expect(insert).toHaveBeenCalledExactlyOnceWith(3, "git status"),
   );
   await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
-  fireEvent.click(trigger);
+  fireEvent.keyDown(window, palette);
   const reopened = await screen.findByRole("combobox");
   await vi.waitFor(() => expect(document.activeElement).toBe(reopened));
   const search = await screen.findByRole("option", {
@@ -1039,7 +1040,7 @@ it("anchors the agent launcher to the plus menu and restores its keyboard flow",
         : null,
     }),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Command palette" }));
+  fireEvent.keyDown(window, { key: "p", ctrlKey: true, shiftKey: true });
   const search = await screen.findByRole("combobox");
   fireEvent.input(search, { target: { value: "Launch agents" } });
   await screen.findByRole("option", { name: "Launch agents" });
@@ -1187,7 +1188,7 @@ it("opens no tab behind the saved commands", async () => {
       .mock.calls.filter(([command]) => command.kind === "openTab").length;
   newTab();
   expect(opened()).toBe(1);
-  fireEvent.click(screen.getByRole("button", { name: "Command palette" }));
+  fireEvent.keyDown(window, { key: "p", ctrlKey: true, shiftKey: true });
   const input = await screen.findByRole("combobox");
   fireEvent.input(input, { target: { value: "saved" } });
   fireEvent.click(
