@@ -112,6 +112,9 @@ const LspStatusPill = lazy(loadLspStatusPill, {
 const AgentLauncher = lazy(loadAgentLauncher, { export: "AgentLauncher" });
 const AgentLauncherPopover = lazy(() => import("@/ui/AnchoredPopover"));
 const UsageChip = lazy(loadUsageChip, { export: "UsageChip" });
+const EnvironmentDialog = lazy(() => import("@/app/EnvironmentDialog"), {
+  export: "EnvironmentDialog",
+});
 const CloseDialog = lazy(() => import("@/app/CloseDialog"), {
   export: "CloseDialog",
 });
@@ -175,10 +178,28 @@ export function App(props: {
   const meta = createMemo(() =>
     workspace()?.spaces.find((s) => s.id === workspace()?.activeId),
   );
-  const environmentKey = createMemo(() => {
-    const env = meta()?.env;
-    return env?.kind === "wsl" ? `wsl:${env.distro}` : env?.kind;
-  });
+  const keyOf = (env?: WorkspaceEnv) =>
+    env?.kind === "wsl" ? `wsl:${env.distro}` : env?.kind;
+  const environmentKey = createMemo(() => keyOf(meta()?.env));
+  const [switching, setSwitching] = createSignal<{
+    id: string;
+    env: WorkspaceEnv;
+  }>();
+  const switchEnvironment = () => {
+    const next = switching();
+    setSwitching(undefined);
+    if (!next) return;
+    const { id, env } = next;
+    void commands
+      .workspaceSwitchEnvironment(id, env)
+      .then((ids) => {
+        terminalFeature?.dispose(ids);
+        return env.kind === "wsl"
+          ? commands.settingsUpdate({ lastWslDistro: env.distro }, null)
+          : null;
+      })
+      .catch(reportError);
+  };
   const environment = createMemo<WorkspaceEnv | undefined>(() => {
     const key = environmentKey();
     return key === "local"
@@ -926,6 +947,7 @@ export function App(props: {
     user: overrides,
     isDisabled: (id, e) =>
       !!close.pending() ||
+      !!switching() ||
       // Behind the servers and the saved commands, only the zoom and such.
       (!!tool() && !id.startsWith("view.")) ||
       (Object.hasOwn(runtimeHandlers(), id) && !runtimeHandlers()[id]) ||
@@ -1320,19 +1342,8 @@ export function App(props: {
           environment={meta()?.env}
           onWorkspaceChange={(env) => {
             const id = meta()?.id;
-            if (id)
-              void commands
-                .workspaceSwitchEnvironment(id, env)
-                .then((ids) => {
-                  terminalFeature?.dispose(ids);
-                  return env.kind === "wsl"
-                    ? commands.settingsUpdate(
-                        { lastWslDistro: env.distro },
-                        null,
-                      )
-                    : null;
-                })
-                .catch(reportError);
+            if (id && keyOf(env) !== environmentKey())
+              setSwitching({ id, env });
           }}
           onCd={goToFolder}
           registerFolders={(button) => {
@@ -1589,6 +1600,18 @@ export function App(props: {
           />
         </Loading>
       )}
+      <Show when={switching()}>
+        {(next) => (
+          <Loading>
+            <EnvironmentDialog
+              environment={next().env}
+              tabs={panels().length}
+              onCancel={() => setSwitching(undefined)}
+              onConfirm={switchEnvironment}
+            />
+          </Loading>
+        )}
+      </Show>
       <Show when={close.pending()}>
         {(plan) => (
           <Loading>

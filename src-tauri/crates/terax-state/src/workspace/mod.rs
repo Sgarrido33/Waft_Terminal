@@ -505,10 +505,9 @@ impl Workspace {
         if &space.meta.env == env {
             return Ok(false);
         }
-        if self
-            .spaces
+        if space
+            .tabs
             .iter()
-            .flat_map(|space| &space.tabs)
             .any(|tab| matches!(tab.kind, TabKind::Editor { dirty: true, .. }))
         {
             return Err(WorkspaceError::DirtyEditors);
@@ -516,6 +515,7 @@ impl Workspace {
         Ok(true)
     }
 
+    /// Only this space starts again. The others keep their own environment.
     pub fn switch_environment(
         &mut self,
         space_id: &str,
@@ -532,12 +532,11 @@ impl Workspace {
         let terminal = self.fresh_terminal(Some(resolved_home), false, false, false)?;
         let id = terminal.id;
         let mut disposed = Vec::new();
-        for tab in self.spaces.iter_mut().flat_map(|space| &mut space.tabs) {
+        for tab in &self.spaces[active].tabs {
             if !tab.cold {
                 if let TabKind::Terminal(terminal) = &tab.kind {
                     disposed.extend(terminal.tree.leaf_ids());
                 }
-                tab.cold = true;
             }
         }
         let space = &mut self.spaces[active];

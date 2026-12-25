@@ -817,7 +817,7 @@ fn ordinary_switch_uses_last_tab_but_explicit_jump_keeps_target() {
 }
 
 #[test]
-fn switching_environment_declines_dirty_tabs_and_disposes_only_warm_leaves() {
+fn switching_environment_declines_dirty_tabs_and_leaves_other_spaces_alone() {
     let mut ws = Workspace::new();
     let a = create(&mut ws, "A");
     let saved = ids(&ws, &a)[0];
@@ -838,7 +838,8 @@ fn switching_environment_declines_dirty_tabs_and_disposes_only_warm_leaves() {
         TabKind::Terminal(terminal) => terminal.active_leaf_id,
         _ => panic!("terminal"),
     };
-    let warm_leaves = [leaf(&ws, saved), leaf(&ws, previous)];
+    let warm_leaves = [leaf(&ws, previous)];
+    let draft = open(&mut ws, &b, editor("/b/draft", true), false);
     let env = WorkspaceEnv::Wsl {
         distro: "Ubuntu".to_owned(),
     };
@@ -846,7 +847,7 @@ fn switching_environment_declines_dirty_tabs_and_disposes_only_warm_leaves() {
     apply(
         &mut ws,
         WorkspaceCommand::SetEditorDirty {
-            tab_id: dirty,
+            tab_id: draft,
             dirty: true,
         },
     );
@@ -867,18 +868,21 @@ fn switching_environment_declines_dirty_tabs_and_disposes_only_warm_leaves() {
     apply(
         &mut ws,
         WorkspaceCommand::SetEditorDirty {
-            tab_id: dirty,
+            tab_id: draft,
             dirty: false,
         },
     );
 
+    let at = ws.space_index(&a).unwrap();
+    let other = ws.spaces[at].clone();
     assert_eq!(
         ws.switch_environment(&b, env.clone(), home.to_owned(), NOW)
             .unwrap(),
         warm_leaves
     );
     assert_eq!(ids(&ws, &a), [saved, dirty, cold]);
-    assert!(tab(&ws, saved).cold && tab(&ws, dirty).cold && tab(&ws, cold).cold);
+    assert_eq!(ws.spaces[at], other);
+    assert!(!tab(&ws, saved).cold);
     let view = ws.space_view(&b).unwrap();
     assert_eq!(view.tabs.len(), 1);
     assert_eq!(view.active_tab_id, Some(view.tabs[0].id));
