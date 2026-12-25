@@ -1,3 +1,4 @@
+import { closeCompletion } from "@codemirror/autocomplete";
 import {
   type EditorState,
   Prec,
@@ -175,6 +176,8 @@ export function historyPopover(fetch: Fetcher) {
   const search = (view: EditorView): boolean => {
     const h = view.state.field(historyField);
     if (!h) {
+      // An open list of completions would keep the arrow keys.
+      closeCompletion(view);
       if (!view.state.readOnly) dispatch(view, pending());
     } else if (h.index < h.items.length - 1)
       dispatch(view, { ...h, index: h.index + 1 });
