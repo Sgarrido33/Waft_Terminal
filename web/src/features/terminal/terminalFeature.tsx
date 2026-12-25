@@ -8,7 +8,7 @@ import {
 import type { PaneContentRegistry } from "@/features/panes";
 import type { BeginEditorNavigation } from "@/features/panes";
 import { toast } from "@/ui/toast";
-import { quotePathArg, shellDialect } from "@/core/shellQuote";
+import { changeFolder, clearLineKeys, shellDialect } from "@/core/shellQuote";
 import { ghosttyBlocks } from "@/features/terminal/ghostty/blockSessionRegistry";
 import {
   clearGhosttySession,
@@ -154,7 +154,7 @@ export function createTerminalFeature(options: {
             throw new Error(
               "Directory navigation is unavailable for this shell.",
             );
-          const command = `cd${dialect === "cmd" ? " /d" : ""} ${quotePathArg(path, dialect)}\r`;
+          const command = `${clearLineKeys(dialect)}${changeFolder(path, dialect)}\r`;
           if (await terminal.writeAtPrompt(command)) terminal.focus();
           else
             toast("Terminal is busy", {

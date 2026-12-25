@@ -111,3 +111,23 @@ export function quotePathArg(value: string, dialect: ShellDialect): string {
     );
   return WINDOWS_UNQUOTED_SAFE.test(value) ? value : `"${value}"`;
 }
+
+/**
+ * Keys that empty the line at the prompt, whatever is typed there and wherever
+ * the cursor is. A command sent after them never joins a half-typed one.
+ */
+export function clearLineKeys(dialect: ShellDialect): string {
+  // End, Ctrl+U and Ctrl+Home. The Windows keys of PSReadLine type Ctrl+U and
+  // its Emacs keys ignore Ctrl+Home, so only this order works with both.
+  if (dialect === "powershell") return "\x1bOF\x15\x1b[1;5H";
+  return dialect === "posix" ? "\x05\x15" : "\x1b[F\x1b[1;5H";
+}
+
+/** The command that changes to a folder. */
+export function changeFolder(path: string, dialect: ShellDialect): string {
+  const folder = quotePathArg(path, dialect);
+  if (dialect === "cmd") return `cd /d ${folder}`;
+  // PowerShell takes [id] in a folder name for a pattern.
+  const literal = dialect === "powershell" && /[[\]*?`]/.test(path);
+  return `cd ${literal ? "-LiteralPath " : ""}${folder}`;
+}

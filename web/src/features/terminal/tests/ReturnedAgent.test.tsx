@@ -68,7 +68,9 @@ it("starts nothing by itself and continues the exact session with one press", as
   expect(write).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   await settle();
-  expect(write).toHaveBeenCalledExactlyOnceWith(`\x15claude --resume ${ID}\r`);
+  expect(write).toHaveBeenCalledExactlyOnceWith(
+    `\x05\x15claude --resume ${ID}\r`,
+  );
   expect(focus).toHaveBeenCalledOnce();
   expect(screen.queryByRole("status")).toBeNull();
   // It never started, for example because Claude is not installed any more.
@@ -83,7 +85,18 @@ it("goes to the folder of the session first", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   await settle();
   expect(write.mock.calls[0][0]).toBe(
-    `\x15cd '/work/it'\\''s here' && claude --resume ${ID}\r`,
+    `\x05\x15cd '/work/it'\\''s here' && claude --resume ${ID}\r`,
+  );
+});
+
+it("starts nothing in another folder when PowerShell cannot enter its own", async () => {
+  mocks.ptySessionShell.mockResolvedValueOnce("pwsh.exe");
+  show({ cwd: "D:\\app\\[id]" });
+  await settle();
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await settle();
+  expect(write.mock.calls[0][0]).toBe(
+    `\x1bOF\x15\x1b[1;5Hcd -LiteralPath 'D:\\app\\[id]'; if ($?) { claude --resume ${ID} }\r`,
   );
 });
 

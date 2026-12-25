@@ -240,3 +240,13 @@ it("classifies the launched shell and refuses expanding Command Prompt paths", a
   expect(() => quotePathArg("C:\\files\\%USERNAME%.txt", "cmd")).toThrow();
   expect(() => quotePathArg("C:\\files\\!name!.txt", "cmd")).toThrow();
 });
+
+it("changes to a folder whose name looks like a pattern", async () => {
+  const { changeFolder } = await import("../shellQuote");
+  expect(changeFolder("D:/app/[id]", "powershell")).toBe(
+    "cd -LiteralPath 'D:/app/[id]'",
+  );
+  expect(changeFolder("D:/my app", "powershell")).toBe("cd 'D:/my app'");
+  expect(changeFolder("/app/[id]", "posix")).toBe("cd '/app/[id]'");
+  expect(changeFolder("D:/app/[id]", "cmd")).toBe('cd /d "D:/app/[id]"');
+});

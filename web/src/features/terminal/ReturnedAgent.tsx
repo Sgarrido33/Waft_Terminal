@@ -1,5 +1,10 @@
 import { commands, type Returned_Serialize } from "@/core/commands";
-import { quotePathArg, shellDialect } from "@/core/shellQuote";
+import {
+  changeFolder,
+  clearLineKeys,
+  quotePathArg,
+  shellDialect,
+} from "@/core/shellQuote";
 import { ghosttyPtyIdForLeaf } from "@/features/terminal/ghostty/ghosttySession";
 import { Button } from "@/ui/button";
 import { createEffect, createSignal, onCleanup, Show } from "solid-js";
@@ -28,13 +33,16 @@ async function commandLine(
   const dialect = shellDialect(await commands.ptySessionShell(pty));
   if (!dialect || ghosttyPtyIdForLeaf(leafId) !== pty) return;
   const run = argv.map((arg) => quotePathArg(arg, dialect)).join(" ");
-  const go = `cd${dialect === "cmd" ? " /d" : ""} ${quotePathArg(cwd, dialect)}`;
-  const line =
-    here === cwd
-      ? run
-      : `${go}${dialect === "powershell" ? "; " : " && "}${run}`;
-  // Clear what is typed there already. Ctrl-Y brings it back.
-  return `${dialect === "posix" ? "\x15" : ""}${line}\r`;
+  const go = changeFolder(cwd, dialect);
+  let line = run;
+  if (here !== cwd)
+    line =
+      dialect === "powershell"
+        ? // Windows PowerShell has no &&.
+          `${go}; if ($?) { ${run} }`
+        : `${go} && ${run}`;
+  // Clear what is typed there already.
+  return `${clearLineKeys(dialect)}${line}\r`;
 }
 
 /** One line about the agent that ran in this pane when Warp_Alt closed. */

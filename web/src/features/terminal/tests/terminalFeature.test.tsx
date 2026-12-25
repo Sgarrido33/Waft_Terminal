@@ -121,7 +121,9 @@ it("routes shell actions to the registered leaf and rechecks focus after looking
   shell.mockResolvedValue("cmd.exe");
   handle.writeAtPrompt.mockResolvedValue(true);
   await capabilities.cd?.("D:/my project");
-  expect(handle.writeAtPrompt).toHaveBeenCalledWith('cd /d "D:/my project"\r');
+  expect(handle.writeAtPrompt).toHaveBeenCalledWith(
+    '\x1b[F\x1b[1;5Hcd /d "D:/my project"\r',
+  );
   expect(handle.focus).toHaveBeenCalledOnce();
   const inflight = capabilities.cd?.("D:/later");
   setFocused(false);
