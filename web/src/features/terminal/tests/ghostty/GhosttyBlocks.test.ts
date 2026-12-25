@@ -1,4 +1,3 @@
-import { ghosttyWasmPath } from "../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
 import { AdaptedGhosttyTerminalModel } from "@/features/terminal/ghostty/AdaptedGhosttyTerminalModel";
 import {
@@ -7,6 +6,7 @@ import {
 } from "@/features/terminal/ghostty/GhosttyBlocks";
 import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { ghosttyWasmPath } from "../ghosttyWasmPath";
 
 describe.each(["ghostty-vt", "ghostty-vt-scalar"])(
   "Ghostty command blocks (%s)",
@@ -48,6 +48,42 @@ describe.each(["ghostty-vt", "ghostty-vt-scalar"])(
         expect(blocks.readById("500")).toBeNull();
         expect(blocks.readById("501")?.output).toBe("out 501");
         expect(blocks.readById("1500")?.output).toBe("out 1500");
+      } finally {
+        dispose();
+      }
+    });
+
+    it("puts the header above every row of a command that wraps", () => {
+      const { blocks, write, dispose } = create();
+      try {
+        const run = (command: string) => {
+          write(`\x1b]133;A\x07\r\n\x1b]133;B\x07`);
+          blocks.submitted(command);
+          write(
+            `${command.replaceAll("\n", "\r\n>> ")}\r\n\x1b]133;C;x\x07out\r\n\x1b]133;D;0\x07`,
+          );
+          const block = blocks.visibleBlocks(10).blocks.at(-1);
+          blocks.clear();
+          return block && block.top - block.headerTop;
+        };
+        expect(run("ls")).toBeCloseTo(19);
+        expect(run("a".repeat(20))).toBeCloseTo(19);
+        expect(run("a".repeat(45))).toBeCloseTo(39);
+        expect(run("a\nb")).toBeCloseTo(29);
+      } finally {
+        dispose();
+      }
+    });
+
+    it("takes from the shell a command begun while the last one ran", () => {
+      const { blocks, write, dispose } = create();
+      try {
+        blocks.submitted("ahead");
+        write("\x1b]133;C;echo ahead\x07ahead\r\n\x1b]133;D;0\x07");
+        expect(blocks.visibleBlocks(10).blocks[0]).toMatchObject({
+          command: "echo ahead",
+          canRerun: true,
+        });
       } finally {
         dispose();
       }

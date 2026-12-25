@@ -1,19 +1,10 @@
 import { commands, type WorkspaceEnv } from "@/core/commands";
-import { runScopeHandlers } from "@codemirror/view";
 import { IS_MAC, IS_WINDOWS } from "@/core/platform";
 import { completeShellPath } from "@/features/terminal/block/lib/completeShellPath";
 import type { BlockMode } from "@/features/terminal/block/lib/modeMachine";
-import { shellPasteChange } from "@/features/terminal/block/lib/shellPaste";
 import { createShellEditor } from "@/features/terminal/block/lib/shellEditorCore";
+import { shellPasteChange } from "@/features/terminal/block/lib/shellPaste";
 import { ensureGhosttyBlocks } from "@/features/terminal/ghostty/ghosttyBlockSessions";
-import { clipboardShortcut } from "@/features/terminal/ghostty/input/keyRouting";
-import {
-  hasPendingTerminalCopy,
-  type PasteSnapshot,
-  terminalPasteSnapshot,
-  writeTerminalClipboard,
-} from "@/features/terminal/lib/terminalClipboard";
-import { toast } from "@/ui/toast";
 import {
   copyNativeSelectionForLeaf,
   focusGhosttySession,
@@ -24,6 +15,15 @@ import {
   queuePromptPaste,
   submitToGhosttySession,
 } from "@/features/terminal/ghostty/ghosttySession";
+import { clipboardShortcut } from "@/features/terminal/ghostty/input/keyRouting";
+import {
+  hasPendingTerminalCopy,
+  type PasteSnapshot,
+  terminalPasteSnapshot,
+  writeTerminalClipboard,
+} from "@/features/terminal/lib/terminalClipboard";
+import { toast } from "@/ui/toast";
+import { runScopeHandlers } from "@codemirror/view";
 import {
   createEffect,
   createMemo,
@@ -112,10 +112,14 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
       },
       onChange: activity,
       onSubmit(text) {
+        // Keys pressed while the last command still ran are already in the
+        // shell, so this is only the end of the command. The shell saves it.
+        const partial = (state.model?.cursor().x ?? 0) > 0;
         if (!submitToGhosttySession(leaf, text)) return false;
-        void withShell()
-          .then((shell) => commands.historyRecord(text, shell))
-          .catch(() => {});
+        if (!partial)
+          void withShell()
+            .then((shell) => commands.historyRecord(text, shell))
+            .catch(() => {});
         pasteRevision++;
         const first = text.trim().split(/\s+/)[0];
         if (first && !names.includes(first))

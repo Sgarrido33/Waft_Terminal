@@ -10,6 +10,10 @@ import type { GhosttyTerminalEvent } from "@waft/ghostty-core/protocol";
 
 const MAX_BLOCKS = 1000;
 const MAX_METADATA_UNITS = 256 * 1024;
+/** The shells cut the command they report here. */
+const REPORTED_LIMIT = 256;
+const WIDE =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]|\p{Emoji_Presentation}/u;
 type BlockModel = GhosttyTerminalModelApi &
   Required<
     Pick<
@@ -111,10 +115,16 @@ export class GhosttyBlocks {
       this.phase = "running";
       if (!event.marker) return;
       if (this.live) this.finish(event.marker, null);
-      const command =
-        this.pendingCommand ||
-        decodeBlockCommand(event.command ?? "").slice(0, 8192);
-      const canRerun = !!this.pendingCommand && this.pendingCommandComplete;
+      const pending = this.pendingCommand;
+      const reported = decodeBlockCommand(event.command ?? "").slice(0, 8192);
+      // Keys pressed while the last command still ran went to the shell, and
+      // the prompt only has the rest: the shell knows the whole command.
+      const ahead = reported !== pending && reported.endsWith(pending);
+      const command = ahead ? reported : pending || reported;
+      const canRerun =
+        !!pending &&
+        this.pendingCommandComplete &&
+        (!ahead || reported.length < REPORTED_LIMIT);
       this.pendingCommand = "";
       this.pendingCommandComplete = false;
       this.live = {
@@ -276,7 +286,9 @@ export class GhosttyBlocks {
         finishedAt: entry.finishedAt,
         top,
         bottom: (range.end - viewport + 2) * cellHeight,
-        headerTop: top - 1.9 * cellHeight,
+        headerTop:
+          top -
+          (0.9 + commandRows(entry.command, this.model.cols)) * cellHeight,
       };
       blocks.push(block);
       if (range.start < viewport) sticky = block;
@@ -432,6 +444,18 @@ export class GhosttyBlocks {
     if (this.model.isDisposed?.()) return;
     this.model.enableSemanticMarkers(false);
   }
+}
+
+/** The rows a command takes above its output, wrapped lines included. */
+function commandRows(command: string, cols: number): number {
+  let rows = 0;
+  for (const line of command.split("\n")) {
+    // The lines after the first one follow ">> ".
+    let width = rows ? 3 : 0;
+    for (const char of line) width += WIDE.test(char) ? 2 : 1;
+    rows += Math.max(1, Math.ceil(width / Math.max(1, cols)));
+  }
+  return rows;
 }
 
 function decodeBlockCommand(raw: string): string {
