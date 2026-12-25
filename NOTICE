@@ -18,3 +18,6 @@ Warp_Alt is not affiliated with, or endorsed by, Crynta, Terax or Warp.
 
 Third-party terminal code (Ghostty, ghostty-web, restty and xterm.js) keeps its
 own licenses, which are installed in the "licenses" folder.
+
+The Windows installer includes conpty.dll and OpenConsole.exe, unmodified, from
+Microsoft's package Microsoft.Windows.Console.ConPTY (MIT, Windows Terminal).

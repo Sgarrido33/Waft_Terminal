@@ -17,5 +17,12 @@
         "shadow": false
       }
     ]
+  },
+  "bundle": {
+    "resources": {
+      "console/conpty.dll": "conpty.dll",
+      "console/OpenConsole.exe": "OpenConsole.exe",
+      "console/LICENSE": "licenses/terminal/windows-console.txt"
+    }
   }
 }

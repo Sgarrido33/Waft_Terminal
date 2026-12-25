@@ -25,7 +25,7 @@ Hace falta Node 24, pnpm, Rust y las herramientas de C++ de Visual Studio.
 
 ```sh
 pnpm install
-python scripts/provision-native-vt.py   # descarga y verifica Ghostty y Zig
+python scripts/provision-native-vt.py   # descarga y verifica Ghostty, Zig y la consola de Microsoft
 pnpm tauri dev
 ```
 

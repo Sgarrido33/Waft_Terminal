@@ -1,5 +1,6 @@
 fn main() {
     configure_sidecar();
+    configure_console();
     configure_test_manifest();
     tauri_build::build()
 }
@@ -42,10 +43,35 @@ fn configure_sidecar() {
         );
     }
 
+    change_config(|config| config["bundle"]["externalBin"] = serde_json::json!([]));
+}
+
+/// Without its files a debug build uses the console of Windows, but a release
+/// must not lose it by accident.
+fn configure_console() {
+    println!("cargo:rerun-if-changed=console");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
+    let files = ["console/conpty.dll", "console/OpenConsole.exe"];
+    if files.iter().all(|file| std::path::Path::new(file).is_file()) {
+        return;
+    }
+    if std::env::var("PROFILE").as_deref() == Ok("release") {
+        panic!("the Windows console is missing; run python scripts/provision-native-vt.py");
+    }
+    change_config(|config| {
+        for file in files {
+            config["bundle"]["resources"][file] = serde_json::Value::Null;
+        }
+    });
+}
+
+fn change_config(change: impl FnOnce(&mut serde_json::Value)) {
     let mut config = std::env::var("TAURI_CONFIG")
         .map(|value| serde_json::from_str(&value).expect("parse TAURI_CONFIG"))
         .unwrap_or_else(|_| serde_json::json!({}));
-    config["bundle"]["externalBin"] = serde_json::json!([]);
+    change(&mut config);
     std::env::set_var(
         "TAURI_CONFIG",
         serde_json::to_string(&config).expect("serialize TAURI_CONFIG"),

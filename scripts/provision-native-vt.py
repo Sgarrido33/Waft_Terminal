@@ -36,6 +36,38 @@ ZIG = {
     "aarch64-windows": "4789895bdb1e312a2ea73b2a7c0a0cc8d2ab62ba6976e834a7c54cf443377c15",
 }
 
+# Microsoft's own console, newer than the one in Windows. The app uses it when
+# both files are beside its program, and the console of Windows if not.
+CONSOLE_VERSION = "1.25.261218001"
+CONSOLE_NAME = f"microsoft.windows.console.conpty.{CONSOLE_VERSION}.nupkg"
+CONSOLE_URL = (
+    "https://api.nuget.org/v3-flatcontainer/microsoft.windows.console.conpty/"
+    f"{CONSOLE_VERSION}/{CONSOLE_NAME}"
+)
+CONSOLE_SHA256 = "86e2d70f26646b6d717471d31d3c66651de9c2d96fd3e893a798e1682c9054ed"
+CONSOLE_FILES = {
+    "conpty.dll": "runtimes/win-x64/native/conpty.dll",
+    "OpenConsole.exe": "build/native/runtimes/x64/OpenConsole.exe",
+}
+
+
+def get_console(downloads, destination, offline):
+    archive = downloads / CONSOLE_NAME
+    if archive.is_file():
+        data = archive.read_bytes()
+    elif offline:
+        raise SystemExit(f"Missing offline input {archive}")
+    else:
+        request = urllib.request.Request(CONSOLE_URL, headers={"User-Agent": "terax-provision/1"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read()
+    if hashlib.sha256(data).hexdigest() != CONSOLE_SHA256:
+        raise SystemExit(f"SHA-256 mismatch for {archive}")
+    archive.write_bytes(data)
+    with zipfile.ZipFile(archive) as contents:
+        for name, member in CONSOLE_FILES.items():
+            (destination / name).write_bytes(contents.read(member))
+
 
 def get_verified(downloads, name, base, digest, key, offline):
     archive = downloads / name
@@ -97,6 +129,7 @@ def main():
     parser.add_argument("--tools", type=Path, default=ROOT / ".tools")
     parser.add_argument("--offline", action="store_true", help="Verify and unpack local archives only")
     parser.add_argument("--wasm", action="store_true", help="Also verify upstream WASM reference artifacts")
+    parser.add_argument("--console", action="store_true", help="Also fetch the Windows console on another system")
     parser.add_argument("--zig-sha256", help="Confirm the CI runner checksum pin")
     args = parser.parse_args()
     machine = platform.machine().lower()
@@ -124,6 +157,8 @@ def main():
         downloads, f"{zig_name}.{suffix}", ZIG_BASE, ZIG[host], ZIG_KEY, args.offline
     )
     unpack(archive, args.tools, zig_name, ZIG[host])
+    if os_name == "windows" or args.console:
+        get_console(downloads, ROOT / "src-tauri" / "console", args.offline)
     print(f"Verified native VT inputs in {args.tools.resolve()}")
 
 
