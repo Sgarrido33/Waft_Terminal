@@ -146,6 +146,12 @@ export const SETTINGS = {
     text: "Claude and Codex sessions from other apps and terminals.",
     words: "external sessions read history claude app codex app found hide",
   },
+  showScratchSessions: {
+    page: "privacy",
+    label: "Show Claude app chats without a folder",
+    text: "Those in scratch folders, under No project. When off, only the search finds them.",
+    words: "scratch sessions quick chats claude app no project hide clutter",
+  },
   "privacy.reads": {
     page: "privacy",
     label: "What Waft reads for this",

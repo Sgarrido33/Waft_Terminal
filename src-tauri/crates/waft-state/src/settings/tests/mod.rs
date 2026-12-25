@@ -21,7 +21,7 @@ fn defaults_match_current_webview_preferences() {
     let mut actual = object(to_value(&defaults).unwrap());
     assert_eq!(actual.remove("schemaVersion"), Some(json!(SCHEMA_VERSION)));
     assert_eq!(actual, expected);
-    assert_eq!(Settings::KEYS.len(), 52);
+    assert_eq!(Settings::KEYS.len(), 53);
     assert_eq!(actual.len(), Settings::KEYS.len());
     assert_eq!(Settings::from_store(Map::new()), defaults);
 }
@@ -63,6 +63,7 @@ fn current_store_round_trips_flat_with_unknown_keys() {
     assert!(settings.window_vibrancy);
     assert!(!settings.show_hidden);
     assert!(!settings.show_external_sessions);
+    assert!(!settings.show_scratch_sessions);
     assert!(!settings.claude_usage_limits);
     assert_eq!(settings.welcome, Welcome::Seen);
     raw.insert("schemaVersion".into(), json!(SCHEMA_VERSION));

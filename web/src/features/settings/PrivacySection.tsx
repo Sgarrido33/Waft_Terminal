@@ -10,9 +10,10 @@ export function PrivacySection() {
       />
       <SettingGroup title="Sessions">
         <ToggleRow field="showExternalSessions" />
+        <ToggleRow field="showScratchSessions" />
         <FactRow
           setting="privacy.reads"
-          description="Title, folder, branch and time of each session, while the Agents list is open. It stays on this computer."
+          description="Title or first message, folder, branch and time of each session, while the Agents list is open. It stays on this computer."
         />
       </SettingGroup>
       <SettingGroup title="Network">

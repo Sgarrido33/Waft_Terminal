@@ -27,6 +27,12 @@ export type {
   FoundSessions_Serialize as FoundSessions,
 } from "@/core/commands";
 
+/** Its file is Claude's, and nothing has it open. The engine checks again. */
+export const deletable = (row?: FoundSession_Serialize) =>
+  row?.provider === "claude" &&
+  row.presence === "saved" &&
+  (!row.unavailable || row.unavailable === "folderGone");
+
 let watchers = 0;
 
 export const foundSessions = {
@@ -38,4 +44,5 @@ export const foundSessions = {
   search: commands.agentSessionsSearch,
   moreFor: commands.agentSessionsMoreFor,
   open: commands.agentSessionOpen,
+  delete: commands.agentSessionsDelete,
 };

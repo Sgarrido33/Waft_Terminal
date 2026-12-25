@@ -15,6 +15,7 @@
   "editorWordWrapColumn": 80,
   "showHidden": false,
   "showExternalSessions": false,
+  "showScratchSessions": false,
   "hiddenSessions": {
     "claude:an-id": 1766500000000.0
   },

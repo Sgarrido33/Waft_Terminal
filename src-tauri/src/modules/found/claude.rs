@@ -38,6 +38,48 @@ fn sources<'de, D: serde::Deserializer<'de>>(from: D) -> Result<Vec<Source>, D::
     Ok(serde_json::from_value(value).unwrap_or_default())
 }
 
+/// What the person wrote, unless a tool or Claude itself did.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Prompt {
+    #[serde(default)]
+    is_meta: bool,
+    #[serde(default)]
+    is_sidechain: bool,
+    #[serde(default)]
+    is_compact_summary: bool,
+    message: serde_json::Value,
+}
+
+const PROMPT: usize = 80;
+
+impl Prompt {
+    fn read(line: &[u8]) -> Option<String> {
+        let prompt = serde_json::from_slice::<Self>(line).ok()?;
+        if prompt.is_meta || prompt.is_sidechain || prompt.is_compact_summary {
+            return None;
+        }
+        let content = &prompt.message["content"];
+        let blocks = content.as_array().map(Vec::as_slice).unwrap_or_default();
+        content
+            .as_str()
+            .into_iter()
+            .chain(blocks.iter().filter_map(|block| block["text"].as_str()))
+            .find_map(|text| {
+                // Commands and what an app adds come in tags.
+                let text = text.trim();
+                if text.is_empty() || text.starts_with(['<', '[', '/']) {
+                    return None;
+                }
+                let words = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                Some(match words.char_indices().nth(PROMPT) {
+                    Some((end, _)) => format!("{}…", words[..end].trim_end()),
+                    None => words,
+                })
+            })
+    }
+}
+
 // Parsed apart from `Record`: an odd shape here must not cost the title.
 #[derive(Deserialize)]
 struct Answer {
@@ -67,6 +109,9 @@ struct Transcript {
     source: Option<String>,
     /// The last writer was `claude -p`: a script, not a conversation.
     scripted: bool,
+    /// The last writer was the Claude app.
+    app: bool,
+    prompt: Option<String>,
     custom: Option<String>,
     ai: Option<String>,
     cwd: Option<String>,
@@ -141,6 +186,7 @@ impl Transcript {
                     self.answered = true;
                     self.measure(line);
                 }
+                "user" if self.prompt.is_none() => self.prompt = Prompt::read(line),
                 "system" if r.subtype.as_deref() == Some("compact_boundary") => {
                     self.context = Some(None);
                 }
@@ -154,6 +200,7 @@ impl Transcript {
             }
             if let Some(entrypoint) = r.entrypoint {
                 self.scripted = entrypoint == "sdk-cli";
+                self.app = entrypoint == "claude-desktop";
             }
             if self.cwd.is_none() {
                 self.cwd = r.cwd;
@@ -316,6 +363,36 @@ pub(super) struct Claude {
     listed: Option<Vec<Live>>,
 }
 
+/// The conversation, and the folder beside it with what its workers did. The
+/// copies that one row stands for go together, or an older one would show up.
+pub(super) fn files(home: &Path, row: &FoundSession) -> Vec<PathBuf> {
+    let ids: Vec<_> = row
+        .joined
+        .iter()
+        .filter_map(|key| key.strip_prefix("claude:"))
+        .chain([row.session_id.as_str()])
+        .filter(|id| valid_thread_id(id))
+        .collect();
+    let mut found = Vec::new();
+    for dir in entries(&home.join("projects")) {
+        if !dir.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+            continue;
+        }
+        for id in &ids {
+            let file = dir.join(format!("{id}.jsonl"));
+            if !file.symlink_metadata().is_ok_and(|m| m.is_file()) {
+                continue;
+            }
+            found.push(file);
+            let folder = dir.join(id);
+            if folder.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+                found.push(folder);
+            }
+        }
+    }
+    found
+}
+
 fn encoded(path: &Path) -> String {
     super::super::fs::to_canon(path)
         .chars()
@@ -388,10 +465,15 @@ impl Claude {
         row.name = row
             .title(record.custom.as_deref())
             .or_else(|| row.title(record.ai.as_deref()));
+        let named = row.name.is_some();
+        if !named {
+            row.name = row.title(record.prompt.as_deref());
+        }
+        row.prompted = !named && row.name.is_some();
+        row.claude_app = record.app;
         row.recorded_branch(record.branch);
         // Neither is worth a line in the history unless someone named it.
-        row.unanswered =
-            (!record.answered && !record.incomplete) || (record.scripted && row.name.is_none());
+        row.unanswered = (!record.answered && !record.incomplete) || (record.scripted && !named);
         row.last_active_at = record.last.unwrap_or_else(|| millis(modified));
         row.started_at = record.first.unwrap_or(row.last_active_at);
         // From the cache, not the row: a row for an aliased folder is rebuilt.
@@ -429,8 +511,12 @@ impl Claude {
                 }
                 if let Some(current) = scan.rows.get_mut(&row.key) {
                     current.measured_as(&row);
-                    if row.name.is_some() || current.presence == FoundPresence::Saved {
+                    if (row.name.is_some() && !row.prompted)
+                        || current.name.is_none()
+                        || current.presence == FoundPresence::Saved
+                    {
                         current.name = row.name;
+                        current.prompted = row.prompted;
                     }
                     current.last_active_at = current.last_active_at.max(row.last_active_at);
                     if current.presence == FoundPresence::Saved {
@@ -533,6 +619,8 @@ impl Claude {
                     continue;
                 }
                 row.name = saved.name.clone();
+                row.prompted = saved.prompted;
+                row.claude_app = saved.claude_app;
                 row.last_active_at = saved.last_active_at;
                 row.measured_as(saved);
             }
@@ -578,6 +666,8 @@ impl Claude {
                     continue;
                 }
                 row.name = saved.name.clone();
+                row.prompted = saved.prompted;
+                row.claude_app = saved.claude_app;
                 row.last_active_at = saved.last_active_at;
                 row.measured_as(saved);
             }
@@ -612,6 +702,79 @@ mod tests {
     use super::*;
     use std::io::Write;
     const ID: &str = "11111111-2222-4333-a444-555555555555";
+
+    #[test]
+    fn a_session_without_a_title_goes_by_its_first_message() {
+        let dir = tempfile::tempdir().unwrap();
+        let project = Project::new(dir.path()).unwrap();
+        let path = dir.path().join(format!("{ID}.jsonl"));
+        let cwd = dir.path().to_str().unwrap();
+        let user = |content: serde_json::Value| serde_json::json!({"type":"user","cwd":cwd,"message":{"content":content}});
+        let write = |lines: &[serde_json::Value]| {
+            let text: String = lines.iter().map(|line| format!("{line}\n")).collect();
+            fs::write(&path, text).unwrap();
+            Claude::default().file(&path, &project, None).unwrap()
+        };
+        let answer = serde_json::json!({"type":"assistant","entrypoint":"claude-desktop"});
+        let meta = serde_json::json!({"type":"user","isMeta":true,"message":{"content":"Caveat"}});
+        let command = user("<command-name>/model</command-name>".into());
+        let asked = user(serde_json::json!([
+            {"type":"tool_result","content":"x"},
+            {"type":"text","text":"How do I\n  test  a lab?"},
+        ]));
+        let row = write(&[meta, command.clone(), asked.clone(), answer.clone()]);
+        assert_eq!(row.name.as_deref(), Some("How do I test a lab?"));
+        assert!(row.prompted && row.claude_app && row.eligible());
+        let title = serde_json::json!({"type":"ai-title","aiTitle":"Labs"});
+        let row = write(&[asked, answer.clone(), title]);
+        assert_eq!(row.name.as_deref(), Some("Labs"));
+        assert!(!row.prompted);
+        let long = write(&[user("ñ".repeat(200).into()), answer.clone()]);
+        assert_eq!(long.name.unwrap().chars().count(), PROMPT + 1);
+        assert_eq!(write(&[command, answer]).name, None);
+        let script = serde_json::json!({"type":"assistant","entrypoint":"sdk-cli"});
+        assert!(!write(&[user("Nightly".into()), script]).eligible());
+    }
+
+    #[test]
+    fn deleting_takes_the_conversation_and_its_copies_and_nothing_else() {
+        let home = tempfile::tempdir().unwrap();
+        let project = Project::new(home.path()).unwrap();
+        let store = home.path().join("projects/one");
+        let other = "21111111-2222-4333-a444-555555555555";
+        let copy = "31111111-2222-4333-a444-555555555555";
+        fs::create_dir_all(store.join(ID)).unwrap();
+        fs::create_dir_all(store.join(other)).unwrap();
+        fs::create_dir_all(store.join("memory")).unwrap();
+        for id in [ID, other, copy] {
+            fs::write(store.join(format!("{id}.jsonl")), "{}").unwrap();
+        }
+        let mut row = project
+            .row("claude", ID, home.path().to_str().unwrap())
+            .unwrap();
+        row.joined = vec![format!("claude:{copy}"), "claude:../../x".into()];
+        assert_eq!(
+            files(home.path(), &row),
+            [
+                store.join(format!("{copy}.jsonl")),
+                store.join(format!("{ID}.jsonl")),
+                store.join(ID),
+            ]
+        );
+        assert!(row.deletable());
+        row.block(FoundUnavailable::FolderGone);
+        assert!(row.deletable());
+        for reason in [
+            FoundUnavailable::NotVerified,
+            FoundUnavailable::InUseElsewhere,
+        ] {
+            row.block(reason);
+            assert!(!row.deletable(), "it may be open");
+        }
+        row.unavailable = None;
+        row.presence = FoundPresence::Idle;
+        assert!(!row.deletable());
+    }
 
     #[test]
     fn bounded_sparse_transcript_skips_messages_nested_workers_and_torn_tail() {

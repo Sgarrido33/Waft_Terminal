@@ -8,6 +8,7 @@
   "editorTheme": "auto",
   "editorFontSize": 13,
   "showExternalSessions": true,
+  "showScratchSessions": true,
   "hiddenSessions": {},
   "autostart": false,
   "windowVibrancy": false,

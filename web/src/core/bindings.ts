@@ -51,6 +51,12 @@ export const commands = {
 	agentSessionsSearch: (query: string, options?: InvokeOptions) => __TAURI_INVOKE<FoundSearch_Serialize>("agent_sessions_search", { query }, options),
 	agentSessionsMoreFor: (projectRoot: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("agent_sessions_more_for", { projectRoot }, options),
 	agentSessionOpen: (key: string, options?: InvokeOptions) => __TAURI_INVOKE<number | null>("agent_session_open", { key }, options),
+	/**
+	 *  Moves conversations to the recycle bin and returns the keys of those that
+	 *  went. One that may still be open somewhere stays, and so do the files that
+	 *  were worked on.
+	 */
+	agentSessionsDelete: (keys: string[], options?: InvokeOptions) => __TAURI_INVOKE<string[]>("agent_sessions_delete", { keys }, options),
 	agentReturned: (leaf: number, options?: InvokeOptions) => __TAURI_INVOKE<Returned_Serialize | null>("agent_returned", { leaf }, options),
 	/**
 	 *  For a terminal that is busy with something else. The new tab checks again
@@ -1300,6 +1306,8 @@ export type FoundSession_Deserialize = {
 	provider: string,
 	sessionId: string,
 	name?: string | null,
+	/**  Last written by the Claude app, which keeps a list of its own. */
+	claudeApp: boolean,
 	cwd: string,
 	branch?: string | null,
 	worktree?: string | null,
@@ -1328,6 +1336,8 @@ export type FoundSession_Serialize = {
 	provider: string,
 	sessionId: string,
 	name: string | null,
+	/**  Last written by the Claude app, which keeps a list of its own. */
+	claudeApp: boolean,
 	cwd: string,
 	branch: string | null,
 	worktree: string | null,
@@ -3300,6 +3310,7 @@ export type SettingsPatchFields_Deserialize = {
 	editorTheme?: EditorTheme,
 	editorFontSize?: number,
 	showExternalSessions?: boolean,
+	showScratchSessions?: boolean,
 	hiddenSessions?: { [key in string]: number },
 	autostart?: boolean,
 	restoreWindowState?: boolean,
@@ -3355,6 +3366,7 @@ export type SettingsPatchFields_Serialize = {
 	editorTheme?: EditorTheme,
 	editorFontSize?: number,
 	showExternalSessions?: boolean,
+	showScratchSessions?: boolean,
 	hiddenSessions?: { [key in string]: number },
 	autostart?: boolean,
 	restoreWindowState?: boolean,
@@ -3433,6 +3445,7 @@ export type Settings_Deserialize = {
 	editorTheme: EditorTheme,
 	editorFontSize: number,
 	showExternalSessions: boolean,
+	showScratchSessions: boolean,
 	hiddenSessions: { [key in string]: number | null },
 	autostart: boolean,
 	restoreWindowState: boolean,
@@ -3489,6 +3502,7 @@ export type Settings_Serialize = {
 	editorTheme: EditorTheme,
 	editorFontSize: number,
 	showExternalSessions: boolean,
+	showScratchSessions: boolean,
 	hiddenSessions: { [key in string]: number | null },
 	autostart: boolean,
 	restoreWindowState: boolean,

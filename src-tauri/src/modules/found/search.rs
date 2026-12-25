@@ -38,7 +38,7 @@ fn fold(value: &str) -> String {
 }
 
 // The discovery thread builds this from eligible metadata before pagination.
-// No prompt, transcript, query, result history or disk cache.
+// No transcript, query, result history or disk cache.
 #[derive(Default)]
 pub(super) struct Index(Vec<(FoundSession, String)>);
 

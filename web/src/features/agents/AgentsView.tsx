@@ -26,6 +26,7 @@ import { marked } from "@/features/agents/lib/attention";
 import {
   type FoundSession,
   type FoundTopic,
+  deletable,
   foundRows,
   foundSessions,
 } from "@/features/agents/lib/foundSessions";
@@ -78,11 +79,14 @@ import {
   createSignal,
   type Element as View,
   For,
+  lazy,
+  Loading,
   mapArray,
   onCleanup,
   Show,
   untrack,
 } from "solid-js";
+import type { Doomed } from "./DeleteSessions";
 import { GUARD_MS, want } from "./AgentCard";
 import { AgentMessage, reason } from "./AgentMessage";
 import { PullBadge } from "@/features/github/PullBadge";
@@ -91,10 +95,15 @@ import { ProjectIcon, ProjectPicker, SearchField } from "./ProjectPicker";
 import { TrustHelp } from "./TrustHelp";
 import { busy, type Hidden, isHidden, namesOf, put, split } from "./lib/hidden";
 import { IS_MAC } from "@/core/platform";
+import { toast } from "@/ui/toast";
 import { MenuActions } from "@/ui/menu-items";
 import { type MenuAnchor, MenuPopup } from "@/ui/menu-popup";
 import "./mark.css";
 import "./agents.css";
+
+const DeleteSessions = lazy(() => import("./DeleteSessions"), {
+  export: "DeleteSessions",
+});
 
 // Kept outside the view, like the drafts: what is open survives a look at Files.
 const [opened, setOpened] = createSignal<Readonly<Record<string, boolean>>>({});
@@ -136,6 +145,7 @@ const STARTED = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
 });
 const REST_MS = 4000;
+const DELETE_KEY = IS_MAC ? "⌫" : "Del";
 const flat = (nodes: readonly AgentNode[]): AgentNode[] =>
   nodes.flatMap((node) => [node, ...flat(node.kids)]);
 const same = (a: unknown, b: unknown) =>
@@ -169,7 +179,12 @@ function Fold(props: {
   open: boolean | undefined;
   fresh?: boolean;
   onToggle(open: boolean): void;
-  onHide?: () => void;
+  /** What can be done with all of them. */
+  action?: {
+    label: string;
+    icon: ComponentProps<typeof Icon>["icon"];
+    run(): void;
+  };
 }) {
   return (
     <div class="agent-head" data-mark={props.fresh ? "unread" : ""}>
@@ -183,7 +198,7 @@ function Fold(props: {
         onKeyDown={(event) => {
           if (!/^(Backspace|Delete)$/.test(event.key)) return;
           event.preventDefault();
-          props.onHide?.();
+          props.action?.run();
         }}
       >
         <Icon
@@ -197,14 +212,16 @@ function Fold(props: {
           <i />
         </span>
       </button>
-      <Show when={props.onHide}>
-        <span class="agent-actions">
-          <Action
-            label="Hide"
-            icon={ViewOffSlashIcon}
-            onClick={() => props.onHide?.()}
-          />
-        </span>
+      <Show when={props.action}>
+        {(action) => (
+          <span class="agent-actions">
+            <Action
+              label={action().label}
+              icon={action().icon}
+              onClick={() => action().run()}
+            />
+          </span>
+        )}
       </Show>
     </div>
   );
@@ -528,6 +545,42 @@ export function AgentsView(props: {
       if (index >= 0 && document.activeElement === document.body)
         (stops()[index] ?? stops().at(-1))?.focus();
     });
+  };
+  const canDelete = ({ key }: AgentNode) =>
+    !agents()[key] && deletable(found()[key]);
+  const [doomed, setDoomed] = createSignal<Doomed>();
+  const askDelete = (nodes: AgentNode[]) => {
+    const keys = nodes.filter(canDelete).map(({ key }) => key);
+    if (keys.length)
+      setDoomed({
+        keys,
+        name: keys.length === 1 ? describe(keys[0], known())?.name : undefined,
+        inApp: keys.filter((key) => found()[key]?.claudeApp).length,
+      });
+  };
+  const deleteSessions = async () => {
+    const keys = doomed()?.keys ?? [];
+    let gone = 0;
+    try {
+      gone = (await foundSessions.delete(keys)).length;
+    } catch (error) {
+      console.error("Could not delete sessions", error);
+    }
+    setDoomed(undefined);
+    const left = keys.length - gone;
+    if (left)
+      toast.error(
+        left === 1
+          ? "One conversation was not deleted"
+          : `${left} conversations were not deleted`,
+        { description: "It may be open somewhere. Close it and try again." },
+      );
+    else
+      toast.success(
+        gone === 1
+          ? "Conversation moved to the Recycle Bin"
+          : `${gone} conversations moved to the Recycle Bin`,
+      );
   };
   const seen = (key: string) => {
     const line = marks().fresh.get(key);
@@ -947,6 +1000,7 @@ export function AgentsView(props: {
       if (away) reveal(item()?.project ?? "");
       hide([row.node], !away);
     };
+    const doomable = () => isAway() && canDelete(row.node);
     const home = () => projectName(item()?.project ?? "");
     const actions = (): RowAction[] => {
       const own = agent();
@@ -1014,8 +1068,15 @@ export function AgentsView(props: {
         all.push({
           label: isAway() ? `Show in ${home()}` : "Hide",
           icon: isAway() ? ViewIcon : ViewOffSlashIcon,
-          shortcut: IS_MAC ? "⌫" : "Del",
+          shortcut: doomable() ? undefined : DELETE_KEY,
           select: hideRow,
+        });
+      if (doomable())
+        all.push({
+          label: "Delete",
+          icon: Delete02Icon,
+          shortcut: DELETE_KEY,
+          select: () => askDelete([row.node]),
         });
       return all;
     };
@@ -1121,7 +1182,8 @@ export function AgentsView(props: {
                   onClick={select}
                   onContextMenu={(event) => openMenu(event, event.clientY)}
                   onKeyDown={(event) => {
-                    if (/^(Backspace|Delete)$/.test(event.key)) hideRow();
+                    if (/^(Backspace|Delete)$/.test(event.key))
+                      doomable() ? askDelete([row.node]) : hideRow();
                     else if (
                       event.key === "ContextMenu" ||
                       (event.key === "F10" && event.shiftKey)
@@ -1325,9 +1387,13 @@ export function AgentsView(props: {
                   open={isOpen(fold)}
                   fresh={folded().some(({ key }) => fresh().has(key))}
                   onToggle={(open) => toggle(fold, open)}
-                  onHide={
+                  action={
                     folded().some(hideable)
-                      ? () => hide(folded().filter(hideable), true)
+                      ? {
+                          label: "Hide",
+                          icon: ViewOffSlashIcon,
+                          run: () => hide(folded().filter(hideable), true),
+                        }
                       : undefined
                   }
                 />
@@ -1698,6 +1764,15 @@ export function AgentsView(props: {
                 text="Hidden"
                 open={isOpen("hidden")}
                 onToggle={(open) => toggle("hidden", open)}
+                action={
+                  hiddenRows().some(canDelete)
+                    ? {
+                        label: "Delete hidden conversations",
+                        icon: Delete02Icon,
+                        run: () => askDelete(hiddenRows()),
+                      }
+                    : undefined
+                }
               />
               <Show when={isOpen("hidden")}>
                 <ul>{each(hiddenRows, 0, true, false, true)}</ul>
@@ -1759,6 +1834,17 @@ export function AgentsView(props: {
           </Show>
         </Show>
       </div>
+      <Show when={doomed()}>
+        {(sessions) => (
+          <Loading>
+            <DeleteSessions
+              sessions={sessions()}
+              onCancel={() => setDoomed(undefined)}
+              onConfirm={deleteSessions}
+            />
+          </Loading>
+        )}
+      </Show>
       <MenuPopup anchor={menu()?.anchor} onClose={() => setMenu(undefined)}>
         {() => <MenuActions actions={() => menu()?.actions() ?? []} />}
       </MenuPopup>

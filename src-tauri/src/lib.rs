@@ -277,6 +277,7 @@ command_group!(
         modules::found::agent_sessions_search,
         modules::found::agent_sessions_more_for,
         modules::found::agent_session_open,
+        modules::found::agent_sessions_delete,
         modules::found::returned::agent_returned,
         modules::found::returned::agent_returned_open,
         modules::found::returned::agent_returned_forget,

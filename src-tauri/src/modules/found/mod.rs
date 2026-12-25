@@ -87,6 +87,12 @@ pub struct FoundSession {
     provider: String,
     session_id: String,
     name: Option<String>,
+    /// The name is only how the conversation began.
+    #[serde(skip)]
+    #[specta(skip)]
+    prompted: bool,
+    /// Last written by the Claude app, which keeps a list of its own.
+    claude_app: bool,
     cwd: String,
     branch: Option<String>,
     #[serde(skip)]
@@ -184,6 +190,14 @@ impl FoundSession {
         self.model.clone_from(&other.model);
         self.effort.clone_from(&other.effort);
         self.context = other.context;
+    }
+
+    /// Codex keeps its sessions in a database, so only Claude's are files.
+    fn deletable(&self) -> bool {
+        self.provider == "claude"
+            && self.presence == FoundPresence::Saved
+            && self.live_process_count == 0
+            && matches!(self.unavailable, None | Some(FoundUnavailable::FolderGone))
     }
 
     fn eligible(&self) -> bool {
@@ -574,7 +588,7 @@ fn runtime() -> Result<tokio::runtime::Runtime, String> {
         .map_err(|_| UNAVAILABLE.into())
 }
 
-fn current(app: &AppHandle, key: &str) -> Result<FoundSession, String> {
+fn rescan(app: &AppHandle) -> Result<Scan, String> {
     if !enabled(app) {
         return Err(UNAVAILABLE.into());
     }
@@ -586,7 +600,12 @@ fn current(app: &AppHandle, key: &str) -> Result<FoundSession, String> {
     }
     scan.match_panes(app);
     scan.reconcile(app, Some(&project));
-    scan.rows
+    Ok(scan)
+}
+
+fn current(app: &AppHandle, key: &str) -> Result<FoundSession, String> {
+    rescan(app)?
+        .rows
         .remove(key)
         .filter(FoundSession::eligible)
         .ok_or_else(|| UNAVAILABLE.into())
@@ -697,6 +716,43 @@ pub async fn agent_session_open(webview: Webview, key: String) -> Result<Option<
     })
     .await
     .map_err(|_| UNAVAILABLE.to_owned())?
+}
+
+/// Moves conversations to the recycle bin and returns the keys of those that
+/// went. One that may still be open somewhere stays, and so do the files that
+/// were worked on.
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_sessions_delete(
+    webview: Webview,
+    keys: Vec<String>,
+) -> Result<Vec<String>, String> {
+    let app = main_window(&webview)?.clone();
+    super::fs::blocking(move || {
+        let scan = rescan(&app)?;
+        let home = home("CLAUDE_CONFIG_DIR", ".claude").ok_or(UNAVAILABLE)?;
+        let mut gone = Vec::new();
+        let mut removed = Vec::new();
+        for key in keys {
+            let Some(row) = scan.rows.get(&key).filter(|row| row.deletable()) else {
+                continue;
+            };
+            let files = claude::files(&home, row);
+            if files.is_empty() {
+                continue;
+            }
+            match trash::delete_all(&files) {
+                Ok(()) => {
+                    gone.push(key);
+                    removed.extend(files);
+                }
+                Err(error) => log::warn!("could not delete session {key}: {error}"),
+            }
+        }
+        app.state::<StateStream>().found.removed(removed);
+        Ok(gone)
+    })
+    .await
 }
 
 #[cfg(test)]

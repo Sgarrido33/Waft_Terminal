@@ -242,6 +242,15 @@ impl Discovery {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
 
+    /// Not after the usual delay, so what was deleted leaves the list at once.
+    pub(super) fn removed(&self, files: Vec<PathBuf>) {
+        let mut pending = self.pending();
+        pending.files.extend(files);
+        pending.due = Some(Instant::now());
+        drop(pending);
+        self.dirty.notify_one();
+    }
+
     pub(crate) fn wake(&self) {
         self.pending().external = true;
         self.dirty.notify_one();
@@ -528,9 +537,13 @@ impl Discovery {
                 let index = search::Index::build(&projection);
                 let extra = self.lock().extra.clone();
                 let now = millis(SystemTime::now());
-                let hidden = app
+                let (hidden, scratch) = app
                     .state::<SettingsStore>()
-                    .read_settings(|s| s.hidden_sessions.clone());
+                    .read_settings(|s| (s.hidden_sessions.clone(), s.show_scratch_sessions));
+                // The search still finds them.
+                if !scratch {
+                    projection.rows.retain(|_, row| !row.scratch());
+                }
                 let mut snapshot = projection.page(root, limit, &extra, &hidden, now);
                 sources.codex.measure(&mut snapshot, now);
                 self.look(limits);

@@ -27,8 +27,9 @@ pub(super) struct Moves {
 fn join(scan: &mut Scan, from: &str, to: &str) -> FoundSession {
     let old = scan.rows.remove(from).unwrap();
     let current = scan.rows.get_mut(to).unwrap();
-    if current.name.is_none() {
+    if current.name.is_none() || (current.prompted && old.name.is_some() && !old.prompted) {
         current.name.clone_from(&old.name);
+        current.prompted = old.prompted;
     }
     current.started_at = match (current.started_at, old.started_at) {
         (0, n) | (n, 0) => n,

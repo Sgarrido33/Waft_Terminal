@@ -1004,6 +1004,7 @@ it("uses the stronger external process's provider action key and keeps the pane"
       found: {
         "claude:same": {
           key: "claude:same",
+          claudeApp: true,
           provider: "claude",
           sessionId: "same",
           name: "Fixture",

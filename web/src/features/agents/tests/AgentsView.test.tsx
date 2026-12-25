@@ -30,6 +30,7 @@ const native = vi.hoisted(() => ({
   agentSessionsSearch: vi.fn(),
   agentSessionsMoreFor: vi.fn(),
   agentSessionOpen: vi.fn(),
+  agentSessionsDelete: vi.fn(),
   workspaceProjectIcon: vi.fn(),
   settingsUpdate: vi.fn(),
   assetRevoke: vi.fn(),
@@ -2182,7 +2183,7 @@ describe("hiding", () => {
     fireEvent.click(button("Hidden"));
     flush();
     expect(names()).toEqual(["notes", "Hidden", "plan"]);
-    fireEvent.keyDown(row("plan"), { key: "Delete" });
+    fireEvent.click(button(/^Show in/));
     flush();
     expect(names()).toEqual(["plan", "notes"]);
     expect(kept()).toEqual({});
@@ -2229,6 +2230,58 @@ describe("hiding", () => {
     flush();
     expect(names()).toEqual(["plan"]);
     expect(kept()).toEqual({});
+  });
+
+  it("deletes a hidden session only after a question", async () => {
+    native.agentSessionsDelete.mockResolvedValue(["claude:plan"]);
+    view(
+      [],
+      [],
+      {},
+      1,
+      found(
+        saved("plan", { claudeApp: true }),
+        saved("notes"),
+        saved("held", { unavailable: "notVerified", action: "none" }),
+      ),
+    );
+    for (const name of ["plan", "held"]) {
+      expect(
+        within(row(name).parentElement as HTMLElement).queryByRole("button", {
+          name: "Delete",
+        }),
+      ).toBeNull();
+      fireEvent.keyDown(row(name), { key: "Delete" });
+      flush();
+    }
+    if (!names().includes("plan")) fireEvent.click(button("Hidden"));
+    flush();
+    const can = (name: string) =>
+      within(row(name).parentElement as HTMLElement).queryByRole("button", {
+        name: "Delete",
+      });
+    expect(can("held")).toBeNull();
+    fireEvent.keyDown(row("plan"), { key: "Delete" });
+    flush();
+    await screen.findByText('Delete "plan"?');
+    expect(
+      screen.getByText(/Recycle Bin.*files in its folder stay.*Claude app/),
+    ).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    flush();
+    expect(native.agentSessionsDelete).not.toHaveBeenCalled();
+    // The whole group asks only for what can go.
+    fireEvent.click(button("Delete hidden conversations"));
+    flush();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Move to Recycle Bin" }),
+    );
+    expect(native.agentSessionsDelete).toHaveBeenCalledExactlyOnceWith([
+      "claude:plan",
+    ]);
+    await vi.waitFor(() =>
+      expect(screen.queryByText('Delete "plan"?')).toBeNull(),
+    );
   });
 
   it("offers it only where it would last", () => {

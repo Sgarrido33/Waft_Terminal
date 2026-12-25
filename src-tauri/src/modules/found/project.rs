@@ -354,6 +354,8 @@ impl Project {
             session_id: id.into(),
             cwd,
             name: None,
+            prompted: false,
+            claude_app: false,
             checkout_branch: branch,
             branch: None,
             unanswered: false,
@@ -388,6 +390,11 @@ pub(super) fn entries(dir: &Path) -> impl Iterator<Item = PathBuf> {
 }
 
 impl FoundSession {
+    /// A chat that the Claude app started without a folder.
+    pub(super) fn scratch(&self) -> bool {
+        self.cwd.split(['/', '\\']).any(scratch_folder)
+    }
+
     pub(super) fn title(&self, value: Option<&str>) -> Option<String> {
         let value = value?.trim();
         let folder = Path::new(&self.cwd).file_name()?.to_str()?;
@@ -607,6 +614,23 @@ mod chat_tests {
         let roots: Vec<_> = scan.rows.values().map(|r| &r.project_root).collect();
         assert!(roots[0].is_none());
         assert!(roots[1].as_deref().unwrap().ends_with("/clone"));
+    }
+    #[test]
+    fn a_scratch_chat_is_known_by_its_folder() {
+        let project = Project::new(Path::new("/")).unwrap();
+        let id = "11111111-2222-4333-a444-555555555555";
+        for (cwd, scratch) in [
+            ("/gone/scratch-2026-01-02-3f9a1c", true),
+            ("/gone/scratch-2026-01-02-3f9a1c/notes", true),
+            ("/gone/app", false),
+        ] {
+            let mut row = project.candidate("claude", id, "/gone").unwrap();
+            row.cwd = cwd.into();
+            assert_eq!(row.scratch(), scratch, "{cwd}");
+        }
+        let mut row = project.candidate("claude", id, "/gone").unwrap();
+        row.cwd = r"C:\Users\a\scratch-workspaces\scratch-2026-01-02-3f9a1c".into();
+        assert!(row.scratch());
     }
     #[test]
     fn git_wins_even_inside_temporary_storage() {

@@ -165,6 +165,8 @@ settings! {
     editor_font_size: i32 = 13 => "editorFontSize",
         patch = integer::<8, 32>, disk = clamp_integer::<8, 32>;
     show_external_sessions: bool = true => "showExternalSessions";
+    // Chats of the Claude app without a folder, which work in `scratch-…`.
+    show_scratch_sessions: bool = true => "showScratchSessions";
     // Sessions put away in the agents list, by provider key, and when.
     hidden_sessions: BTreeMap<String, f64> = BTreeMap::new() => "hiddenSessions",
         disk = load_dictionary, wire = BTreeMap<String, specta_typescript::Number>;
