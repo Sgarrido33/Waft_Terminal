@@ -28,7 +28,7 @@ it("loads native subfolders for the active workspace and keeps the path topic au
       diagnostics={{ errors: 1, warnings: 2 }}
     />
   ));
-  expect(await view.findByText("Private: hidden from AI")).toBeDefined();
+  expect(await view.findByText("Private")).toBeDefined();
   expect(view.getByText("1")).toBeDefined();
   expect(view.getByText("2")).toBeDefined();
   expect(native.listSubdirs).not.toHaveBeenCalled();
@@ -57,7 +57,7 @@ it("loads native subfolders for the active workspace and keeps the path topic au
   setPrivateActive(false);
   flush();
   expect(view.getByRole("button", { name: "src" })).toBeDefined();
-  expect(view.queryByText("Private: hidden from AI")).toBeNull();
+  expect(view.queryByText("Private")).toBeNull();
 });
 
 it("queries WSL distros on demand and routes workspace selection through the supplied action", async () => {

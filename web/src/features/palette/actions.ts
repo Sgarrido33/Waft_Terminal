@@ -96,7 +96,7 @@ const catalogue: Entry[] = [
     id: "tab.newPrivate",
     title: "New private terminal",
     group: "Tabs",
-    keywords: ["privacy", "private", "incognito", "hidden from ai"],
+    keywords: ["privacy", "private", "incognito", "not saved"],
     icon: IncognitoIcon,
     shortcutId: "tab.newPrivate",
   },
