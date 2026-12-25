@@ -41,6 +41,7 @@ pub(in crate::modules::pty) struct NativeModel {
     render: RenderBridge,
     size: (u16, u16),
     held_until: Option<Instant>,
+    cursor_hidden_at: Option<Instant>,
     events: VecDeque<(usize, Value)>,
     event_start: u64,
     event_delivery: Option<(u64, usize)>,
@@ -73,6 +74,7 @@ impl NativeModel {
             render: RenderBridge::new().map_err(error)?,
             size: (cols, rows),
             held_until: None,
+            cursor_hidden_at: None,
             events: VecDeque::new(),
             event_start: 1,
             event_delivery: None,
@@ -141,6 +143,13 @@ impl NativeModel {
         let now = Instant::now();
         let was_held = self.held_until.is_some();
         let replies = self.take_effects(output, now);
+        // Before the change is announced, or the hub could draw it too soon.
+        if self.terminal.mode(25, false).unwrap_or(true) {
+            self.cursor_hidden_at = None;
+        } else {
+            self.cursor_hidden_at.get_or_insert(now);
+        }
+        output.native_cursor(self.cursor_hidden_at);
         if was_held || self.held_until.is_some() {
             self.dirty(output, now);
         } else {

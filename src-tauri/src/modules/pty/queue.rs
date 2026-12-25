@@ -27,6 +27,8 @@ const ECHO_FRAMES: u8 = 3;
 /// text that scrolls by faster.
 const STREAM_AFTER: Duration = Duration::from_secs(1);
 const STREAM_FRAME: Duration = Duration::from_millis(33);
+/// How long a frame waits for a program that hid the cursor to show it again.
+const REPAINT_HOLD: Duration = Duration::from_millis(16);
 const STREAM_PAUSE: Duration = Duration::from_millis(100);
 
 struct QueueState {
@@ -55,6 +57,7 @@ struct NativeOutput {
     visible: bool,
     dirty_at: Option<Instant>,
     coalesce_bytes: usize,
+    cursor_hidden_at: Option<Instant>,
     signaled: bool,
     reset: Option<u64>,
     #[cfg(feature = "native-vt")]
@@ -117,6 +120,7 @@ impl QueueState {
             full: true,
             generation: native.generation.wrapping_add(1),
             actual_ack: native.actual_ack,
+            cursor_hidden_at: native.cursor_hidden_at,
             ..NativeOutput::default()
         };
     }
@@ -318,6 +322,22 @@ impl OutputQueue {
         self.schedule_native(at, bytes);
     }
 
+    /// `hidden_at` is when the program last hid the cursor, if it still is
+    /// hidden. PSReadLine hides it some 9 ms before it writes the letter, and a
+    /// frame drawn between the two only delays the one that shows the letter.
+    #[cfg(feature = "native-vt")]
+    pub fn native_cursor(&self, hidden_at: Option<Instant>) {
+        let mut state = self.lock();
+        let native = state.native.as_mut().expect("native output");
+        let shown = native.cursor_hidden_at.is_some() && hidden_at.is_none();
+        native.cursor_hidden_at = hidden_at;
+        let waiting = shown && native.visible && native.dirty_at.is_some();
+        drop(state);
+        if waiting {
+            self.poke();
+        }
+    }
+
     #[cfg(feature = "native-vt")]
     fn schedule_native(&self, at: Instant, bytes: usize) {
         let mut state = self.lock();
@@ -396,12 +416,21 @@ impl OutputQueue {
             return NativeStep::Idle;
         };
         if native.coalesce_bytes != 0 {
+            // Counted from the first change not yet drawn, so a program that
+            // hides the cursor again and again cannot hold a frame for longer.
+            let repainted = native
+                .cursor_hidden_at
+                .filter(|_| native.coalesce_bytes < IMMEDIATE_BYTES)
+                .map(|hidden| hidden.min(due) + REPAINT_HOLD);
             let gap = last_sent_at
                 .filter(|_| !echo)
                 .map(|sent| due.saturating_duration_since(sent));
             due += coalesce_delay(class, gap, native.coalesce_bytes);
             if let Some(sent) = last_sent_at.filter(|_| streaming) {
                 due = due.max(sent + STREAM_FRAME);
+            }
+            if let Some(repainted) = repainted {
+                due = due.max(repainted);
             }
         }
         if native.signaled || pending != 0 {
