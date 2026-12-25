@@ -3,14 +3,17 @@ import { readAddress, sshCommand } from "@/features/servers/sshCommand";
 import { commands, type SshServer } from "@/core/commands";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 vi.mock("@/core/commands", () => ({
   commands: { sshHosts: vi.fn(), settingsUpdate: vi.fn() },
 }));
 
+beforeAll(() => import("@/ui/dialog-surface"));
 afterEach(() => {
   cleanup();
+  // A closed dialog stays for a moment to fade out.
+  document.body.replaceChildren();
   vi.clearAllMocks();
 });
 

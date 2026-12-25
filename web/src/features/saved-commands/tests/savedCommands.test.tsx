@@ -5,7 +5,7 @@ import { commandParts, fillCommand } from "@/features/saved-commands/parts";
 import SavedCommands from "@/features/saved-commands/SavedCommands";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 const said = vi.hoisted(() => ({
   message: vi.fn(),
@@ -15,8 +15,11 @@ const said = vi.hoisted(() => ({
 vi.mock("@/ui/toast", () => ({ toast: said }));
 vi.mock("@/core/commands", () => ({ commands: { settingsUpdate: vi.fn() } }));
 
+beforeAll(() => import("@/ui/dialog-surface"));
 afterEach(() => {
   cleanup();
+  // A closed dialog stays for a moment to fade out.
+  document.body.replaceChildren();
   vi.clearAllMocks();
 });
 
