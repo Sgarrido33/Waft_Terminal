@@ -1,16 +1,24 @@
 mod index;
 mod parse;
 
-use index::HistoryIndex;
+use index::{HistoryIndex, Shells, ANY, POSIX, POWERSHELL};
 use parse::{dated, demetafy, parse_bash, parse_fish, parse_powershell, parse_zsh};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+struct Loaded {
+    index: HistoryIndex,
+    /// When each history file was saved, as it was read.
+    saved: [Option<SystemTime>; SOURCES],
+    /// What ran in block tabs since the start, which may be in no file yet.
+    recorded: Vec<(String, i64, Shells)>,
+}
+
 #[derive(Default)]
 struct Inner {
-    index: Mutex<Option<HistoryIndex>>,
+    index: Mutex<Option<Loaded>>,
     /// Flips once the (slow) first build has finished; later calls are cheap
     /// enough to answer without leaving the async worker.
     ready: AtomicBool,
@@ -29,37 +37,76 @@ fn now() -> i64 {
 }
 
 type Parser = fn(&[u8]) -> Vec<(String, i64)>;
+const SOURCES: usize = 4;
 
 fn text(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
 
-fn read_histories() -> Vec<(String, i64)> {
+fn sources() -> [(Option<PathBuf>, Shells, Parser); SOURCES] {
     let home = dirs::home_dir();
-    let sources: [(Option<PathBuf>, Parser); 4] = [
-        (zsh_histfile(home.as_ref()), |b| {
+    [
+        (zsh_histfile(home.as_ref()), POSIX, |b| {
             parse_zsh(&text(&demetafy(b)))
         }),
-        (home.as_ref().map(|h| h.join(".bash_history")), |b| {
+        (home.as_ref().map(|h| h.join(".bash_history")), POSIX, |b| {
             parse_bash(&text(b))
         }),
-        (fish_histfile(home.as_ref()), |b| parse_fish(&text(b))),
-        (powershell_histfile(), |b| parse_powershell(&text(b))),
-    ];
-    let mut all = Vec::new();
-    for (path, parse) in sources {
-        let Some(path) = path else { continue };
-        let Ok(bytes) = std::fs::read(&path) else {
-            continue;
-        };
-        let saved = std::fs::metadata(&path)
-            .and_then(|file| file.modified())
-            .ok()
-            .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
-            .map_or(0, |time| time.as_secs() as i64);
-        all.extend(dated(parse(&bytes), saved));
+        (fish_histfile(home.as_ref()), POSIX, |b| {
+            parse_fish(&text(b))
+        }),
+        (powershell_histfile(), POWERSHELL, |b| {
+            parse_powershell(&text(b))
+        }),
+    ]
+}
+
+fn saved_at(path: &Option<PathBuf>) -> Option<SystemTime> {
+    std::fs::metadata(path.as_ref()?).ok()?.modified().ok()
+}
+
+impl Loaded {
+    fn read(recorded: Vec<(String, i64, Shells)>) -> Self {
+        let mut all = recorded.clone();
+        let saved = sources().map(|(path, shells, parse)| {
+            let saved = saved_at(&path)?;
+            let bytes = std::fs::read(path?).ok()?;
+            let at = saved
+                .duration_since(UNIX_EPOCH)
+                .map_or(0, |time| time.as_secs() as i64);
+            all.extend(
+                dated(parse(&bytes), at)
+                    .into_iter()
+                    .map(|(command, time)| (command, time, shells)),
+            );
+            Some(saved)
+        });
+        Self {
+            index: HistoryIndex::build(all),
+            saved,
+            recorded,
+        }
     }
-    all
+
+    /// Other terminals, and other programs, add to the same files.
+    fn refresh(&mut self) {
+        if sources().map(|(path, ..)| saved_at(&path)) != self.saved {
+            *self = Self::read(std::mem::take(&mut self.recorded));
+        }
+    }
+}
+
+/// Without a shell that is known, everything.
+fn shells(program: Option<&str>) -> Shells {
+    let name = program
+        .and_then(|p| p.rsplit(['/', '\\']).next())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    match name.trim_end_matches(".exe") {
+        "powershell" | "pwsh" => POWERSHELL,
+        "bash" | "zsh" | "sh" | "fish" => POSIX,
+        _ => ANY,
+    }
 }
 
 /// Where PSReadLine keeps the history that Windows PowerShell and PowerShell 7
@@ -150,14 +197,18 @@ fn is_executable(entry: &std::fs::DirEntry) -> bool {
 
 impl HistoryState {
     pub(crate) fn list(&self, query: &str, limit: usize) -> Vec<String> {
-        self.with_index(|i| i.list(query, limit))
+        self.with_index(|i| i.list(query, limit, ANY))
     }
 
-    fn with_index<T>(&self, f: impl FnOnce(&mut HistoryIndex) -> T) -> T {
+    fn with_loaded<T>(&self, f: impl FnOnce(&mut Loaded) -> T) -> T {
         let mut guard = self.0.index.lock().unwrap_or_else(|e| e.into_inner());
-        let index = guard.get_or_insert_with(|| HistoryIndex::build(read_histories()));
+        let loaded = guard.get_or_insert_with(|| Loaded::read(Vec::new()));
         self.0.ready.store(true, Ordering::Release);
-        f(index)
+        f(loaded)
+    }
+
+    fn with_index<T>(&self, f: impl FnOnce(&HistoryIndex) -> T) -> T {
+        self.with_loaded(|loaded| f(&loaded.index))
     }
 
     fn path_commands(&self) -> &[String] {
@@ -191,9 +242,10 @@ where
 pub async fn history_suggest(
     state: tauri::State<'_, HistoryState>,
     line: String,
+    shell: Option<String>,
 ) -> Result<Option<String>, String> {
     Ok(run(state.inner(), false, move |s| {
-        s.with_index(|i| i.suggest(&line))
+        s.with_index(|i| i.suggest(&line, shells(shell.as_deref())))
     })
     .await
     .flatten())
@@ -222,12 +274,22 @@ pub async fn history_list(
     state: tauri::State<'_, HistoryState>,
     query: String,
     limit: Option<usize>,
+    shell: Option<String>,
 ) -> Result<Vec<String>, String> {
-    Ok(run(state.inner(), false, move |s| {
-        s.list(&query, limit.unwrap_or(200))
+    // It may read the files again, so it never runs on the async worker.
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        state.with_loaded(|loaded| {
+            // The list opens with an empty query.
+            if query.is_empty() {
+                loaded.refresh();
+            }
+            let shells = shells(shell.as_deref());
+            loaded.index.list(&query, limit.unwrap_or(200), shells)
+        })
     })
     .await
-    .unwrap_or_default())
+    .map_err(|e| e.to_string())
 }
 
 // Called on every accepted command so in-memory history stays hot without a
@@ -238,9 +300,16 @@ pub async fn history_list(
 pub async fn history_record(
     state: tauri::State<'_, HistoryState>,
     command: String,
+    shell: Option<String>,
 ) -> Result<(), String> {
     run(state.inner(), false, move |s| {
-        s.with_index(|i| i.record(&command, now()))
+        s.with_loaded(|loaded| {
+            let (time, shells) = (now(), shells(shell.as_deref()));
+            loaded.index.record(&command, time, shells);
+            loaded
+                .recorded
+                .push((command.trim().to_owned(), time, shells));
+        })
     })
     .await;
     Ok(())
@@ -249,6 +318,19 @@ pub async fn history_record(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shell_is_known_by_its_program() {
+        assert_eq!(
+            shells(Some(r"C:\Program Files\PowerShell\7\pwsh.EXE")),
+            POWERSHELL
+        );
+        assert_eq!(shells(Some("powershell.exe")), POWERSHELL);
+        assert_eq!(shells(Some(r"C:\Program Files\Git\bin\bash.exe")), POSIX);
+        assert_eq!(shells(Some("/usr/bin/zsh")), POSIX);
+        assert_eq!(shells(Some("cmd.exe")), ANY);
+        assert_eq!(shells(None), ANY);
+    }
 
     #[test]
     fn only_cold_builds_leave_the_async_worker() {

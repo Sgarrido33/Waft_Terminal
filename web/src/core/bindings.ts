@@ -294,10 +294,10 @@ export const commands = {
 	/**  Applies a previewed plan; refused when the file changed after the preview. */
 	agentHooksApply: (agent: string, action: string, before: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("agent_hooks_apply", { agent, action, before }, options),
 	agentHooksStatus: (agent: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("agent_hooks_status", { agent }, options),
-	historySuggest: (line: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("history_suggest", { line }, options),
+	historySuggest: (line: string, shell: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("history_suggest", { line, shell }, options),
 	historyCommands: (prefix: string, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("history_commands", { prefix, limit }, options),
-	historyRecord: (command: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_record", { command }, options),
-	historyList: (query: string, limit: number | null, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("history_list", { query, limit }, options),
+	historyRecord: (command: string, shell: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("history_record", { command, shell }, options),
+	historyList: (query: string, limit: number | null, shell: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("history_list", { query, limit, shell }, options),
 	windowBackdropKind: (options?: InvokeOptions) => __TAURI_INVOKE<Backdrop>("window_backdrop_kind", undefined, options),
 	/**
 	 *  Turns the backdrop on or off. Runs on the main thread (a plain command), as

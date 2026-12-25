@@ -18,6 +18,7 @@ import {
   copyNativeSelectionForLeaf,
   focusGhosttySession,
   ghosttyCwdForLeaf,
+  ghosttyPtyIdForLeaf,
   ghosttySelectionForLeaf,
   interruptGhosttySession,
   queuePromptPaste,
@@ -63,6 +64,14 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
           : value;
       })
       .catch(() => {});
+    // Its history is the one of its shell.
+    let shell: string | null = null;
+    const withShell = async () => {
+      const pty = shell === null ? ghosttyPtyIdForLeaf(leaf) : null;
+      if (pty !== null)
+        shell = await commands.ptySessionShell(pty).catch(() => null);
+      return shell;
+    };
     const activity = (value: string) => {
       if (state.inputActive === !!value.length) return;
       state.inputActive = !!value.length;
@@ -90,16 +99,23 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
       },
       commandNames: () => names,
       getCwd: () => ghosttyCwdForLeaf(leaf),
-      suggest: (line) => commands.historySuggest(line).catch(() => null),
+      suggest: (line) =>
+        withShell()
+          .then((shell) => commands.historySuggest(line, shell))
+          .catch(() => null),
       historyList: (query, limit = 200) =>
-        commands.historyList(query, limit).catch(() => []),
+        withShell()
+          .then((shell) => commands.historyList(query, limit, shell))
+          .catch(() => []),
       onPasteTargetChange: () => {
         pasteRevision++;
       },
       onChange: activity,
       onSubmit(text) {
         if (!submitToGhosttySession(leaf, text)) return false;
-        void commands.historyRecord(text).catch(() => {});
+        void withShell()
+          .then((shell) => commands.historyRecord(text, shell))
+          .catch(() => {});
         pasteRevision++;
         const first = text.trim().split(/\s+/)[0];
         if (first && !names.includes(first))

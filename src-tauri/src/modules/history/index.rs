@@ -14,8 +14,16 @@ pub const MAX_ENTRIES: usize = 100_000;
 /// Longest command stored; anything longer is a pasted blob, not history.
 pub const MAX_COMMAND_BYTES: usize = 8 * 1024;
 
+/// The shells that ran a command, one bit each: what one shell understands is
+/// often an error in the other.
+pub type Shells = u8;
+pub const POSIX: Shells = 1;
+pub const POWERSHELL: Shells = 2;
+pub const ANY: Shells = POSIX | POWERSHELL;
+
 struct Entry {
     cmd: Arc<str>,
+    shells: Shells,
     count: u32,
     last: i64,
 }
@@ -50,20 +58,21 @@ fn contains_ignore_case(haystack: &str, needle_lower: &str) -> bool {
 }
 
 impl HistoryIndex {
-    /// `raw` is `(command, unix seconds)` in any order, duplicates allowed.
-    pub fn build(raw: Vec<(String, i64)>) -> Self {
-        let mut merged: HashMap<String, (u32, i64)> = HashMap::new();
-        for (cmd, ts) in raw {
+    /// `raw` is `(command, unix seconds, shells)` in any order, duplicates allowed.
+    pub fn build(raw: Vec<(String, i64, Shells)>) -> Self {
+        let mut merged: HashMap<String, (u32, i64, Shells)> = HashMap::new();
+        for (cmd, ts, shells) in raw {
             if cmd.len() > MAX_COMMAND_BYTES {
                 continue;
             }
-            let slot = merged.entry(cmd).or_insert((0, 0));
+            let slot = merged.entry(cmd).or_insert((0, 0, 0));
             slot.0 += 1;
             slot.1 = slot.1.max(ts);
+            slot.2 |= shells;
         }
-        let mut ranked: Vec<(String, u32, i64)> = merged
+        let mut ranked: Vec<(String, u32, i64, Shells)> = merged
             .into_iter()
-            .map(|(cmd, (count, last))| (cmd, count, last))
+            .map(|(cmd, (count, last, shells))| (cmd, count, last, shells))
             .collect();
         ranked.sort_by(|a, b| {
             b.2.cmp(&a.2)
@@ -74,8 +83,8 @@ impl HistoryIndex {
 
         let mut index = Self::default();
         index.entries.reserve(ranked.len());
-        for (cmd, count, last) in ranked {
-            index.insert_new(Arc::from(cmd), count, last);
+        for (cmd, count, last, shells) in ranked {
+            index.insert_new(Arc::from(cmd), count, last, shells);
         }
         index
     }
@@ -95,9 +104,10 @@ impl HistoryIndex {
         (Reverse(entry.last), Reverse(entry.count), id)
     }
 
-    fn insert_new(&mut self, cmd: Arc<str>, count: u32, last: i64) {
+    fn insert_new(&mut self, cmd: Arc<str>, count: u32, last: i64, shells: Shells) {
         let entry = Entry {
             cmd: cmd.clone(),
+            shells,
             count,
             last,
         };
@@ -149,7 +159,7 @@ impl HistoryIndex {
     }
 
     /// Records one accepted command: O(log n).
-    pub fn record(&mut self, cmd: &str, now: i64) {
+    pub fn record(&mut self, cmd: &str, now: i64, shells: Shells) {
         let cmd = cmd.trim();
         if cmd.is_empty() || cmd.len() > MAX_COMMAND_BYTES {
             return;
@@ -160,6 +170,7 @@ impl HistoryIndex {
             let entry = &mut self.entries[id as usize];
             entry.count += 1;
             entry.last = now;
+            entry.shells |= shells;
             self.add_to_word(first_word(cmd), 1);
             let new_rank = self.rank(id);
             self.recency.insert(new_rank);
@@ -168,23 +179,24 @@ impl HistoryIndex {
         if self.by_cmd.len() >= MAX_ENTRIES {
             self.evict_oldest();
         }
-        self.insert_new(Arc::from(cmd), 1, now);
+        self.insert_new(Arc::from(cmd), 1, now, shells);
     }
 
     /// Entries from most to least recent (ties: more frequent first).
-    fn recent(&self) -> impl Iterator<Item = &Entry> {
+    fn recent(&self, shells: Shells) -> impl Iterator<Item = &Entry> {
         self.recency
             .iter()
             .map(|&(_, _, id)| &self.entries[id as usize])
+            .filter(move |e| e.shells & shells != 0)
     }
 
     /// fish-style autosuggestion: the most recent full command that extends
     /// `line`.
-    pub fn suggest(&self, line: &str) -> Option<String> {
+    pub fn suggest(&self, line: &str, shells: Shells) -> Option<String> {
         if line.is_empty() {
             return None;
         }
-        self.recent()
+        self.recent(shells)
             .find(|e| e.cmd.len() > line.len() && e.cmd.starts_with(line))
             .map(|e| e.cmd.to_string())
     }
@@ -230,9 +242,9 @@ impl HistoryIndex {
 
     /// Recency-ranked, deduped commands for the Ctrl-R style popover.
     /// Substring, case-insensitive.
-    pub fn list(&self, query: &str, limit: usize) -> Vec<String> {
+    pub fn list(&self, query: &str, limit: usize, shells: Shells) -> Vec<String> {
         let q = query.trim().to_lowercase();
-        self.recent()
+        self.recent(shells)
             .filter(|e| q.is_empty() || contains_ignore_case(&e.cmd, &q))
             .take(limit)
             .map(|e| e.cmd.to_string())
@@ -245,39 +257,62 @@ mod tests {
     use super::*;
 
     fn index(raw: &[(&str, i64)]) -> HistoryIndex {
-        HistoryIndex::build(raw.iter().map(|(c, t)| ((*c).to_string(), *t)).collect())
+        HistoryIndex::build(
+            raw.iter()
+                .map(|(c, t)| ((*c).to_string(), *t, POSIX))
+                .collect(),
+        )
     }
 
     #[test]
     fn build_dedups_counts_and_orders_by_recency() {
         let idx = index(&[("ls", 10), ("git st", 20), ("ls", 30)]);
         assert_eq!(idx.len(), 2);
-        assert_eq!(idx.list("", 10), vec!["ls", "git st"]);
+        assert_eq!(idx.list("", 10, ANY), vec!["ls", "git st"]);
         let ls = &idx.entries[idx.by_cmd["ls"] as usize];
         assert_eq!((ls.count, ls.last), (2, 30));
     }
 
     #[test]
+    fn each_shell_gets_the_commands_that_it_ran() {
+        let mut idx = HistoryIndex::build(vec![
+            ("ls".into(), 1, POSIX),
+            ("ls".into(), 2, POWERSHELL),
+            ("export A=1".into(), 3, POSIX),
+            ("$env:A = 1".into(), 4, POWERSHELL),
+        ]);
+        assert_eq!(idx.list("", 10, POSIX), vec!["export A=1", "ls"]);
+        assert_eq!(idx.list("", 10, POWERSHELL), vec!["$env:A = 1", "ls"]);
+        assert_eq!(idx.list("", 10, ANY).len(), 3);
+        assert_eq!(idx.suggest("ex", POWERSHELL), None);
+        idx.record("export A=1", 5, POWERSHELL);
+        assert!(idx.suggest("ex", POWERSHELL).is_some());
+    }
+
+    #[test]
     fn suggest_picks_most_recent_match() {
         let idx = index(&[("git status", 10), ("git stash", 99), ("git push", 50)]);
-        assert_eq!(idx.suggest("git st"), Some("git stash".into()));
-        assert_eq!(idx.suggest("git status"), None);
-        assert_eq!(idx.suggest(""), None);
+        assert_eq!(idx.suggest("git st", ANY), Some("git stash".into()));
+        assert_eq!(idx.suggest("git status", ANY), None);
+        assert_eq!(idx.suggest("", ANY), None);
     }
 
     #[test]
     fn list_filters_by_query_recent_first_and_case_insensitively() {
         let idx = index(&[("git status", 10), ("npm install", 30), ("git push", 20)]);
-        assert_eq!(idx.list("", 10)[0], "npm install");
-        assert_eq!(idx.list("GIT", 10), vec!["git push", "git status"]);
-        assert_eq!(idx.list("git", 1), vec!["git push"]);
-        assert_eq!(idx.list("\u{e9}t", 10), Vec::<String>::new());
+        assert_eq!(idx.list("", 10, ANY)[0], "npm install");
+        assert_eq!(idx.list("GIT", 10, ANY), vec!["git push", "git status"]);
+        assert_eq!(idx.list("git", 1, ANY), vec!["git push"]);
+        assert_eq!(idx.list("\u{e9}t", 10, ANY), Vec::<String>::new());
     }
 
     #[test]
     fn list_handles_non_ascii_queries() {
         let idx = index(&[("echo \u{c9}T\u{c9}", 1), ("echo plain", 2)]);
-        assert_eq!(idx.list("\u{e9}t\u{e9}", 10), vec!["echo \u{c9}T\u{c9}"]);
+        assert_eq!(
+            idx.list("\u{e9}t\u{e9}", 10, ANY),
+            vec!["echo \u{c9}T\u{c9}"]
+        );
     }
 
     #[test]
@@ -295,9 +330,9 @@ mod tests {
     #[test]
     fn recording_an_existing_command_moves_it_to_the_front() {
         let mut idx = index(&[("a", 10), ("b", 20), ("c", 30)]);
-        assert_eq!(idx.list("", 10), vec!["c", "b", "a"]);
-        idx.record("a", 40);
-        assert_eq!(idx.list("", 10), vec!["a", "c", "b"]);
+        assert_eq!(idx.list("", 10, ANY), vec!["c", "b", "a"]);
+        idx.record("a", 40, POSIX);
+        assert_eq!(idx.list("", 10, ANY), vec!["a", "c", "b"]);
         let a = &idx.entries[idx.by_cmd["a"] as usize];
         assert_eq!((a.count, a.last), (2, 40));
         assert_eq!(idx.len(), 3);
@@ -306,12 +341,12 @@ mod tests {
     #[test]
     fn recording_trims_ignores_empty_and_oversized_and_keeps_first_word_counts() {
         let mut idx = HistoryIndex::default();
-        idx.record("   ", 1);
-        idx.record(&"x".repeat(MAX_COMMAND_BYTES + 1), 1);
+        idx.record("   ", 1, POSIX);
+        idx.record(&"x".repeat(MAX_COMMAND_BYTES + 1), 1, POSIX);
         assert!(idx.is_empty());
-        idx.record("  git status  ", 1);
-        idx.record("git status", 2);
-        idx.record("git push", 3);
+        idx.record("  git status  ", 1, POSIX);
+        idx.record("git status", 2, POSIX);
+        idx.record("git push", 3, POSIX);
         assert_eq!(idx.len(), 2);
         assert_eq!(idx.first_words["git"], 3);
         assert_eq!(idx.complete_commands(&[], "gi", 5), vec!["git"]);
@@ -323,11 +358,11 @@ mod tests {
         let mut raw = vec![("ls", 5), ("pwd", 6), ("git st", 7)];
         for (i, cmd) in ["pwd", "cd /tmp", "ls", "git st", "pwd"].iter().enumerate() {
             let ts = 100 + i as i64;
-            live.record(cmd, ts);
+            live.record(cmd, ts, POSIX);
             raw.push((cmd, ts));
         }
         let rebuilt = index(&raw);
-        assert_eq!(live.list("", 100), rebuilt.list("", 100));
+        assert_eq!(live.list("", 100, ANY), rebuilt.list("", 100, ANY));
         for word in ["ls", "pwd", "git", "cd"] {
             assert_eq!(live.first_words.get(word), rebuilt.first_words.get(word));
         }
@@ -337,23 +372,23 @@ mod tests {
     fn the_index_is_bounded_and_evicts_the_oldest_command() {
         let mut idx = HistoryIndex::default();
         for i in 0..MAX_ENTRIES {
-            idx.record(&format!("cmd {i}"), i as i64);
+            idx.record(&format!("cmd {i}"), i as i64, POSIX);
         }
         assert_eq!(idx.len(), MAX_ENTRIES);
-        idx.record("brand new", MAX_ENTRIES as i64);
+        idx.record("brand new", MAX_ENTRIES as i64, POSIX);
         assert_eq!(idx.len(), MAX_ENTRIES);
         assert!(!idx.by_cmd.contains_key("cmd 0"), "oldest entry evicted");
         assert!(idx.by_cmd.contains_key("brand new"));
         assert!(!idx.first_words.contains_key("zzz"));
         assert_eq!(idx.recency.len(), MAX_ENTRIES);
         assert_eq!(idx.entries.len(), MAX_ENTRIES, "evicted slots are reused");
-        assert_eq!(idx.suggest("brand"), Some("brand new".into()));
+        assert_eq!(idx.suggest("brand", ANY), Some("brand new".into()));
     }
 
     #[test]
     fn build_truncates_to_the_cap_keeping_the_newest() {
-        let raw: Vec<(String, i64)> = (0..(MAX_ENTRIES + 10))
-            .map(|i| (format!("c{i}"), i as i64))
+        let raw = (0..(MAX_ENTRIES + 10))
+            .map(|i| (format!("c{i}"), i as i64, POSIX))
             .collect();
         let idx = HistoryIndex::build(raw);
         assert_eq!(idx.len(), MAX_ENTRIES);
@@ -367,7 +402,7 @@ mod tests {
     fn recording_stays_logarithmic_on_a_large_history() {
         let mut idx = HistoryIndex::build(
             (0..MAX_ENTRIES)
-                .map(|i| (format!("cmd {i}"), i as i64))
+                .map(|i| (format!("cmd {i}"), i as i64, POSIX))
                 .collect(),
         );
         let started = std::time::Instant::now();
@@ -375,6 +410,7 @@ mod tests {
             idx.record(
                 &format!("cmd {}", i * 7 % MAX_ENTRIES),
                 1_000_000 + i as i64,
+                POSIX,
             );
         }
         assert!(

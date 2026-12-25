@@ -74,6 +74,7 @@ const mocks = vi.hoisted(() => {
     interrupt: vi.fn(),
     queuePromptPaste: vi.fn<typeof queuePromptPaste>(),
     commands: {
+      ptySessionShell: vi.fn().mockResolvedValue("bash"),
       historyCommands: vi.fn().mockResolvedValue(["git"]),
       historyRecord: vi.fn().mockResolvedValue(undefined),
       historySuggest: vi.fn().mockResolvedValue("git status"),
@@ -101,6 +102,7 @@ vi.mock("@/features/terminal/ghostty/ghosttySession", () => ({
   copyNativeSelectionForLeaf: mocks.copyNativeSelection,
   focusGhosttySession: mocks.focusTerminal,
   ghosttyCwdForLeaf: (id: number) => `/fixture/${id}`,
+  ghosttyPtyIdForLeaf: (id: number) => id,
   ghosttySelectionForLeaf: mocks.selectedText,
   submitToGhosttySession: mocks.submit,
   interruptGhosttySession: mocks.interrupt,
@@ -290,16 +292,17 @@ it("routes command history, paste, shortcuts, interrupt and live presentation se
   expect(handle.options.commandNames?.()).toEqual([]);
 
   expect(handle.options.onSubmit("rg terax")).toBe(true);
-  expect(mocks.commands.historyRecord).toHaveBeenCalledExactlyOnceWith(
-    "rg terax",
-  );
   expect(mocks.submit).toHaveBeenLastCalledWith(3, "rg terax");
   // Loading the initial names must preserve the command we just submitted.
   await Promise.resolve();
   expect(handle.options.commandNames?.()).toEqual(["rg", "git"]);
   expect(await handle.options.suggest?.("git st")).toBe("git status");
   expect(await handle.options.historyList?.("git", 50)).toEqual(["git status"]);
-  expect(mocks.commands.historyList).toHaveBeenCalledWith("git", 50);
+  expect(mocks.commands.historyList).toHaveBeenCalledWith("git", 50, "bash");
+  expect(mocks.commands.historyRecord).toHaveBeenCalledExactlyOnceWith(
+    "rg terax",
+    "bash",
+  );
 
   handle.options.onInterrupt();
   expect(mocks.interrupt).toHaveBeenCalledWith(3);
