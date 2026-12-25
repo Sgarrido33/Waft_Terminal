@@ -59,8 +59,9 @@ terminal, and hidden tabs pay the same as the visible one. Ten agent tabs at
     acknowledgement (credit exhausted, or the shell exited and the exit frame waits
     for the final acknowledgement).
   - `native` (5) carries offset-tagged native frame bytes. `native-reset` (6)
-    establishes the recovery offset. `native-dirty` (7) requests a presentation
-    tick. Hidden native panes keep parsing in Rust without sending render frames.
+    establishes the recovery offset. The hub captures the frame itself when it
+    falls due, so it travels in the same answer. `native-dirty` (7) still requests a
+    presentation tick when no capture is possible. Hidden native panes keep parsing in Rust without sending render frames.
   A response carries many PTYs and many chunks and is capped at 1 MiB (control
   frames use a reserved tail). Anything left over goes in the next poll. An empty
   `200` is a keepalive, sent after 30 s so a webview that dropped the request
@@ -90,6 +91,10 @@ class:
 | Visible | 16 ms |
 | Hidden pane or tab | 100 ms |
 | Window occluded or asleep | 250 ms |
+
+Native terminals have two exceptions. After a typed key, up to three frames skip the
+16 ms sustained wait, so the echo is not held back. When output has not paused for a
+second, frames are at least 33 ms apart; a pause of 100 ms ends that.
 
 A pending queue of 256 KiB or more is always due immediately. The frontend
 reports classes with `pty_set_presentation(ids, class, seq)` (async; `seq` grows per

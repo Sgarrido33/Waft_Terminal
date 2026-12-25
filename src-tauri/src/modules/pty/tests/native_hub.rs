@@ -317,3 +317,36 @@ fn the_answer_to_a_key_is_not_paced_but_a_stream_after_it_is() {
     harness.advance(Duration::from_micros(1));
     assert_eq!(harness.frames(), [(1, format!("native@{offset}+8"))]);
 }
+
+#[test]
+fn output_without_a_pause_settles_at_thirty_frames_and_a_key_still_shows_at_once() {
+    let mut harness = Harness::new();
+    let token = harness.open();
+    let queue = register_native(&mut harness, PresentationClass::Focused);
+    draw_directly(&queue, harness.now, 8);
+    harness.attach(token, &[1]);
+    let mut acked = 0;
+    let mut frames_in = |harness: &mut Harness, millis: u32| {
+        let mut frames = 0;
+        for _ in 0..millis {
+            queue.dirty_native_output(harness.now, 40);
+            harness.advance(Duration::from_millis(1));
+            if !harness.frames().is_empty() {
+                frames += 1;
+                acked += 8;
+                harness.poll(token, &[ack(1, acked)]);
+            }
+        }
+        frames
+    };
+    let first = frames_in(&mut harness, 1000);
+    assert!((50..=63).contains(&first), "{first}");
+    let steady = frames_in(&mut harness, 1000);
+    assert!((29..=31).contains(&steady), "{steady}");
+    queue.expect_echo();
+    assert!(frames_in(&mut harness, 5) >= 1);
+    // After a pause it starts over.
+    harness.advance(Duration::from_millis(500));
+    let again = frames_in(&mut harness, 500);
+    assert!(again >= 25, "{again}");
+}

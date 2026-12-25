@@ -22,6 +22,12 @@ const RETAINED_CAPACITY: usize = 64 * 1024;
 /// A shell may answer one key in two or three writes (hide the cursor, the
 /// text, show it again). Waiting 16 ms after the first would delay the text.
 const ECHO_FRAMES: u8 = 3;
+/// Output that has not paused for `STREAM_AFTER` is drawn 30 times a second at
+/// most. Each frame takes CPU from the program that writes, and nobody reads
+/// text that scrolls by faster.
+const STREAM_AFTER: Duration = Duration::from_secs(1);
+const STREAM_FRAME: Duration = Duration::from_millis(33);
+const STREAM_PAUSE: Duration = Duration::from_millis(100);
 
 struct QueueState {
     native: Option<NativeOutput>,
@@ -40,6 +46,8 @@ struct QueueState {
     overdraft: usize,
     /// Frames that may still go out at once as the answer to a key.
     echo_frames: u8,
+    /// When output began to come without a pause.
+    streaming_since: Option<Instant>,
 }
 
 #[derive(Default)]
@@ -218,6 +226,7 @@ impl OutputQueue {
                 finished: false,
                 overdraft: 0,
                 echo_frames: 0,
+                streaming_since: None,
             }),
             changed: Condvar::new(),
             closed: AtomicBool::new(false),
@@ -367,6 +376,10 @@ impl OutputQueue {
         let pending = state.pending.len();
         let last_sent_at = state.last_sent_at;
         let echo = state.echo_frames > 0 && class == PresentationClass::Focused;
+        let streaming = !echo
+            && state
+                .streaming_since
+                .is_some_and(|since| now.saturating_duration_since(since) >= STREAM_AFTER);
         let Some(native) = state.native.as_mut() else {
             return NativeStep::Idle;
         };
@@ -387,6 +400,9 @@ impl OutputQueue {
                 .filter(|_| !echo)
                 .map(|sent| due.saturating_duration_since(sent));
             due += coalesce_delay(class, gap, native.coalesce_bytes);
+            if let Some(sent) = last_sent_at.filter(|_| streaming) {
+                due = due.max(sent + STREAM_FRAME);
+            }
         }
         if native.signaled || pending != 0 {
             return NativeStep::Idle;
@@ -570,6 +586,12 @@ impl OutputQueue {
             state.pending_since = Some(now);
         }
         state.credit.sent(n);
+        if state
+            .last_sent_at
+            .is_none_or(|sent| now.saturating_duration_since(sent) > STREAM_PAUSE)
+        {
+            state.streaming_since = Some(now);
+        }
         state.last_sent_at = Some(now);
         state.echo_frames = state.echo_frames.saturating_sub(1);
         Some((offset, n))
