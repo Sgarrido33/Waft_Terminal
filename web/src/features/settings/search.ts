@@ -1,3 +1,4 @@
+import { IS_WINDOWS } from "@/core/platform";
 import {
   PAGES,
   type PageId,
@@ -16,7 +17,10 @@ export type SearchItem = {
   words?: string;
 };
 
-const ids = Object.keys(SETTINGS) as SettingId[];
+// Agents cannot start each other on Windows yet, so its page has no such rows.
+const ids = (Object.keys(SETTINGS) as SettingId[]).filter(
+  (id) => !IS_WINDOWS || !id.startsWith("workers."),
+);
 
 const ITEMS: SearchItem[] = [
   ...(Object.keys(PAGES) as PageId[]).map((page) => ({

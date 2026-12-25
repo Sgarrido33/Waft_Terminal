@@ -156,23 +156,22 @@ export function AgentsSection() {
         </For>
       </SettingGroup>
 
-      <SettingGroup
-        title="Worker permissions and limits"
-        note={
-          IS_WINDOWS
-            ? "Workers require macOS or Linux."
-            : "The agent that starts a worker can choose its model."
-        }
-      >
-        <FactRow setting="workers.access">No network</FactRow>
-        <FactRow setting="workers.prompts">You decide</FactRow>
-        <FactRow
-          setting="workers.limits"
-          description="30 starts per hour. Workers can delegate one level further."
+      {/* Agents cannot start each other on Windows yet. */}
+      <Show when={!IS_WINDOWS}>
+        <SettingGroup
+          title="Worker permissions and limits"
+          note="The agent that starts a worker can choose its model."
         >
-          8 per project, 16 in all
-        </FactRow>
-      </SettingGroup>
+          <FactRow setting="workers.access">No network</FactRow>
+          <FactRow setting="workers.prompts">You decide</FactRow>
+          <FactRow
+            setting="workers.limits"
+            description="30 starts per hour. Workers can delegate one level further."
+          >
+            8 per project, 16 in all
+          </FactRow>
+        </SettingGroup>
+      </Show>
     </div>
   );
 }

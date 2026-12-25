@@ -136,10 +136,15 @@ it("waits for the settings, follows old links and moves with the arrow keys", as
   await vi.waitFor(() => expect(bridge.stop).toHaveBeenCalledOnce());
 });
 
-it("says on Windows that workers do not run there", async () => {
+it("leaves out the limits of workers on Windows, where none can run", async () => {
   link("agents");
   const view = open();
-  expect(await view.findByText("Workers require macOS or Linux.")).toBeTruthy();
+  expect(await view.findByRole("heading", { name: "Agents" })).toBeTruthy();
+  expect(view.queryByText("Worker limits")).toBeNull();
+  const field = view.getByRole("combobox", { name: "Search settings" });
+  fireEvent.input(field, { target: { value: "worker limits" } });
+  flush();
+  expect(view.queryByRole("option", { name: /Worker limits/ })).toBeNull();
   view.unmount();
 });
 
@@ -183,7 +188,7 @@ it.each(Object.keys(PAGES) as PageId[])(
     const entries = Object.entries(SETTINGS) as [string, SettingEntry][];
     const expected = entries
       .filter(
-        ([id, entry]) => entry.page === page && id !== "whispercppBaseURL",
+        ([id, entry]) => entry.page === page && !id.startsWith("workers."),
       )
       .map(([id]) => id);
     await vi.waitFor(() => {
