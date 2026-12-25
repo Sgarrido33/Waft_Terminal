@@ -38,6 +38,12 @@ public static class Probe
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string type, string title);
+    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref GUI info);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder name, int size);
+    [DllImport("shell32.dll")] static extern int Shell_NotifyIconGetRect(ref ICON icon, out RECT r);
+    [StructLayout(LayoutKind.Sequential)] struct GUI { public int Size, Flags; public IntPtr Active, Focus, Capture, Menu, Move, Caret; public RECT R; }
+    [StructLayout(LayoutKind.Sequential)] struct ICON { public int Size; public IntPtr H; public uint Id; public Guid Item; }
     [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
     [StructLayout(LayoutKind.Sequential)]
     struct BMI { public int Size, W, H; public short Planes, Bits; public int Comp, Img, X, Y, Used, Imp, Pal; }
@@ -90,6 +96,30 @@ public static class Probe
             if (GetAncestor(WindowFromPoint(p), 2) != h) throw new InvalidOperationException("another window covers this one at " + p.X + "," + p.Y);
         }
     }
+    // What has the keyboard: the kind of its window, and whether a menu took it.
+    public static string Keyboard()
+    {
+        uint pid; IntPtr front = GetForegroundWindow(); var info = new GUI { Size = Marshal.SizeOf(typeof(GUI)) };
+        if (!GetGUIThreadInfo(GetWindowThreadProcessId(front, out pid), ref info)) return "unknown";
+        var name = new System.Text.StringBuilder(200); GetClassName(info.Focus, name, 200);
+        return "process " + pid + ", " + (info.Focus == IntPtr.Zero ? "nothing" : name.ToString()) + ((info.Flags & 4) != 0 ? ", in a menu" : "");
+    }
+    // The icon by the clock, which may be folded away, and a click on it.
+    static IntPtr TrayWindow(uint pid)
+    {
+        IntPtr h = IntPtr.Zero; uint owner;
+        while ((h = FindWindowEx(IntPtr.Zero, h, "tray_icon_app", null)) != IntPtr.Zero)
+            if (GetWindowThreadProcessId(h, out owner) != 0 && owner == pid) return h;
+        return IntPtr.Zero;
+    }
+    public static bool HasIcon(uint pid)
+    {
+        IntPtr h = TrayWindow(pid); RECT r; if (h == IntPtr.Zero) return false;
+        for (uint id = 0; id < 50; id++)
+        { var icon = new ICON { Size = Marshal.SizeOf(typeof(ICON)), H = h, Id = id }; if (Shell_NotifyIconGetRect(ref icon, out r) == 0) return true; }
+        return false;
+    }
+    public static void ClickIcon(uint pid) { PostMessage(TrayWindow(pid), 6002, IntPtr.Zero, (IntPtr)0x0202); }
     public static void Close(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(500); }
     public static void Chord(byte vk)
     {

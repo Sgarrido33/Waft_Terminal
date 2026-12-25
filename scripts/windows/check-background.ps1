@@ -62,9 +62,11 @@ try {
   $result.open = Load 15
   [Probe]::Shot($h, "$Out/2-agent.png")
 
-  [void]$app.CloseMainWindow()
+  # With the button, which then has the keyboard inside the page.
+  [Probe]::Click($h, 980 / 1000, 21 / 680)
   Expect 'closing hides the window' (Until 10 { (Window) -eq [IntPtr]::Zero })
   Start-Sleep 2; Screen '3-closed'
+  Expect 'an icon by the clock leads back' ([Probe]::HasIcon($app.Id))
   $before = Beats; $result.closed = Load 20
   Expect 'the agent goes on' ((Beats) -ge $before + 25)
   Expect 'the computer still stays awake' (Awake)
@@ -76,11 +78,23 @@ try {
   Start-Sleep 1; [Probe]::Shot($h, "$Out/4-back.png")
   $before = Beats; Start-Sleep 3; Expect 'the agent still goes on' ((Beats) -gt $before)
 
-  [void][Probe]::Front($h); [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2
+  $result.keyboard = [Probe]::Keyboard()
+  [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2
   Run '1>$env:CHECK/back-$PID'
-  Expect 'the keyboard works without a click' (Until 10 { Test-Path "$work/back-*" })
+  $typed = Until 10 { Test-Path "$work/back-*" }
+  Expect 'the keyboard works without a click' $typed
+  # The checks that follow need the agent to end.
+  if (!$typed) { [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2 }
+  Expect 'the icon goes away' (!([Probe]::HasIcon($app.Id)))
   Expect 'the computer may sleep once the agent ends' (Until 30 { !(Awake) })
   [Probe]::Shot($h, "$Out/5-ended.png")
+
+  Run 'ping -n 60 127.0.0.1'; Start-Sleep 2
+  [void]$app.CloseMainWindow(); $hidden = Until 10 { (Window) -eq [IntPtr]::Zero }; Start-Sleep 1
+  [Probe]::ClickIcon($app.Id)
+  Expect 'a click on the icon brings it back' ($hidden -and (Until 10 { (Window) -eq $h }))
+  Start-Sleep 2; $result.keyboardFromIcon = [Probe]::Keyboard()
+  [void][Probe]::Front($h); [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 3
   [void]$app.CloseMainWindow()
   Expect 'closing ends it when nothing runs' ($app.WaitForExit(10000))
 }
