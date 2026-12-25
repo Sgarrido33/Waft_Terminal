@@ -39,9 +39,16 @@ foreach ($shell in $shells) {
   try {
     if (!(Until 40 { (Window) -ne [IntPtr]::Zero })) { throw 'no window' }
     Start-Sleep 9; $h = Window; [Probe]::Place($h, 1000, 680); Start-Sleep 1; [void][Probe]::Front($h); [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1
+    # Tells a letter lost while the shell was still starting from one lost later.
+    [Probe]::Shot($h, "$Out/$name-0-before.png")
     Run "$($shell.Pid)$to/first-$name"
     Expect "$name`: the shell answers" (Until 15 { Said "first-$name" })
     [Probe]::Shot($h, "$Out/$name-1-first.png")
+
+    if ($name -eq 'bash') {
+      foreach ($n in 1..10) { Run "echo x$n$to/letter-$n"; Start-Sleep -Milliseconds 500 }
+      Expect 'bash: no first letter is lost at a prompt' (@(1..10 | Where-Object { (Said "letter-$_") -eq "x$_" }).Count -eq 10)
+    }
 
     # The half-typed command would leave a file if it ran.
     [Probe]::Type($shell.Half); Start-Sleep -Milliseconds 500
@@ -65,7 +72,8 @@ foreach ($shell in $shells) {
       # A capital letter, which needs Shift, and then Escape.
       [Probe]::Chord(0x50); Start-Sleep 1; [Probe]::Type('Saved commands'); Start-Sleep 1; [Probe]::Key(0x0D); Start-Sleep 1
       [Probe]::Key(0x0D); Start-Sleep 1; [Probe]::Type('Hola'); Start-Sleep 1; [Probe]::Shot($h, "$Out/$name-5-dialog.png")
-      [Probe]::Key(0x1B); Start-Sleep 1; [Probe]::Shot($h, "$Out/$name-6-closed.png")
+      # The first Escape leaves the form and keeps the draft, the second closes.
+      [Probe]::Key(0x1B); Start-Sleep 1; [Probe]::Key(0x1B); Start-Sleep 1; [Probe]::Shot($h, "$Out/$name-6-closed.png")
       Run "$($shell.Pid)$to/dialog-$name"
       Expect 'Escape closes a dialog after a capital letter' (Until 8 { Said "dialog-$name" })
     }

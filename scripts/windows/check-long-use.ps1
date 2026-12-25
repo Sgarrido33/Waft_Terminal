@@ -51,15 +51,17 @@ try {
 
   Run 'ping -n 600 127.0.0.1'; Start-Sleep 2
   $first = Sample 'before closing the window'; $same = $true
-  foreach ($n in 1..10) {
+  # Each ten times are measured alone: a leak grows in all of them, a cache only
+  # in the first.
+  foreach ($n in 1..30) {
     [void]$app.CloseMainWindow(); $same = $same -and (Until 10 { (Window) -eq [IntPtr]::Zero })
     $second = Start-Process $Exe -PassThru
     $same = $same -and (Until 10 { (Window) -eq $h }) -and $second.WaitForExit(8000); Start-Sleep -Milliseconds 500
+    if ($n % 10 -eq 0) { Start-Sleep 3; $now = Sample "after $n times"; if ($n -eq 10) { $tenth = $now } }
   }
-  Start-Sleep 3; $now = Sample 'after 10 times'
   Expect 'the same window comes back each time' $same
   Expect 'reopening leaves no process' ($now.processes -le $first.processes)
-  Expect 'reopening leaves no handles' ($now.handles - $first.handles -lt 40)
+  Expect 'reopening leaves no handles' ($now.handles - $tenth.handles -lt 40)
   Expect 'reopening gives its memory back' ($now.memoryMB - $first.memoryMB -lt 40)
   Expect 'the program in the terminal is still there' ([bool](Get-Process ping -ErrorAction SilentlyContinue))
   [Probe]::Shot($h, "$Out/2-back.png")
