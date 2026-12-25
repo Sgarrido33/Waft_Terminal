@@ -81,3 +81,23 @@ it("queries WSL distros on demand and routes workspace selection through the sup
     distro: "Debian",
   });
 });
+
+it("says how many panes get what is typed, and stops with one press", () => {
+  const onStop = vi.fn();
+  const [count, setCount] = createSignal(0);
+  const view = render(() => (
+    <StatusBar
+      cwd={null}
+      home={null}
+      onCd={vi.fn()}
+      privateActive={false}
+      environment={{ kind: "local" }}
+      together={count() ? { count: count(), onStop } : undefined}
+    />
+  ));
+  expect(view.queryByRole("button", { name: /^Typing/ })).toBeNull();
+  setCount(3);
+  flush();
+  view.getByRole("button", { name: "Typing in 3 panes" }).click();
+  expect(onStop).toHaveBeenCalledOnce();
+});

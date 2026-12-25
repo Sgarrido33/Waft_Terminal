@@ -1,0 +1,128 @@
+import ServersDialog from "@/features/servers/ServersDialog";
+import { readAddress, sshCommand } from "@/features/servers/sshCommand";
+import { commands, type SshServer } from "@/core/commands";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { afterEach, expect, it, vi } from "vitest";
+
+vi.mock("@/core/commands", () => ({
+  commands: { sshHosts: vi.fn(), settingsUpdate: vi.fn() },
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+const own: SshServer = {
+  id: "a",
+  name: "Web",
+  host: "10.0.0.5",
+  user: "deploy",
+  port: 2222,
+};
+
+const show = (servers: readonly SshServer[]) => {
+  const onConnect = vi.fn();
+  render(() => (
+    <ServersDialog
+      servers={servers}
+      env={{ kind: "local" }}
+      onConnect={onConnect}
+      onDismiss={vi.fn()}
+    />
+  ));
+  flush();
+  return onConnect;
+};
+const type = (label: string, value: string) => {
+  const input = screen.getByLabelText(label) as HTMLInputElement;
+  input.value = value;
+  fireEvent.input(input);
+  flush();
+};
+
+it("connects with one press to added servers and to those of the ssh config", async () => {
+  vi.mocked(commands.sshHosts).mockResolvedValue([
+    { alias: "staging", hostName: "10.0.0.9", user: "me", port: 22 },
+  ]);
+  const onConnect = show([own]);
+  const configured = await screen.findByRole("button", { name: /^staging/ });
+  expect(configured.textContent).toContain("me@10.0.0.9");
+  configured.click();
+  expect(onConnect).toHaveBeenLastCalledWith("ssh staging");
+  screen.getByRole("button", { name: /^Web/ }).click();
+  expect(onConnect).toHaveBeenLastCalledWith("ssh -p 2222 deploy@10.0.0.5");
+  // Those of the file are only read.
+  expect(screen.queryByLabelText("Delete staging")).toBeNull();
+
+  type("Find a server", "stag");
+  expect(screen.queryByRole("button", { name: /^Web/ })).toBeNull();
+  fireEvent.keyDown(screen.getByLabelText("Find a server"), { key: "Enter" });
+  expect(onConnect).toHaveBeenLastCalledWith("ssh staging");
+});
+
+it("adds, changes and deletes a server, and says why one is refused", async () => {
+  vi.mocked(commands.sshHosts).mockResolvedValue([]);
+  vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
+  show([own]);
+  screen.getByRole("button", { name: "Add server" }).click();
+  flush();
+  type("Address", "root@example.com:70000");
+  screen.getByRole("button", { name: "Save" }).click();
+  expect((await screen.findByRole("alert")).textContent).toContain("65535");
+  expect(commands.settingsUpdate).not.toHaveBeenCalled();
+  type("Address", "root@example.com:2200");
+  screen.getByRole("button", { name: "Save" }).click();
+  await vi.waitFor(() =>
+    expect(commands.settingsUpdate).toHaveBeenCalledWith(
+      {
+        sshServers: [
+          own,
+          {
+            id: expect.any(String),
+            name: "example.com",
+            host: "example.com",
+            user: "root",
+            port: 2200,
+          },
+        ],
+      },
+      null,
+    ),
+  );
+  (await screen.findByLabelText("Edit Web")).click();
+  flush();
+  type("Name", "Shop");
+  vi.mocked(commands.settingsUpdate).mockRejectedValueOnce({
+    sshServers: "Not that name",
+  });
+  screen.getByRole("button", { name: "Save" }).click();
+  await screen.findByText("Not that name");
+  screen.getByRole("button", { name: "Save" }).click();
+  (await screen.findByLabelText("Delete Web")).click();
+  expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
+    { sshServers: [] },
+    null,
+  );
+  expect(commands.settingsUpdate).toHaveBeenCalledWith(
+    { sshServers: [{ ...own, name: "Shop" }] },
+    null,
+  );
+});
+
+it("uses the ssh of Windows from WSL and understands pasted addresses", () => {
+  expect(sshCommand({ host: "web" }, { kind: "wsl", distro: "Ubuntu" })).toBe(
+    "ssh.exe web",
+  );
+  expect(readAddress(" ssh me@host.com:22 ")).toEqual({
+    host: "host.com",
+    user: "me",
+    port: "22",
+  });
+  expect(readAddress("fe80::1").host).toBe("fe80::1");
+  expect(readAddress("[fe80::1]:22")).toMatchObject({
+    host: "fe80::1",
+    port: "22",
+  });
+});

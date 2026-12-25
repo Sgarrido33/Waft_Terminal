@@ -28,6 +28,7 @@ import {
   IncognitoIcon,
   PencilEdit02Icon,
   PlusSignIcon,
+  ServerStack01Icon,
 } from "@hugeicons/core-free-icons";
 import {
   createEffect,
@@ -72,6 +73,7 @@ export function TabBar(props: {
   onClose: (target: CloseTarget) => void;
   terminalCwd?: string | null;
   onNewEditor?: () => void;
+  onServers?: () => void;
   onNewGitGraph?: () => void;
   onLaunchAgents?: (back: () => void, anchor: HTMLButtonElement) => void;
   onOpenNewTabMenu?: () => void;
@@ -536,6 +538,12 @@ export function TabBar(props: {
         props.onLaunchAgents?.(() => {
           if (newTabButton.isConnected) openNewTabMenu(newTabButton);
         }, newTabButton),
+    },
+    {
+      label: "SSH server",
+      icon: ServerStack01Icon,
+      disabled: !props.onServers,
+      select: () => props.onServers?.(),
     },
     {
       label: "Private terminal",

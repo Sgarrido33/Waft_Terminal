@@ -31,6 +31,7 @@ export type ShortcutId =
   | "review.toggle"
   | "terminal.clear"
   | "terminal.folders"
+  | "terminal.typeTogether"
   | "blocks.prev"
   | "blocks.next"
   | "search.focus"

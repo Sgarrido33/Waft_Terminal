@@ -16,6 +16,7 @@ import { createSignal, flush } from "solid-js";
 import { beforeEach, expect, it, vi } from "vitest";
 import defaults from "../../../../../src-tauri/crates/terax-state/src/settings/tests/fixtures/defaults.json";
 import { AgentsSection } from "../AgentsSection";
+import { RemoteControlLine } from "../agents/AgentRow";
 import { BellStates } from "../agents/BellStates";
 import { SettingsProvider } from "../form";
 import { askLimits, limitsAsked } from "../navigation";
@@ -51,6 +52,7 @@ vi.mock("@/core/settingsBindings", () => ({
     settingsAgentSetup: vi.fn(),
     settingsAgentInstall: vi.fn(),
     settingsClaudeStatusLine: vi.fn(),
+    settingsClaudeRemoteControl: vi.fn(async () => null),
   },
 }));
 
@@ -640,4 +642,17 @@ it("brings the first screen back in the main window", async () => {
     { welcome: "agents" },
     null,
   );
+});
+
+it("shows and changes Claude's own Remote Control setting", async () => {
+  const control = vi.mocked(engine.settingsClaudeRemoteControl);
+  control.mockResolvedValueOnce(true);
+  const view = render(() => <RemoteControlLine />);
+  const toggle = view.getByRole("switch", { name: /Remote Control/ });
+  await waitFor(() => expect(toggle.ariaChecked).toBe("true"));
+  control.mockRejectedValueOnce("settings.json is not valid");
+  toggle.click();
+  await view.findByText(/settings.json is not valid/);
+  expect(control).toHaveBeenLastCalledWith(false);
+  expect(toggle.ariaChecked).toBe("true");
 });

@@ -53,6 +53,7 @@ vi.mock("@/core/commands", () => ({
     workspacePane: vi.fn(async () => null),
     workspaceProjectIcon: vi.fn(async () => null),
     wslHome: vi.fn(),
+    sshHosts: vi.fn(async () => []),
     scmGetTarget: vi.fn(async () => null),
     scmPlanContext: vi.fn(async () => ({
       live: true,
@@ -1035,6 +1036,9 @@ it("attaches a terminal renderer to the Rust-provisioned managed agent tab", asy
       terminals={() => ({
         Terminal: (props) => <span>{`PTY leaf ${props.leaf.id}`}</span>,
         launch: vi.fn(),
+        run: vi.fn(),
+        typeTogether: vi.fn(),
+        sendToAgent: vi.fn(),
         dispose: vi.fn(),
         Prompt: () => null,
         pathDrop: {

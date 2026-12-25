@@ -1,5 +1,5 @@
 import { reportError } from "@/app/close";
-import { commands } from "@/core/commands";
+import { commands, type SshHost, type SshServer } from "@/core/commands";
 import { useTopic } from "@/core/state";
 import { shortAgent } from "@/features/agents";
 import {
@@ -21,12 +21,23 @@ import {
   type PaletteAction,
   ShellPalette,
 } from "@/features/palette/ShellPalette";
+import {
+  sshCommand,
+  type Target,
+  targets,
+} from "@/features/servers/sshCommand";
 import { useTheme } from "@/features/theme";
 import { listBuiltinThemes } from "@/features/theme/themes";
 import { AiChat02Icon } from "@hugeicons/core-free-icons";
-import { type ComponentProps, createMemo, onCleanup } from "solid-js";
+import {
+  type ComponentProps,
+  createMemo,
+  createSignal,
+  merge,
+  onCleanup,
+} from "solid-js";
 
-type Props = Parameters<typeof paletteActions>[0] &
+type Props = Omit<Parameters<typeof paletteActions>[0], "servers" | "connect"> &
   Pick<
     ComponentProps<typeof ShellPalette>,
     | "initialMode"
@@ -36,7 +47,11 @@ type Props = Parameters<typeof paletteActions>[0] &
     | "onOpenFile"
     | "onDismiss"
     | "insertCommand"
-  > & { onActivateSession(tabId: number, leafId: number): void };
+  > & {
+    onActivateSession(tabId: number, leafId: number): void;
+    sshServers?: readonly SshServer[];
+    onConnect(command: string): void;
+  };
 
 const STATES: Partial<Record<string, string>> = {
   needs: "Waiting for you",
@@ -102,7 +117,29 @@ function createSessions(props: Props) {
 export default function WorkspacePalette(props: Props) {
   const theme = useTheme();
   const sessions = createSessions(props);
-  const actions = createMemo(() => [...sessions(), ...paletteActions(props)]);
+  const [hosts, setHosts] = createSignal<readonly SshHost[]>([]);
+  let open = true;
+  onCleanup(() => {
+    open = false;
+  });
+  void commands
+    .sshHosts()
+    .then((found) => {
+      if (open) setHosts(found);
+    })
+    .catch(() => {});
+  const actions = createMemo(() => [
+    ...sessions(),
+    ...paletteActions(
+      merge(props, {
+        get servers() {
+          return targets(props.sshServers ?? [], hosts());
+        },
+        connect: (target: Target) =>
+          props.onConnect(sshCommand(target, props.env)),
+      }),
+    ),
+  ]);
   const themes = createMemo(() =>
     [...listBuiltinThemes(), ...theme.customThemes].map(({ id, name }) => ({
       id,

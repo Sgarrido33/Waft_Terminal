@@ -19,6 +19,7 @@ import {
   AgentRow,
   Line,
   ProgramLine,
+  RemoteControlLine,
   StartCommandLine,
   UsageLimitsLine,
 } from "./agents/AgentRow";
@@ -189,6 +190,9 @@ export function AgentSetupRow(props: {
             </Show>
             <Show when={agent === "claude" && setup.current()?.installed}>
               <UsageLimitsLine review={review} />
+            </Show>
+            <Show when={agent === "claude" && props.path}>
+              <RemoteControlLine />
             </Show>
             <Show when={props.path}>
               {(path) => (

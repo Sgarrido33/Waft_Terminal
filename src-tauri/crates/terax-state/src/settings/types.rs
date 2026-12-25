@@ -45,6 +45,8 @@ choices!(TerminalCursorStyle { Bar = "bar", Block = "block", Underline = "underl
 choices!(TerminalFontWeight { Normal = "normal", Medium = "500", Semibold = "600", Bold = "bold" });
 // The first screen: for a new person, after an update, or only the agents again.
 choices!(Welcome { New = "new", Updated = "updated", Agents = "agents", Seen = "seen" });
+// When the computer must not go to sleep by itself.
+choices!(KeepAwake { Never = "never", Working = "working", Open = "open" });
 choices!(MacOptionAsAlt { Off = "off", Left = "left", Right = "right", Both = "both" });
 choices!(EditorFormatter {
     Lsp = "lsp",
@@ -69,6 +71,27 @@ pub struct LspCustomServer {
     pub args: Vec<String>,
     pub languages: BTreeMap<String, String>,
     pub root_markers: Vec<String>,
+}
+
+/// A server the person added here. Those of `~/.ssh/config` are only read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct SshServer {
+    pub id: String,
+    pub name: String,
+    pub host: String,
+    /// Empty leaves the choice to ssh.
+    pub user: String,
+    pub port: Option<u16>,
+}
+
+/// `{{name}}` and `{{name:default}}` in the command are asked for on use.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct SavedCommand {
+    pub id: String,
+    pub name: String,
+    pub command: String,
 }
 
 macro_rules! launch_commands {

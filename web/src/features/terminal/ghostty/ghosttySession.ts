@@ -51,6 +51,7 @@ import {
 } from "./initializeTerminalCore";
 import { GhosttyInputController } from "./input/GhosttyInputController";
 import type { MacOptionAsAlt } from "./input/macOptionAsAlt";
+import type { NativeInput } from "./input/nativeInput";
 import {
   encodeTerminalSubmission,
   enqueueTerminalInput,
@@ -110,6 +111,8 @@ export type GhosttySession = {
   commandRunning: boolean;
   /** The shell's prompts say whether a command started. */
   commandTracked: boolean;
+  /** Hears the input that this session accepted. */
+  onInput?: (input: NativeInput) => void;
   disposed: boolean;
   generation: number;
   initializing: Promise<void> | null;
@@ -132,6 +135,50 @@ type GhosttyStartupTimings = {
 
 const sessions = new Map<number, GhosttySession>();
 const textEncoder = new TextEncoder();
+let together: ReadonlySet<number> = new Set();
+let repeating = false;
+
+/** What is typed in one of these terminals goes to all of them. */
+export function setTypeTogether(leaves: ReadonlySet<number>): void {
+  together = leaves;
+}
+
+/** Does the same in every other terminal of the group, and only once. */
+function repeat(
+  leafId: number,
+  act: (session: GhosttySession) => unknown,
+): void {
+  if (repeating || !together.has(leafId)) return;
+  repeating = true;
+  try {
+    for (const id of together) {
+      const session = sessions.get(id);
+      if (id !== leafId && session?.model && !session.shellExited) act(session);
+    }
+  } finally {
+    repeating = false;
+  }
+}
+
+/** Every terminal encodes a key for its own program. */
+function repeatInput(leafId: number, input: NativeInput): void {
+  // A submission has blocks to follow, and the pointer belongs to one pane.
+  if (input.kind !== "key" && input.kind !== "paste") return;
+  repeat(leafId, ({ model }) => model?.nativeInput?.(input));
+}
+
+/** Bytes of the web terminal. The prompt with blocks takes only Ctrl+C. */
+function sendBytes(
+  session: GhosttySession,
+  bytes: Uint8Array,
+  paste?: boolean,
+): boolean {
+  return (
+    (ghosttyBlocks(session.leafId)?.getMode() !== "prompt" ||
+      (bytes.length === 1 && bytes[0] === 3)) &&
+    enqueueTerminalInput(session, bytes, !paste)
+  );
+}
 const oscClipboard = new LatestClipboardWrite(writeTerminalClipboard);
 
 export type GhosttySessionPreferences = {
@@ -380,6 +427,7 @@ export function submitToGhosttySession(leafId: number, text: string): boolean {
       blocks.controller?.submitted(text);
       blocks.changed();
     }
+    repeat(leafId, (other) => submitToGhosttySession(other.leafId, text));
   }
   return accepted;
 }
@@ -388,6 +436,7 @@ export function interruptGhosttySession(leafId: number): boolean {
   const session = sessions.get(leafId);
   if (!session?.writer.enqueue(Uint8Array.of(3), true)) return false;
   session.input?.cancelPendingPastes();
+  repeat(leafId, (other) => interruptGhosttySession(other.leafId));
   return true;
 }
 
@@ -597,6 +646,7 @@ function ensureSession(
     promptIntegrated: false,
     commandRunning: false,
     commandTracked: false,
+    onInput: (input) => repeatInput(leafId, input),
     disposed: false,
     generation: 0,
     initializing: null,
@@ -1000,12 +1050,11 @@ function createGhosttyInput(
     macOptionAsAlt: () =>
       session.services.getPreferences().terminalMacOptionAsAlt,
     onData: (bytes, paste) => {
-      if (
-        ghosttyBlocks(session.leafId)?.getMode() === "prompt" &&
-        !(bytes.length === 1 && bytes[0] === 3)
-      )
-        return;
-      enqueueTerminalInput(session, bytes, !paste);
+      if (!sendBytes(session, bytes, paste)) return;
+      // Pointer reports (ESC [ < or M) and focus reports (ESC [ I or O) are
+      // about one terminal.
+      if (!/^\x1b\[[<MIO]/.test(String.fromCharCode(...bytes.subarray(0, 3))))
+        repeat(session.leafId, (other) => sendBytes(other, bytes, paste));
     },
     onKeyDown: (event) => {
       const blocks = ghosttyBlocks(session.leafId);

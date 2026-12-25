@@ -4,6 +4,8 @@ pub mod agent_json;
 mod agent_notification;
 pub mod agent_state;
 pub mod attention;
+pub(crate) mod awake;
+pub mod background;
 pub mod found;
 #[cfg(target_os = "macos")]
 pub mod app_menu;
@@ -27,6 +29,7 @@ pub mod runtime;
 pub mod scm;
 pub mod settings;
 pub mod shell;
+pub mod ssh;
 pub mod state_stream;
 pub(crate) mod stream_admission;
 pub mod turns;

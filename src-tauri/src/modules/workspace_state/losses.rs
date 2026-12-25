@@ -25,7 +25,15 @@ pub(super) struct Running {
     unsaved: bool,
 }
 
-pub(super) fn busy(agent: &Agent) -> Option<LossKind> {
+impl Running {
+    /// An agent that only waits for its next prompt counts too: it can be
+    /// reached from a phone for as long as it runs.
+    pub(super) fn any(&self) -> bool {
+        self.answering || self.unsaved || self.panes.values().any(|open| !open.survives)
+    }
+}
+
+pub(crate) fn busy(agent: &Agent) -> Option<LossKind> {
     match agent.state {
         AgentState::NeedsApproval => Some(LossKind::Waiting),
         AgentState::NeedsInput if agent.waiting_reason != Some(WaitingReason::Idle) => {

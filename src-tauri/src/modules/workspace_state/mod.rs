@@ -5,7 +5,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, Manager, Webview};
 use terax_state::settings_store::SettingsStore;
-use terax_state::workspace::close::{CloseOutcome, ClosePlan, ClosePolicy, CloseTarget, Loss};
+use terax_state::workspace::close::{
+    CloseOutcome, ClosePlan, ClosePolicy, CloseTarget, Loss, LossKind,
+};
 use terax_state::workspace::pane::PaneAction;
 use terax_state::workspace::persistence::{
     self, BootOptions, PersistenceError, WORKSPACE_STORE_NAME,
@@ -353,7 +355,24 @@ fn quit_plan(model: &Workspace, losses: Vec<Loss>) -> Result<ClosePlan, Workspac
     Ok(plan)
 }
 
-fn main_app(webview: &Webview) -> Result<AppHandle, String> {
+/// Whether closing the window would end or cut off anything but an unsaved file.
+pub(crate) fn keeps_running(app: &AppHandle) -> bool {
+    let running = losses::running(app);
+    if running.any() {
+        return true;
+    }
+    let ptys = app.state::<PtyState>();
+    app.state::<WorkspaceService>()
+        .with_session(|s| {
+            let losses = losses::find(&s.model, &running, true, |leaf| {
+                ptys.pane_shell("main", leaf)
+            });
+            Ok(losses.iter().any(|loss| loss.kind != LossKind::File))
+        })
+        .unwrap_or(false)
+}
+
+pub(crate) fn main_app(webview: &Webview) -> Result<AppHandle, String> {
     if webview.label() != "main" {
         return Err("workspace actions belong to the main window".into());
     }

@@ -24,6 +24,9 @@ const mocks = vi.hoisted(() => ({
     vi.fn<(_callback: (event: CloseEvent) => void) => Promise<() => void>>(),
   onFocusChanged:
     vi.fn<(_callback: (event: FocusEvent) => void) => Promise<() => void>>(),
+  listen:
+    vi.fn<(_event: string, _callback: () => void) => Promise<() => void>>(),
+  unsubscribeQuit: vi.fn(),
   unsubscribeClose: vi.fn(),
   unsubscribeFocus: vi.fn(),
   unsubscribeEffects: vi.fn(),
@@ -46,6 +49,7 @@ vi.mock("@/core/commands", () => ({
     workspaceClosePlan: vi.fn(),
     workspaceClose: vi.fn(),
     workspaceFlush: vi.fn(),
+    windowPutAway: vi.fn(),
   },
 }));
 vi.mock("@/features/agents/notificationEffects", () => ({
@@ -102,6 +106,8 @@ beforeEach(() => {
   mocks.isFocused.mockResolvedValue(true);
   mocks.setTitle.mockResolvedValue();
   mocks.onCloseRequested.mockResolvedValue(mocks.unsubscribeClose);
+  mocks.listen.mockResolvedValue(mocks.unsubscribeQuit);
+  vi.mocked(commands.windowPutAway).mockResolvedValue(false);
   mocks.onFocusChanged.mockResolvedValue(mocks.unsubscribeFocus);
   mocks.onNotificationEffects.mockResolvedValue(mocks.unsubscribeEffects);
   vi.mocked(commands.agentFocus).mockResolvedValue(null);
@@ -154,6 +160,34 @@ it("guards the native close event and preserves normal native close after flushi
   const approved = { preventDefault: vi.fn() };
   onCloseRequested(approved);
   expect(approved.preventDefault).not.toHaveBeenCalled();
+});
+
+it("puts the window away while something runs, and quits only when told to", async () => {
+  vi.mocked(commands.windowPutAway).mockResolvedValue(true);
+  vi.mocked(commands.workspaceClosePlan).mockResolvedValue({
+    ...closePlan,
+    busyLeafIds: [14],
+  });
+  const { close } = mount();
+  const event = { preventDefault: vi.fn() };
+  mocks.onCloseRequested.mock.calls[0][0](event);
+  expect(event.preventDefault).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(commands.windowPutAway).toHaveBeenCalled());
+  await Promise.resolve();
+  expect(commands.workspaceClosePlan).not.toHaveBeenCalled();
+  expect(mocks.close).not.toHaveBeenCalled();
+
+  const [name, quit] = mocks.listen.mock.calls[0];
+  expect(name).toBe("terax:quit");
+  quit();
+  await vi.waitFor(() => expect(close.pending()?.busyLeafIds).toEqual([14]));
+
+  // A failure to hide must not make the window impossible to close.
+  close.cancel();
+  vi.mocked(commands.windowPutAway).mockRejectedValueOnce("no icon");
+  vi.spyOn(console, "error").mockImplementationOnce(() => {});
+  mocks.onCloseRequested.mock.calls[0][0](event);
+  await vi.waitFor(() => expect(close.pending()?.busyLeafIds).toEqual([14]));
 });
 
 it("presents a revised close plan when new hazards invalidate a confirmed plan", async () => {

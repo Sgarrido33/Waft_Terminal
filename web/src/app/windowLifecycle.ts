@@ -130,6 +130,15 @@ export function createWindowLifecycle(options: Options) {
     void native?.setTitle(value).catch(log);
   });
 
+  /** With something running the window goes away and the work goes on. */
+  async function leave() {
+    const away = await commands.windowPutAway().catch((error: unknown) => {
+      log(error);
+      return false;
+    });
+    if (!away && !disposed) await close.request({ kind: "window" });
+  }
+
   onSettled(() => {
     if (!native) return close.dispose;
     const listeners: Array<() => void> = [];
@@ -153,7 +162,13 @@ export function createWindowLifecycle(options: Options) {
       native.onCloseRequested((event) => {
         if (disposed || forceClosing) return;
         event.preventDefault();
-        void close.request({ kind: "window" });
+        void leave();
+      }),
+    );
+    // From the icon by the clock, after the window is back.
+    trackListener(
+      native.listen("terax:quit", () => {
+        if (!disposed) void close.request({ kind: "window" });
       }),
     );
 

@@ -9,6 +9,10 @@ Terminal ligera para Windows, pensada para trabajar con agentes de código como 
 - Carpeta actual siempre a la vista, para moverse sin escribir `cd`.
 - Historial con búsqueda, temas y atajos configurables.
 - Lista de agentes abiertos, con su estado, y avisos cuando uno termina o te necesita.
+- Los agentes siguen trabajando al cerrar la ventana, y el equipo no se suspende mientras tanto. Un botón pasa la sesión de Claude Code al celular con Remote Control.
+- Servidores SSH, propios o de `~/.ssh/config`, a un clic.
+- Comandos guardados, con partes que se rellenan al usarlos.
+- Escribir en varios paneles a la vez.
 - PowerShell por defecto, con opción de cmd, Git Bash y WSL.
 
 ## Descargar

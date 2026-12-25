@@ -1,0 +1,93 @@
+import { commands, type SavedCommand } from "@/core/commands";
+import FillCommand from "@/features/saved-commands/FillCommand";
+import { commandParts, fillCommand } from "@/features/saved-commands/parts";
+import SavedCommands from "@/features/saved-commands/SavedCommands";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { flush } from "solid-js";
+import { afterEach, expect, it, vi } from "vitest";
+
+vi.mock("@/core/commands", () => ({ commands: { settingsUpdate: vi.fn() } }));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+// biome-ignore-start lint/suspicious/noTemplateCurlyInString: $ before a part is what is tested
+it("finds every part once and leaves other braces alone", () => {
+  const command =
+    "docker logs {{ box }} --format '{{.Names}}' -n {{lines:50}} {{box:web}} ${{x}} {{año}}";
+  expect(commandParts(command)).toEqual([
+    { name: "box", usual: "web" },
+    { name: "lines", usual: "50" },
+    { name: "x", usual: "" },
+    { name: "año", usual: "" },
+  ]);
+  expect(
+    fillCommand(command, { box: "$&", lines: "5", x: "y", año: "2026" }),
+  ).toBe("docker logs $& --format '{{.Names}}' -n 5 $& $y 2026");
+  expect(commandParts("echo {{}} {{a{b}} { {c} }")).toEqual([]);
+});
+// biome-ignore-end lint/suspicious/noTemplateCurlyInString: $ before a part is what is tested
+
+it("asks for the parts and inserts the finished command", async () => {
+  const onInsert = vi.fn();
+  render(() => (
+    <FillCommand
+      command={{
+        id: "a",
+        name: "Switch",
+        command: "git checkout {{branch:main}}",
+      }}
+      onInsert={onInsert}
+      onDismiss={vi.fn()}
+    />
+  ));
+  const input = (await screen.findByLabelText("branch")) as HTMLInputElement;
+  expect(input.value).toBe("main");
+  expect(screen.getByRole("status").textContent).toBe("git checkout main");
+  input.value = "dev";
+  fireEvent.input(input);
+  flush();
+  expect(screen.getByRole("status").textContent).toBe("git checkout dev");
+  screen.getByRole("button", { name: "Insert" }).click();
+  expect(onInsert).toHaveBeenCalledExactlyOnceWith("git checkout dev");
+});
+
+it("keeps, uses and deletes commands", async () => {
+  vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
+  const saved: SavedCommand = { id: "a", name: "Logs", command: "tail -f x" };
+  const onUse = vi.fn();
+  render(() => (
+    <SavedCommands saved={[saved]} onUse={onUse} onDismiss={vi.fn()} />
+  ));
+  (await screen.findByRole("button", { name: /^Logs/ })).click();
+  expect(onUse).toHaveBeenCalledExactlyOnceWith(saved);
+  screen.getByRole("button", { name: "New command" }).click();
+  flush();
+  const text = screen.getByLabelText(
+    "Command or prompt",
+  ) as HTMLTextAreaElement;
+  text.value = " pnpm test {{file}} ";
+  screen.getByRole("button", { name: "Save" }).click();
+  await vi.waitFor(() =>
+    expect(commands.settingsUpdate).toHaveBeenCalledWith(
+      {
+        savedCommands: [
+          saved,
+          {
+            id: expect.any(String),
+            name: "pnpm test {{file}}",
+            command: "pnpm test {{file}}",
+          },
+        ],
+      },
+      null,
+    ),
+  );
+  (await screen.findByLabelText("Delete Logs")).click();
+  expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
+    { savedCommands: [] },
+    null,
+  );
+});

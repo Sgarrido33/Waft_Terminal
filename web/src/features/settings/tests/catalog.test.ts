@@ -13,6 +13,9 @@ const INTERNAL = [
   "welcome",
   // Remembered by the agents list.
   "hiddenSessions",
+  // Their own dialogs.
+  "sshServers",
+  "savedCommands",
 ];
 
 it("has a place for every stored setting", () => {

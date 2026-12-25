@@ -21,7 +21,7 @@ fn defaults_match_current_webview_preferences() {
     let mut actual = object(to_value(&defaults).unwrap());
     assert_eq!(actual.remove("schemaVersion"), Some(json!(SCHEMA_VERSION)));
     assert_eq!(actual, expected);
-    assert_eq!(Settings::KEYS.len(), 48);
+    assert_eq!(Settings::KEYS.len(), 52);
     assert_eq!(actual.len(), Settings::KEYS.len());
     assert_eq!(Settings::from_store(Map::new()), defaults);
 }
@@ -48,9 +48,7 @@ fn legacy_090_store_migrates_without_losing_downgrade_keys() {
     assert_eq!(settings.agent_launch_commands.pi, "pi");
 
     let canonical = object(to_value(&settings).unwrap());
-    for key in [
-        "showHiddenDirectories",
-    ] {
+    for key in ["showHiddenDirectories"] {
         assert_eq!(canonical.get(key), raw.get(key));
     }
     assert_eq!(Settings::from_store(canonical), settings);
@@ -184,6 +182,9 @@ fn rejected_patch_reports_range_choice_and_domain_errors_atomically() {
         "lspCustomServers": [
             { "id": "zls", "name": "", "command": "zls", "args": [], "languages": {}, "rootMarkers": [] }
         ],
+        "keepAwake": "always",
+        "sshServers": [{ "id": "a", "name": "A", "host": "-oProxyCommand=x", "user": "", "port": null }],
+        "savedCommands": [{ "id": "a", "name": "A", "command": " " }],
         "unrecognizedSetting": true,
         "schemaVersion": 25,
         "showHidden": true
@@ -252,4 +253,52 @@ fn edits_shortcuts_without_rejecting_untouched_legacy_conflicts() {
         .apply_patch(Map::from_iter([("shortcuts".into(), shortcuts)]))
         .unwrap_err()
         .contains_key("shortcuts"));
+}
+
+#[test]
+fn servers_and_saved_commands_are_checked_before_they_reach_a_shell() {
+    let server = |host: &str, user: &str| json!({"id": "a", "name": " Web ", "host": host, "user": user, "port": 22});
+    let mut settings = Settings::default();
+    let mut set =
+        |key: &str, value: Value| settings.apply_patch(Map::from_iter([(key.to_owned(), value)]));
+    for (host, user) in [
+        ("a b", ""),
+        ("a;b", ""),
+        ("$(x)", ""),
+        ("-v", ""),
+        ("", ""),
+        ("ok", "-l"),
+        ("ok", "a&b"),
+    ] {
+        assert!(
+            set("sshServers", json!([server(host, user)])).is_err(),
+            "{host} {user}"
+        );
+    }
+    set("sshServers", json!([server(" 10.0.0.5 ", "deploy")])).unwrap();
+    assert!(set("sshServers", json!([server("a", ""), server("b", "")])).is_err());
+    set(
+        "savedCommands",
+        json!([{"id": "a", "name": "Logs", "command": "tail -f {{file}}\r\necho\n"}]),
+    )
+    .unwrap();
+    assert!(set(
+        "savedCommands",
+        json!([{"id": "a", "name": "Esc", "command": "a\u{1b}[31m"}])
+    )
+    .is_err());
+    assert_eq!(
+        (
+            settings.ssh_servers[0].name.as_str(),
+            settings.ssh_servers[0].host.as_str()
+        ),
+        ("Web", "10.0.0.5")
+    );
+    assert_eq!(settings.saved_commands[0].command, "tail -f {{file}}\necho");
+
+    // The store can be edited by hand.
+    let stored = Settings::from_store(object(
+        json!({"sshServers": [server("a;b", ""), server("ok", "")]}),
+    ));
+    assert_eq!(stored.ssh_servers.len(), 1);
 }

@@ -272,3 +272,41 @@ export function UsageLimitsLine(props: { review(): Promise<unknown> }) {
     </Show>
   );
 }
+
+/** Claude's own setting. Its sessions then open on the phone by themselves. */
+export function RemoteControlLine() {
+  const [on, setOn] = createSignal<boolean | null>();
+  const [busy, setBusy] = createSignal(false);
+  const [error, setError] = createSignal("");
+  const ask = async (enabled: boolean | null) => {
+    setBusy(true);
+    setError("");
+    try {
+      setOn(await engine.settingsClaudeRemoteControl(enabled));
+    } catch (cause) {
+      setError(describeError(cause));
+    } finally {
+      setBusy(false);
+    }
+  };
+  onSettled(() => {
+    const look = () => void ask(null);
+    look();
+    window.addEventListener("focus", look);
+    return () => window.removeEventListener("focus", look);
+  });
+  return (
+    <Line
+      label="Remote Control"
+      text="Continue new sessions in the Claude app on your phone. This changes Claude’s own settings, for every terminal."
+      error={error()}
+    >
+      <Switch
+        aria-label="Remote Control in new Claude sessions"
+        checked={on() ?? false}
+        disabled={on() === undefined || busy()}
+        onCheckedChange={(enabled) => void ask(enabled)}
+      />
+    </Line>
+  );
+}

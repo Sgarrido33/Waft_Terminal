@@ -60,7 +60,7 @@ export const SETTINGS = {
     label: "Claude Code",
     text: "Set up, version, alerts and start command",
     words:
-      "anthropic claude install update setup connect hooks restart mcp tools model effort flags command signed in login usage limits quota status line",
+      "anthropic claude install update setup connect hooks restart mcp tools model effort flags command signed in login usage limits quota status line remote control phone mobile",
     keys: ["agentLaunchCommands", "claudeUsageLimits"],
   },
   "agent.codex": {
@@ -358,6 +358,19 @@ export const SETTINGS = {
     label: "Ask before closing a running command",
     text: "Unsaved files always ask.",
     words: "confirm quit kill process close tab pane window terminal warning",
+  },
+  keepRunning: {
+    page: "general",
+    label: "Keep working after closing the window",
+    text: "While an agent or a command runs, closing only hides Warp_Alt. Its icon next to the clock brings it back or quits it.",
+    words:
+      "background tray close hide quit persist detach agents running minimize",
+  },
+  keepAwake: {
+    page: "general",
+    label: "Keep the computer awake",
+    text: "The screen can still turn off. Closing the lid still sleeps.",
+    words: "sleep suspend awake caffeine power energy battery idle agents",
   },
   about: {
     page: "general",

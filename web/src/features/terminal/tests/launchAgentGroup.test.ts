@@ -63,7 +63,7 @@ it.each([
     });
     const { launch, dispose } = createRoot((dispose) => ({
       dispose,
-      launch: createAgentGroupLauncher(
+      ...createAgentGroupLauncher(
         () => space,
         () => "expected-space",
       ),

@@ -3,7 +3,7 @@ import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { createSignal, onSettled } from "solid-js";
 import { AboutGroups } from "./AboutSection";
 import { SectionHeader, SettingGroup, SettingRow, useSettings } from "./form";
-import { ToggleRow } from "./preferences/controls";
+import { SelectRow, ToggleRow } from "./preferences/controls";
 
 export function GeneralSection() {
   const settings = useSettings();
@@ -49,7 +49,16 @@ export function GeneralSection() {
           />
         </SettingRow>
         <ToggleRow field="restoreWindowState" />
+        <ToggleRow field="keepRunning" />
         <ToggleRow field="confirmCloseRunningTerminal" />
+        <SelectRow
+          field="keepAwake"
+          choices={[
+            ["working", "While agents work"],
+            ["open", "While agents are open"],
+            ["never", "Never"],
+          ]}
+        />
       </SettingGroup>
       <AboutGroups />
     </div>

@@ -13,6 +13,8 @@ export const commands = {
 	 *  to Claude's settings: it lets the next reviewed setup add the entry.
 	 */
 	settingsClaudeStatusLine: (enabled: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<StatusLineState>("settings_claude_status_line", { enabled }, options),
+	/**  `enabled` of null only reads. The answer is null while nothing is chosen. */
+	settingsClaudeRemoteControl: (enabled: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<boolean | null>("settings_claude_remote_control", { enabled }, options),
 };
 
 /* Types */

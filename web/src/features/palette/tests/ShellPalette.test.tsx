@@ -491,3 +491,41 @@ it("waits for the current file line before activating with Enter", async () => {
     ),
   );
 });
+
+it("puts a server or saved command first when its name is typed", async () => {
+  search.mockImplementation(async (query, _scope, generation) => ({
+    generation,
+    rows: query && { mode: "commands", rows: ["git", "server"] },
+  }));
+  render(() => (
+    <ShellPalette
+      initialMode="commands"
+      root="/work"
+      env={{ kind: "local" }}
+      showHidden
+      actions={[
+        { id: "git", title: "Go to Git", group: "Git", run: vi.fn() },
+        {
+          id: "server",
+          title: "Connect to staging",
+          group: "Servers",
+          run: vi.fn(),
+        },
+      ]}
+      onOpenFile={vi.fn()}
+      onDismiss={vi.fn()}
+    />
+  ));
+  const titles = () =>
+    screen.queryAllByRole("option").map((row) => row.textContent);
+  await waitFor(() =>
+    expect(titles()).toEqual(["Go to Git", "Connect to staging"]),
+  );
+  const input = (await screen.findByRole("combobox")) as HTMLInputElement;
+  input.value = "staging";
+  fireEvent.input(input);
+  flush();
+  await waitFor(() =>
+    expect(titles()).toEqual(["Connect to staging", "Go to Git"]),
+  );
+});

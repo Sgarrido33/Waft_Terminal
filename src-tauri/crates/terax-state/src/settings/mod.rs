@@ -192,6 +192,12 @@ settings! {
         patch = scaled_number::<10, 1000, 100>, disk = clamp_number::<10, 1000, 100>, wire = specta_typescript::Number;
     terminal_mac_option_as_alt: MacOptionAsAlt = MacOptionAsAlt::Off => "terminalMacOptionAsAlt";
     confirm_close_running_terminal: bool = true => "confirmCloseRunningTerminal";
+    keep_running: bool = true => "keepRunning";
+    keep_awake: KeepAwake = KeepAwake::Working => "keepAwake";
+    ssh_servers: Vec<SshServer> = Vec::new() => "sshServers",
+        patch = ssh_servers, disk = load_ssh_servers;
+    saved_commands: Vec<SavedCommand> = Vec::new() => "savedCommands",
+        patch = saved_commands, disk = load_list;
     last_wsl_distro: Option<String> = None => "lastWslDistro";
     zoom_level: f64 = 1.0 => "zoomLevel", patch = scaled_number::<50, 200, 100>, wire = specta_typescript::Number;
     agent_notifications: bool = true => "agentNotifications";
@@ -323,6 +329,91 @@ fn lsp_custom_servers(value: Value) -> Result<Vec<LspCustomServer>, String> {
         }
     }
     Ok(servers)
+}
+
+const NAME_LIMIT: usize = 80;
+const COMMAND_LIMIT: usize = 4000;
+
+fn checked_name(name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > NAME_LIMIT || name.chars().any(char::is_control) {
+        return Err(format!("A name needs 1 to {NAME_LIMIT} characters"));
+    }
+    Ok(name.to_owned())
+}
+
+/// Part of a command line for ssh, in any shell and without quotes. It must
+/// never be read as an option or as shell syntax.
+pub fn ssh_word(word: &str) -> bool {
+    word.len() <= 255
+        && word.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == ':')
+        && word
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "_.:-".contains(c))
+}
+
+fn ssh_server(mut server: SshServer) -> Result<SshServer, String> {
+    server.name = checked_name(&server.name)?;
+    server.host = server.host.trim().to_owned();
+    server.user = server.user.trim().to_owned();
+    if !ssh_word(&server.host) {
+        return Err("The address can only have letters, numbers, dots and dashes".into());
+    }
+    if !server.user.is_empty() && !ssh_word(&server.user) {
+        return Err("The user can only have letters, numbers, dots and dashes".into());
+    }
+    if server.port == Some(0) {
+        return Err("The port must be a number from 1 to 65535".into());
+    }
+    Ok(server)
+}
+
+fn ssh_servers(value: Value) -> Result<Vec<SshServer>, String> {
+    let servers = from_value::<Vec<SshServer>>(value)?
+        .into_iter()
+        .map(ssh_server)
+        .collect::<Result<Vec<_>, _>>()?;
+    unique(servers.iter().map(|server| &server.id))?;
+    Ok(servers)
+}
+
+/// The file can be edited by hand, and these end up in a command line.
+fn load_ssh_servers(value: Value) -> Result<Vec<SshServer>, String> {
+    Ok(load_list(value)?
+        .into_iter()
+        .filter_map(|server| ssh_server(server).ok())
+        .collect())
+}
+
+fn saved_commands(value: Value) -> Result<Vec<SavedCommand>, String> {
+    let mut list = from_value::<Vec<SavedCommand>>(value)?;
+    for item in &mut list {
+        item.name = checked_name(&item.name)?;
+        item.command = item.command.replace("\r\n", "\n").trim().to_owned();
+        if item.command.is_empty()
+            || item.command.chars().count() > COMMAND_LIMIT
+            || item
+                .command
+                .chars()
+                .any(|c| c.is_control() && c != '\n' && c != '\t')
+        {
+            return Err(format!(
+                "A command needs 1 to {COMMAND_LIMIT} characters and no control characters"
+            ));
+        }
+    }
+    unique(list.iter().map(|item| &item.id))?;
+    Ok(list)
+}
+
+fn unique<'a>(ids: impl Iterator<Item = &'a String>) -> Result<(), String> {
+    let mut seen = BTreeSet::new();
+    for id in ids {
+        if id.trim().is_empty() || !seen.insert(id) {
+            return Err("IDs must be unique and nonempty".into());
+        }
+    }
+    Ok(())
 }
 
 fn workspace_env(value: Value) -> Result<String, String> {

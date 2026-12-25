@@ -244,8 +244,7 @@ pub(crate) fn activate(app: &tauri::AppHandle, target: LaunchTarget) -> bool {
             };
             #[cfg(target_os = "macos")]
             let _ = handle.show();
-            let _ = main.unminimize();
-            if main.show().is_ok() && main.set_focus().is_ok() {
+            if crate::modules::background::bring_back(&handle, &main).is_ok() {
                 let _ = tx.send(());
             }
         })

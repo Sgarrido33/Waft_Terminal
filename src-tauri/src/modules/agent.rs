@@ -252,6 +252,7 @@ fn pi_extension() -> String {
 
 pub mod install;
 mod owned;
+pub mod remote_control;
 mod status;
 pub mod status_line;
 

@@ -119,6 +119,8 @@ fsevent-sys = "4.1"
 window-vibrancy = "0.8"
 
 [target.'cfg(target_os = "windows")'.dependencies]
+# The icon by the clock while the window is put away.
+tauri = { version = "2", default-features = false, features = ["tray-icon"] }
 window-vibrancy = "0.8"
 windows-sys = { version = "0.101", features = [
 	"Wdk_Foundation",
@@ -133,6 +135,7 @@ windows-sys = { version = "0.101", features = [
 	"Win32_System_JobObjects",
 	"Win32_System_IO",
 	"Win32_System_Ole",
+	"Win32_System_Power",
 	"Win32_System_SystemInformation",
 	"Win32_System_SystemServices",
 	"Win32_System_ProcessStatus",

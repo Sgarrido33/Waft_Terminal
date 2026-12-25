@@ -99,7 +99,10 @@ const COMMAND_GROUPS = [
   "Search",
   "View",
   "Agents",
+  "Saved commands",
+  "Servers",
 ];
+const OWN_GROUPS = ["Saved commands", "Servers"];
 const PLACEHOLDER = {
   commands: "Type a command, / for files, > for history, # to find in files",
   help: "Type a command, / for files, > for history, # to find in files",
@@ -362,12 +365,21 @@ export function ShellPalette(props: Props) {
           if (group) group.push(row);
           else grouped.set(action.group, [row]);
         }
-        return [...new Set([...COMMAND_GROUPS, ...grouped.keys()])].flatMap(
-          (heading) => {
-            const group = grouped.get(heading);
-            return group ? [{ heading, rows: group }] : [];
-          },
-        );
+        // Who types a name they gave themselves is looking for that.
+        const typed = query().trim().toLowerCase();
+        const own = typed
+          ? candidates.flatMap(({ group, title }) =>
+              OWN_GROUPS.includes(group) && title.toLowerCase().includes(typed)
+                ? [group]
+                : [],
+            )
+          : [];
+        return [
+          ...new Set([...own, ...COMMAND_GROUPS, ...grouped.keys()]),
+        ].flatMap((heading) => {
+          const group = grouped.get(heading);
+          return group ? [{ heading, rows: group }] : [];
+        });
       }
       case "themes": {
         const themes = new Map(props.themes?.map((theme) => [theme.id, theme]));

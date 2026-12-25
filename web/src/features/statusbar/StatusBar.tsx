@@ -26,6 +26,8 @@ export function StatusBar(props: {
   tabMenu?: Element;
   /** Model, context and limits of the session on screen. */
   usage?: Element;
+  /** Panes that get what is typed, while they share the keyboard. */
+  together?: { count: number; onStop(): void };
   review?: ReviewButtonProps;
 }) {
   return (
@@ -63,6 +65,18 @@ export function StatusBar(props: {
       </div>
       {/* The gaps come from the padding of the buttons themselves. */}
       <div class="flex shrink-0 items-center gap-0.5">
+        <Show when={props.together}>
+          {(together) => (
+            <button
+              type="button"
+              class="flex h-6 shrink-0 items-center rounded-md bg-amber-500/15 px-2 text-xs text-amber-700 outline-none transition-colors hover:bg-amber-500/25 focus-visible:ring-2 focus-visible:ring-ring/50 dark:text-amber-400"
+              title="Stop typing in all of them"
+              onClick={() => together().onStop()}
+            >
+              Typing in {together().count} panes
+            </button>
+          )}
+        </Show>
         {props.usage}
         <Show when={props.review}>
           {(review) => <ReviewButton {...review()} />}

@@ -52,6 +52,8 @@ pub enum ShortcutId {
     ReviewToggle,
     #[serde(rename = "terminal.folders")]
     TerminalFolders,
+    #[serde(rename = "terminal.typeTogether")]
+    TerminalTypeTogether,
     #[serde(rename = "blocks.prev")]
     BlocksPrev,
     #[serde(rename = "blocks.next")]

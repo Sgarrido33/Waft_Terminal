@@ -69,7 +69,7 @@ export function createAgentGroupLauncher(
               })
               .catch((error: unknown) => {
                 if (!disposed)
-                  toast.error("Could not start the agent", {
+                  toast.error("Could not run the command", {
                     description: String(error),
                   });
               });
@@ -80,7 +80,17 @@ export function createAgentGroupLauncher(
     },
   );
 
-  return (tabId: number, spaceId: string, request: AgentLaunchRequest) => {
+  /** Types one line in every pane of a new tab, once its shell is there. */
+  function run(
+    tabId: number,
+    spaceId: string,
+    command: string,
+    hooksReady: Promise<unknown> = Promise.resolve(),
+  ) {
+    setPending((items) => [...items, { tabId, spaceId, command, hooksReady }]);
+  }
+
+  function launch(tabId: number, spaceId: string, request: AgentLaunchRequest) {
     const verified = validateAgentLaunchCommand(request.command);
     if (!verified.ok) return;
     const launcher = findAgentLauncher(request.agent);
@@ -93,9 +103,8 @@ export function createAgentGroupLauncher(
             );
           })
         : Promise.resolve();
-    setPending((items) => [
-      ...items,
-      { tabId, spaceId, command: verified.command, hooksReady },
-    ]);
-  };
+    run(tabId, spaceId, verified.command, hooksReady);
+  }
+
+  return { launch, run };
 }

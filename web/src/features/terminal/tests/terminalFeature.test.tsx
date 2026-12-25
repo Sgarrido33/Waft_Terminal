@@ -26,7 +26,7 @@ const { handle, search, drop, shell, blocks } = vi.hoisted(() => ({
   drop: { target: () => null },
 }));
 vi.mock("../launchAgentGroup", () => ({
-  createAgentGroupLauncher: () => vi.fn(),
+  createAgentGroupLauncher: () => ({ launch: vi.fn(), run: vi.fn() }),
 }));
 vi.mock("../terminalFileDrop", () => ({ createTerminalFileDrop: () => drop }));
 vi.mock("@/core/commands", () => ({

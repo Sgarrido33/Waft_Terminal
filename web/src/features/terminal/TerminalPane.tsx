@@ -30,6 +30,8 @@ export type TerminalPaneProps = {
   leafId: number;
   tabId: number;
   dropTarget?: boolean;
+  /** Shares its keyboard with the other marked panes. */
+  together?: boolean;
   visible: boolean;
   focused?: boolean;
   initialCwd?: string;
@@ -183,6 +185,12 @@ export function TerminalPane(props: TerminalPaneProps) {
             />
           </Loading>
         )}
+      </Show>
+      <Show when={props.together}>
+        <div
+          data-type-together=""
+          class="pointer-events-none absolute -inset-1.5 z-10 rounded-md border-2 border-amber-500/80"
+        />
       </Show>
       <Show when={props.visible && props.dropTarget}>
         <div class="pointer-events-none absolute inset-2 grid place-items-center rounded-lg border border-primary/45 bg-background/70 text-xs font-medium text-foreground shadow-lg backdrop-blur-sm">

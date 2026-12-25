@@ -46,6 +46,14 @@
     "opencode": "opencode",
     "grok": "grok"
   },
+  "keepRunning": false,
+  "keepAwake": "open",
+  "sshServers": [
+    { "id": "web", "name": "Web", "host": "10.0.0.5", "user": "deploy", "port": 2222 }
+  ],
+  "savedCommands": [
+    { "id": "logs", "name": "Logs", "command": "tail -f {{file:app.log}}" }
+  ],
   "defaultWorkspaceEnv": "wsl:Ubuntu",
   "shortcuts": {
     "settings.open": [

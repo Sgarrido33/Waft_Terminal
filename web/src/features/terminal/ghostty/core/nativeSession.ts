@@ -21,6 +21,7 @@ type NativeTerminalState = {
   readonly disposed: boolean;
   readonly shellExited: boolean;
   commandTracked: boolean;
+  onInput?: (input: NativeInput) => void;
   readonly writer: Pick<BoundedPtyWriter, "enqueue">;
 };
 
@@ -97,7 +98,11 @@ export function createNativeSession(
           cancel();
       });
     },
-    (input) => enqueueNativeTerminalInput(session, input),
+    (input) => {
+      const accepted = enqueueNativeTerminalInput(session, input);
+      if (accepted) session.onInput?.(input);
+      return accepted;
+    },
     resize,
   );
   const frames = new NativeFrameReceiver((frame) => {

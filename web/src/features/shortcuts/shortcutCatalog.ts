@@ -131,6 +131,11 @@ const SHORTCUT_META: Omit<Shortcut, "defaultBindings">[] = [
     group: "Terminal",
   },
   {
+    id: "terminal.typeTogether",
+    label: "Type in all visible panes",
+    group: "Terminal",
+  },
+  {
     id: "blocks.prev",
     label: "Previous command block",
     group: "Terminal",

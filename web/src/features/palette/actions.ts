@@ -1,14 +1,17 @@
 import type {
+  SavedCommand,
   ShortcutId,
   SpaceMeta_Serialize,
   Tab_Serialize,
 } from "@/core/commands";
 import type { PaletteAction } from "@/features/palette/ShellPalette";
 import { paneLeafIds } from "@/features/panes";
+import type { Target } from "@/features/servers/sshCommand";
 import { SHORTCUTS, type ShortcutHandlers } from "@/features/shortcuts";
 import { nameText, type TabAgents, tabNames } from "@/features/tabs";
 import {
   AiBrowserIcon,
+  Bookmark02Icon,
   Cancel01Icon,
   DashboardSquare01Icon,
   FileEditIcon,
@@ -21,8 +24,10 @@ import {
   LayoutTwoRowIcon,
   PaintBoardIcon,
   Search01Icon,
+  ServerStack01Icon,
   Settings01Icon,
   SidebarLeftIcon,
+  SmartPhone01Icon,
   SourceCodeIcon,
   TerminalIcon,
   ViewIcon,
@@ -225,6 +230,15 @@ type Context = {
   saveAs?(): void;
   launchAgents?(): void;
   setUpAgents?(): void;
+  /** For the Claude session on screen. */
+  remoteControl?(): void;
+  servers?: readonly Target[];
+  openServers?(): void;
+  connect?(target: Target): void;
+  savedCommands?: readonly SavedCommand[];
+  openSavedCommands?(): void;
+  useSavedCommand?(command: SavedCommand): void;
+  quit?(): void;
   switchSpace(id: string): void;
   agents?: TabAgents;
   switchTab(id: number): void;
@@ -292,6 +306,61 @@ export function paletteActions(ctx: Context): PaletteAction[] {
       keywords: ["claude", "codex", "install", "hooks", "welcome", "start"],
       icon: Settings01Icon,
       run: ctx.setUpAgents,
+    });
+  if (ctx.remoteControl)
+    actions.push({
+      id: "agent.remoteControl",
+      title: "Continue this session on your phone",
+      group: "Agents",
+      keywords: ["remote control", "claude", "mobile", "phone"],
+      icon: SmartPhone01Icon,
+      run: ctx.remoteControl,
+    });
+  if (ctx.openServers)
+    actions.push({
+      id: "servers.open",
+      title: "Connect to a server…",
+      group: "Servers",
+      keywords: ["ssh", "remote", "host", "server", "add"],
+      icon: ServerStack01Icon,
+      run: ctx.openServers,
+    });
+  for (const target of ctx.servers ?? [])
+    actions.push({
+      id: `servers.${target.key}`,
+      title: `Connect to ${target.name}`,
+      group: "Servers",
+      keywords: ["ssh", "server", target.detail],
+      trailing: target.detail === target.name ? undefined : target.detail,
+      icon: ServerStack01Icon,
+      run: () => ctx.connect?.(target),
+    });
+  if (ctx.openSavedCommands)
+    actions.push({
+      id: "savedCommands.open",
+      title: "Saved commands…",
+      group: "Saved commands",
+      keywords: ["workflow", "snippet", "prompt", "add", "edit", "new"],
+      icon: Bookmark02Icon,
+      run: ctx.openSavedCommands,
+    });
+  for (const command of ctx.savedCommands ?? [])
+    actions.push({
+      id: `savedCommands.${command.id}`,
+      title: command.name,
+      group: "Saved commands",
+      keywords: ["saved", "workflow", "snippet", command.command.slice(0, 200)],
+      icon: Bookmark02Icon,
+      run: () => ctx.useSavedCommand?.(command),
+    });
+  if (ctx.quit)
+    actions.push({
+      id: "app.quit",
+      title: "Quit Warp_Alt",
+      group: "General",
+      keywords: ["exit", "close", "stop"],
+      icon: Cancel01Icon,
+      run: ctx.quit,
     });
   for (const space of ctx.spaces) {
     actions.push({

@@ -22,6 +22,7 @@ import {
   type Notice_Serialize,
   type OpenTab_Deserialize,
   type PaneAction_Deserialize,
+  type SavedCommand,
   type Settings_Serialize,
   type Tab_Serialize,
   type Tab,
@@ -71,6 +72,8 @@ import {
   reviewDoor,
   reviewTarget,
 } from "@/features/review";
+import { loadFillCommand, loadSavedCommands } from "@/features/saved-commands";
+import { loadServersDialog } from "@/features/servers";
 import { createSidebar, Sidebar } from "@/features/sidebar";
 import { SpaceSwitcher } from "@/features/spaces";
 import { StatusBar } from "@/features/statusbar";
@@ -111,6 +114,12 @@ const CloseDialog = lazy(() => import("@/app/CloseDialog"), {
 });
 const Welcome = lazy(loadWelcome);
 const Notices = lazy(() => import("@/app/Notices"));
+const RemoteControlButton = lazy(
+  () => import("@/features/agents/RemoteControlButton"),
+);
+const ServersDialog = lazy(loadServersDialog);
+const SavedCommands = lazy(loadSavedCommands);
+const FillCommand = lazy(loadFillCommand);
 const WorkspacePalette = lazy(loadWorkspacePalette);
 const ReviewCard = lazy(loadReviewCard);
 const BenchBridge = __TERAX_BENCH__ ? lazy(loadBenchBridge) : null;
@@ -253,6 +262,16 @@ export function App(props: {
   const agentLaunchDialog = () => {
     const current = dialog();
     return current?.kind === "agents" ? current : null;
+  };
+  const [tool, setTool] = createSignal<
+    | { kind: "servers" }
+    | { kind: "commands" }
+    | { kind: "fill"; command: SavedCommand }
+    | null
+  >(null);
+  const filling = () => {
+    const current = tool();
+    return current?.kind === "fill" ? current.command : undefined;
   };
   function launchAgents(back?: () => void, anchor?: HTMLButtonElement) {
     setDialog({ kind: "agents", back, anchor });
@@ -445,19 +464,22 @@ export function App(props: {
     };
   });
   let forYou: ((session?: string) => void) | undefined;
+  /** Every pane that can be seen, of every card on screen. */
+  const shownPanes = () => {
+    const current = visible();
+    return (space()?.tabs ?? []).flatMap((tab) =>
+      tab.kind === "terminal" && cards.shown(tab.id)
+        ? [{ tab, leaves: current.get(tab.id) ?? paneLeafIds(tab.tree) }]
+        : [],
+    );
+  };
   const { close } = createWindowLifecycle({
     disposeLeaves: (ids) => terminalFeature?.dispose(ids),
     activeTab: active,
     root,
     visiblePaneIds: () => {
-      const current = visible();
-      const ids = cards.layout()?.rects;
-      if (!ids) return;
-      return (space()?.tabs ?? []).flatMap((tab) =>
-        tab.kind === "terminal" && cards.shown(tab.id)
-          ? (current.get(tab.id) ?? paneLeafIds(tab.tree))
-          : [],
-      );
+      if (!cards.layout()?.rects) return;
+      return shownPanes().flatMap(({ leaves }) => leaves);
     },
     activateAgent: (notification) => {
       if (notification.tabId != null)
@@ -504,6 +526,7 @@ export function App(props: {
         shortcut={(id) => shortcut(id).split(" ").join(KEY_SEP)}
         canSplitOff={(id) => panesWithout(id) + panesIn([id]) <= 4}
         onNewEditor={() => setDialog({ kind: "editor", ...origin() })}
+        onServers={() => setTool({ kind: "servers" })}
         onLaunchAgents={(back, anchor) =>
           setDialog({ kind: "agents", back, anchor, ...origin() })
         }
@@ -554,6 +577,89 @@ export function App(props: {
     close: close.request,
     beginEditorNavigation: paneRuntime.beginEditorNavigation,
   });
+  const [together, setTogether] = createSignal(false);
+  // A prompt with blocks sends whole commands and a plain one keys, so only
+  // terminals of one kind can share the keyboard.
+  const togetherPanes = createMemo(() => {
+    if (!together()) return [];
+    const shown = shownPanes();
+    const blocks = (activeTerminal() ?? shown[0]?.tab)?.blocks;
+    return shown.flatMap(({ tab, leaves }) =>
+      tab.blocks === blocks ? leaves : [],
+    );
+  });
+  createEffect(togetherPanes, (panes) => {
+    const enough = panes.length > 1;
+    terminalFeature?.typeTogether(enough ? panes : []);
+    if (enough || !together()) return;
+    setTogether(false);
+    toast.message("Typing in one pane only", {
+      id: "type-together",
+      description: "Put two or more terminals side by side to type in all.",
+    });
+  });
+  const paneSession = createMemo(() => {
+    const leaf = activeTerminal()?.activeLeafId;
+    if (leaf === undefined) return;
+    return Object.values(entities?.value ?? {}).find(
+      ({ leafId, session }) =>
+        leafId === leaf && session && session.state !== "exited",
+    )?.session;
+  });
+  const claudeSession = () => {
+    const session = paneSession();
+    return session?.agent.toLowerCase() === "claude" ? session : undefined;
+  };
+  const remoteControl = () => {
+    const leaf = activeTerminal()?.activeLeafId;
+    if (leaf !== undefined)
+      void terminalFeature?.sendToAgent(leaf, "/remote-control");
+  };
+  async function connect(command: string) {
+    const spaceId = meta()?.id;
+    if (!spaceId) return;
+    const tab = {
+      kind: "terminal" as const,
+      cwd: root(),
+      blocks: false,
+      private: false,
+    };
+    const tabId = await commands.workspaceCommand({
+      kind: "openTab",
+      spaceId,
+      tab,
+      activate: true,
+    });
+    if (tabId != null) terminalFeature?.run(tabId, spaceId, command);
+  }
+  /** At the prompt without running it, or in the agent that runs there. */
+  function insertText(text: string) {
+    const terminal = paneRuntime.terminal();
+    if (!terminal) {
+      toast.message("Open a terminal to insert the command.");
+      return;
+    }
+    // A program such as ssh takes it too. A line break must not run anything.
+    if (
+      terminal.pasteText?.(text) ||
+      (!/\p{Cc}/u.test(text) && terminal.typeText?.(text))
+    )
+      focusPane();
+    else void terminal.insertCommand?.(text);
+  }
+  function useSavedCommand(command: SavedCommand) {
+    void import("@/features/saved-commands/parts")
+      .then(({ commandParts }) => {
+        if (commandParts(command.command).length)
+          setTool({ kind: "fill", command });
+        else {
+          setTool(null);
+          // The dialog gives the keyboard back first.
+          setTimeout(() => insertText(command.command), 0);
+        }
+      })
+      .catch(reportError);
+  }
   const editorViews = editorRegistry({
     spaceFor: (tabId) => {
       const id = editorSpaces().get(tabId);
@@ -668,6 +774,7 @@ export function App(props: {
     "terminal.folders": () => {
       if (folders?.isConnected) folders.click();
     },
+    "terminal.typeTogether": () => setTogether((on) => !on),
     "tab.new": () => terminal(),
     "tab.newBlock": () => terminal(true),
     "tab.newPrivate": () => terminal(false, true),
@@ -1204,9 +1311,31 @@ export function App(props: {
             (active() as Extract<Tab_Serialize, { kind: "terminal" }>).private
           }
           showHidden={prefs?.value?.showHidden}
+          together={
+            togetherPanes().length > 1
+              ? {
+                  count: togetherPanes().length,
+                  onStop: () => {
+                    setTogether(false);
+                    focusPane();
+                  },
+                }
+              : undefined
+          }
           usage={
             <Show when={active()?.kind === "terminal" && entities?.value}>
               <Loading>
+                <Show when={claudeSession()}>
+                  {(session) => (
+                    <RemoteControlButton
+                      session={session()}
+                      onPress={() => {
+                        remoteControl();
+                        focusPane();
+                      }}
+                    />
+                  )}
+                </Show>
                 <UsageChip
                   tabs={space()?.tabs}
                   activeTabId={space()?.activeTabId}
@@ -1290,8 +1419,52 @@ export function App(props: {
                   .settingsUpdate({ welcome: "agents" }, null)
                   .catch(reportError)
               }
+              remoteControl={claudeSession() ? remoteControl : undefined}
+              sshServers={prefs?.value?.sshServers}
+              openServers={() => setTool({ kind: "servers" })}
+              onConnect={(command) => void connect(command).catch(reportError)}
+              savedCommands={prefs?.value?.savedCommands}
+              openSavedCommands={() => setTool({ kind: "commands" })}
+              useSavedCommand={useSavedCommand}
+              quit={() => void close.request({ kind: "window" })}
               insertCommand={paneRuntime.terminal()?.insertCommand}
               onDismiss={() => setPalette(null)}
+            />
+          </Loading>
+        )}
+      </Show>
+      <Show when={tool()?.kind === "servers"}>
+        <Loading>
+          <ServersDialog
+            servers={prefs?.value?.sshServers ?? []}
+            env={environment()}
+            onDismiss={() => setTool(null)}
+            onConnect={(command) => {
+              setTool(null);
+              void connect(command).catch(reportError);
+            }}
+          />
+        </Loading>
+      </Show>
+      <Show when={tool()?.kind === "commands"}>
+        <Loading>
+          <SavedCommands
+            saved={prefs?.value?.savedCommands ?? []}
+            onDismiss={() => setTool(null)}
+            onUse={useSavedCommand}
+          />
+        </Loading>
+      </Show>
+      <Show when={filling()} keyed>
+        {(command) => (
+          <Loading>
+            <FillCommand
+              command={command}
+              onDismiss={() => setTool(null)}
+              onInsert={(text) => {
+                setTool(null);
+                setTimeout(() => insertText(text), 0);
+              }}
             />
           </Loading>
         )}

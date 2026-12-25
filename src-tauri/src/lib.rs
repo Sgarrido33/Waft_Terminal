@@ -439,6 +439,8 @@ command_group!(
         vibrancy::window_backdrop_kind,
         vibrancy::window_set_backdrop,
         modules::window_presentation::window_presentation_state,
+        modules::background::window_put_away,
+        modules::ssh::ssh_hosts,
     ]
 );
 
@@ -449,6 +451,7 @@ command_group!(
         agent::setup::settings_agent_setup,
         agent::install::settings_agent_install,
         agent::status_line::settings_claude_status_line,
+        agent::remote_control::settings_claude_remote_control,
     ]
 );
 
@@ -631,6 +634,7 @@ pub fn run() {
             if let Err(error) = control::start(_app.handle().clone(), control_for_setup.clone()) {
                 log::warn!("could not start Warp_Alt control server: {error}");
             }
+            modules::awake::start(_app.handle().clone());
             #[cfg(target_os = "macos")]
             if let Some(main) = _app.get_webview_window("main") {
                 let handle = _app.handle().clone();
@@ -688,7 +692,8 @@ pub fn run() {
                 "lsp_spawn" | "pty_write" => raw_handler(invoke),
                 "settings_agent_setup"
                 | "settings_agent_install"
-                | "settings_claude_status_line" => settings_handler(invoke),
+                | "settings_claude_status_line"
+                | "settings_claude_remote_control" => settings_handler(invoke),
                 "fs_read_editor_file" | "fs_save_editor_file" | "fs_save_file_as" | "lsp_probe" => {
                     editor_handler(invoke)
                 }

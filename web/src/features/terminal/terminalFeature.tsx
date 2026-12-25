@@ -12,11 +12,13 @@ import { quotePathArg, shellDialect } from "@/core/shellQuote";
 import { ghosttyBlocks } from "@/features/terminal/ghostty/blockSessionRegistry";
 import {
   clearGhosttySession,
-  ghosttyTakesPaste,
-  pasteIntoGhosttySession,
-  typeIntoGhosttySession,
   disposeGhosttySession,
   ghosttyPtyIdForLeaf,
+  ghosttyTakesPaste,
+  pasteIntoGhosttySession,
+  setTypeTogether,
+  typeIntoGhosttySession,
+  writeToGhosttySession,
 } from "@/features/terminal/ghostty/ghosttySession";
 import type { TerminalSearchController } from "@/features/terminal/search/TerminalSearchController";
 import {
@@ -47,7 +49,11 @@ export function createTerminalFeature(options: {
   beginEditorNavigation: BeginEditorNavigation;
 }) {
   const drop = createTerminalFileDrop();
-  const launch = createAgentGroupLauncher(options.space, options.spaceId);
+  const { launch, run } = createAgentGroupLauncher(
+    options.space,
+    options.spaceId,
+  );
+  const [together, setTogether] = createSignal<ReadonlySet<number>>(new Set());
   const Terminal: NonNullable<PaneContentRegistry["terminal"]> = (props) => {
     const [search, setSearch] = createSignal<TerminalSearchController>();
     const [ptyId, setPtyId] = createSignal<number>();
@@ -168,6 +174,7 @@ export function createTerminalFeature(options: {
         initialCwd={props.leaf.cwd ?? props.tab.cwd ?? undefined}
         returned={props.leaf.agent}
         dropTarget={drop.target() === leafId}
+        together={together().has(leafId)}
         registerHandle={(_, next) => {
           handle = next;
         }}
@@ -187,7 +194,22 @@ export function createTerminalFeature(options: {
   return {
     Terminal,
     launch,
+    run,
     pathDrop: drop,
+    /** What is typed in one of these panes goes to all of them. */
+    typeTogether(leaves: readonly number[]) {
+      const next = new Set(leaves);
+      setTypeTogether(next);
+      setTogether(next);
+    },
+    /** Types a slash command in an agent, in place of what is typed there. */
+    async sendToAgent(leafId: number, command: string) {
+      // Ctrl+U. Ctrl+Y brings the text back.
+      if (!writeToGhosttySession(leafId, `\x15${command}`)) return;
+      // Together with the text, Enter would be part of a paste.
+      await new Promise((done) => setTimeout(done, 150));
+      writeToGhosttySession(leafId, "\r");
+    },
     dispose(leaves: readonly number[]) {
       for (const leaf of leaves) disposeGhosttySession(leaf);
     },

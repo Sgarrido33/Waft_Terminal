@@ -8,6 +8,7 @@ import {
   ghosttySessionsForDiagnostics,
   interruptGhosttySession,
   mountGhosttySession,
+  setTypeTogether,
   submitToGhosttySession,
   typeIntoGhosttySession,
   whenGhosttySessionReady,
@@ -19,7 +20,15 @@ import {
   readTerminalClipboard,
   writeTerminalClipboard,
 } from "@/features/terminal/lib/terminalClipboard";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  vi,
+} from "vitest";
 
 const clipboard = vi.hoisted(() => ({
   onCopy: (): boolean => false,
@@ -120,13 +129,18 @@ vi.mock("@/features/terminal/ghostty/webgl/WebGlTerminalSurface", () => ({
 }));
 const cancelPendingPastes = vi.hoisted(() => vi.fn());
 const paste = vi.hoisted(() => vi.fn());
+const onData = vi.hoisted((): ((bytes: Uint8Array) => void)[] => []);
 vi.mock("@/features/terminal/ghostty/input/GhosttyInputController", () => ({
   GhosttyInputController: class {
     cancelPendingPastes = cancelPendingPastes;
     paste = paste;
     dispose() {}
-    constructor(options: { onCopy: () => boolean }) {
+    constructor(options: {
+      onCopy: () => boolean;
+      onData: (bytes: Uint8Array) => void;
+    }) {
       clipboard.onCopy = options.onCopy;
+      onData.push(options.onData);
     }
   },
 }));
@@ -156,9 +170,10 @@ function mount(
   container: HTMLDivElement,
   callbacks: Parameters<typeof mountGhosttySession>[0]["callbacks"] = {},
   blocks = false,
+  leaf = leafId,
 ) {
   return mountGhosttySession({
-    leafId,
+    leafId: leaf,
     tabId,
     backend: "ghostty-webgpu",
     container,
@@ -522,4 +537,96 @@ it("types dictated words into a pane that is out of sight and leaves the keyboar
   expect(typeIntoGhosttySession(leafId, "less ")).toBe(false);
   expect(paste.mock.calls).toEqual([["hello "], ["shell "]]);
   expect(renderer.focus).not.toHaveBeenCalled();
+});
+
+it("repeats keys, pastes, submissions and interrupts once in every terminal that shares the keyboard", async () => {
+  const leaves = [leafId, 61, 62];
+  const inputs = new Map<number, Mock<(input: { kind: string }) => boolean>>();
+  type Session = {
+    leafId: number;
+    onInput?: (input: { kind: string }) => void;
+  };
+  for (const leaf of leaves) {
+    native.mockImplementationOnce((async (session: Session) => {
+      // The real core tells the session about the input that it accepted.
+      const nativeInput = vi.fn((input: { kind: string }) => {
+        session.onInput?.(input);
+        return true;
+      });
+      inputs.set(leaf, nativeInput);
+      return { ...core, model: { ...core.model, nativeInput } };
+    }) as unknown as typeof native);
+    mount(document.createElement("div"), {}, false, leaf).setPresentation(
+      true,
+      leaf === leafId,
+    );
+    expect(await whenGhosttySessionReady(leaf)).toBe(true);
+  }
+  const counts = () =>
+    leaves.map((leaf) => inputs.get(leaf)?.mock.calls.length);
+  const key = { kind: "key" };
+  try {
+    inputs.get(leafId)?.(key);
+    expect(counts()).toEqual([1, 0, 0]);
+
+    setTypeTogether(new Set([leafId, 61]));
+    inputs.get(leafId)?.(key);
+    inputs.get(leafId)?.({ kind: "paste" });
+    inputs.get(leafId)?.({ kind: "mouse" });
+    expect(counts()).toEqual([4, 2, 0]);
+    // From any of them, and not from one outside the group.
+    inputs.get(61)?.(key);
+    inputs.get(62)?.(key);
+    expect(counts()).toEqual([5, 3, 1]);
+
+    expect(submitToGhosttySession(leafId, "ls")).toBe(true);
+    expect(counts()).toEqual([6, 4, 1]);
+    cancelPendingPastes.mockClear();
+    expect(interruptGhosttySession(leafId)).toBe(true);
+    expect(cancelPendingPastes).toHaveBeenCalledTimes(2);
+
+    setTypeTogether(new Set());
+    inputs.get(leafId)?.(key);
+    expect(counts()).toEqual([7, 4, 1]);
+  } finally {
+    setTypeTogether(new Set());
+    disposeGhosttySession(61);
+    disposeGhosttySession(62);
+  }
+});
+
+it("repeats typed bytes, and no pointer or focus report", async () => {
+  const write = vi.fn(async () => {});
+  const pty = {
+    id: 8,
+    write,
+    resize: async () => {},
+    setColors: async () => {},
+    close,
+    requestNativeRefresh: refresh,
+  };
+  onData.length = 0;
+  mount(document.createElement("div")).setPresentation(true, true);
+  expect(await whenGhosttySessionReady(leafId)).toBe(true);
+  openPty.mockResolvedValueOnce(pty);
+  mount(document.createElement("div"), {}, false, 61).setPresentation(
+    true,
+    false,
+  );
+  expect(await whenGhosttySessionReady(61)).toBe(true);
+  try {
+    setTypeTogether(new Set([leafId, 61]));
+    const text = (value: string) =>
+      Uint8Array.from(new TextEncoder().encode(value));
+    for (const report of ["\x1b[<0;1;1M", "\x1b[M !!", "\x1b[I", "\x1b[O"])
+      onData[0](text(report));
+    onData[0](text("x\x1b[A"));
+    await vi.waitFor(() => expect(write).toHaveBeenCalled());
+    expect(write.mock.calls.flat().map(String)).toEqual([
+      String(text("x\x1b[A")),
+    ]);
+  } finally {
+    setTypeTogether(new Set());
+    disposeGhosttySession(61);
+  }
 });

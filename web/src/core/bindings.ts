@@ -314,6 +314,9 @@ export const commands = {
 	 */
 	windowSetBackdrop: (enabled: boolean, dark: boolean, background: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("window_set_backdrop", { enabled, dark, background }, options),
 	windowPresentationState: (options?: InvokeOptions) => __TAURI_INVOKE<PresentationSnapshot>("window_presentation_state", undefined, options),
+	/**  False when nothing runs, or the person chose that closing quits. */
+	windowPutAway: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("window_put_away", undefined, options),
+	sshHosts: (options?: InvokeOptions) => __TAURI_INVOKE<SshHost_Serialize[]>("ssh_hosts", undefined, options),
 	stateStreamOpen: (options?: InvokeOptions) => __TAURI_INVOKE<string>("state_stream_open", undefined, options),
 };
 
@@ -2085,6 +2088,8 @@ export type HunkSelection_Serialize = {
 	lines: number[] | null,
 };
 
+export type KeepAwake = "never" | "working" | "open";
+
 export type KeyBinding = KeyBinding_Serialize | KeyBinding_Deserialize;
 
 export type KeyBinding_Deserialize = {
@@ -3134,6 +3139,13 @@ export type SafetySnapshot = {
 	tree: string,
 };
 
+/**  `{{name}}` and `{{name:default}}` in the command are asked for on use. */
+export type SavedCommand = {
+	id: string,
+	name: string,
+	command: string,
+};
+
 export type ScmSummary = ScmSummary_Serialize | ScmSummary_Deserialize;
 
 export type ScmSummary_Deserialize = {
@@ -3309,6 +3321,10 @@ export type SettingsPatchFields_Deserialize = {
 	terminalScrollSpeed?: number,
 	terminalMacOptionAsAlt?: MacOptionAsAlt,
 	confirmCloseRunningTerminal?: boolean,
+	keepRunning?: boolean,
+	keepAwake?: KeepAwake,
+	sshServers?: SshServer_Deserialize[],
+	savedCommands?: SavedCommand[],
 	lastWslDistro?: string | null,
 	zoomLevel?: number,
 	agentNotifications?: boolean,
@@ -3360,6 +3376,10 @@ export type SettingsPatchFields_Serialize = {
 	terminalScrollSpeed?: number,
 	terminalMacOptionAsAlt?: MacOptionAsAlt,
 	confirmCloseRunningTerminal?: boolean,
+	keepRunning?: boolean,
+	keepAwake?: KeepAwake,
+	sshServers?: SshServer_Serialize[],
+	savedCommands?: SavedCommand[],
 	lastWslDistro?: string | null,
 	zoomLevel?: number,
 	agentNotifications?: boolean,
@@ -3434,6 +3454,10 @@ export type Settings_Deserialize = {
 	terminalScrollSpeed: number | null,
 	terminalMacOptionAsAlt: MacOptionAsAlt,
 	confirmCloseRunningTerminal: boolean,
+	keepRunning: boolean,
+	keepAwake: KeepAwake,
+	sshServers: SshServer_Deserialize[],
+	savedCommands: SavedCommand[],
 	lastWslDistro?: string | null,
 	zoomLevel: number | null,
 	agentNotifications: boolean,
@@ -3486,6 +3510,10 @@ export type Settings_Serialize = {
 	terminalScrollSpeed: number | null,
 	terminalMacOptionAsAlt: MacOptionAsAlt,
 	confirmCloseRunningTerminal: boolean,
+	keepRunning: boolean,
+	keepAwake: KeepAwake,
+	sshServers: SshServer_Serialize[],
+	savedCommands: SavedCommand[],
 	lastWslDistro: string | null,
 	zoomLevel: number | null,
 	agentNotifications: boolean,
@@ -3515,7 +3543,7 @@ export type ShellInfo = {
 	integrated: boolean,
 };
 
-export type ShortcutId = "terminal.clear" | "commandPalette.open" | "commandPalette.files" | "commandPalette.content" | "settings.open" | "tab.new" | "tab.newBlock" | "tab.newPrivate" | "tab.newPreview" | "tab.newEditor" | "tab.close" | "pane.splitRight" | "pane.splitDown" | "pane.focusNext" | "pane.focusPrev" | "pane.swapLeft" | "pane.swapRight" | "pane.swapUp" | "pane.swapDown" | "pane.source" | "agents.focus" | "review.toggle" | "terminal.folders" | "blocks.prev" | "blocks.next" | "tab.next" | "tab.prev" | "tab.selectByIndex" | "space.next" | "space.prev" | "space.overview" | "explorer.search" | "search.focus" | "agent.focusAttention" | "sidebar.toggle" | "explorer.focus" | "explorer.toggleHidden" | "view.zoomIn" | "view.zoomOut" | "view.zoomReset" | "view.zenMode" | "editor.undo" | "editor.redo" | "editor.save" | "editor.codeComplete";
+export type ShortcutId = "terminal.clear" | "commandPalette.open" | "commandPalette.files" | "commandPalette.content" | "settings.open" | "tab.new" | "tab.newBlock" | "tab.newPrivate" | "tab.newPreview" | "tab.newEditor" | "tab.close" | "pane.splitRight" | "pane.splitDown" | "pane.focusNext" | "pane.focusPrev" | "pane.swapLeft" | "pane.swapRight" | "pane.swapUp" | "pane.swapDown" | "pane.source" | "agents.focus" | "review.toggle" | "terminal.folders" | "terminal.typeTogether" | "blocks.prev" | "blocks.next" | "tab.next" | "tab.prev" | "tab.selectByIndex" | "space.next" | "space.prev" | "space.overview" | "explorer.search" | "search.focus" | "agent.focusAttention" | "sidebar.toggle" | "explorer.focus" | "explorer.toggleHidden" | "view.zoomIn" | "view.zoomOut" | "view.zoomReset" | "view.zenMode" | "editor.undo" | "editor.redo" | "editor.save" | "editor.codeComplete";
 
 export type SidebarView = "source-control" | "explorer" | "other";
 
@@ -3563,6 +3591,47 @@ export type SpaceView_Serialize = {
 };
 
 export type SplitDir = "row" | "col";
+
+export type SshHost = SshHost_Serialize | SshHost_Deserialize;
+
+export type SshHost_Deserialize = {
+	/**  What `ssh` takes. It finds everything else in the configuration. */
+	alias: string,
+	hostName?: string | null,
+	user?: string | null,
+	port?: number | null,
+};
+
+export type SshHost_Serialize = {
+	/**  What `ssh` takes. It finds everything else in the configuration. */
+	alias: string,
+	hostName: string | null,
+	user: string | null,
+	port: number | null,
+};
+
+/**  A server the person added here. Those of `~/.ssh/config` are only read. */
+export type SshServer = SshServer_Serialize | SshServer_Deserialize;
+
+/**  A server the person added here. Those of `~/.ssh/config` are only read. */
+export type SshServer_Deserialize = {
+	id: string,
+	name: string,
+	host: string,
+	/**  Empty leaves the choice to ssh. */
+	user: string,
+	port?: number | null,
+};
+
+/**  A server the person added here. Those of `~/.ssh/config` are only read. */
+export type SshServer_Serialize = {
+	id: string,
+	name: string,
+	host: string,
+	/**  Empty leaves the choice to ssh. */
+	user: string,
+	port: number | null,
+};
 
 export type StartRequest = StartRequest_Serialize | StartRequest_Deserialize;
 

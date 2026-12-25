@@ -115,3 +115,40 @@ it("finds the setup of the agents by what people call them", () => {
   action?.run?.();
   expect(setUpAgents).toHaveBeenCalledOnce();
 });
+
+it("lists servers and saved commands, and Remote Control only with a Claude session", () => {
+  const command = { id: "x", name: "Logs", command: "tail -f {{file}}" };
+  const target = { key: "config:web", name: "web", host: "web", detail: "web" };
+  const extra = {
+    remoteControl: vi.fn(),
+    servers: [target],
+    openServers: vi.fn(),
+    connect: vi.fn(),
+    savedCommands: [command],
+    openSavedCommands: vi.fn(),
+    useSavedCommand: vi.fn(),
+    quit: vi.fn(),
+  };
+  const rows = paletteActions({ ...ctx, ...extra });
+  for (const id of [
+    "agent.remoteControl",
+    "servers.open",
+    "servers.config:web",
+    "savedCommands.open",
+    "savedCommands.x",
+    "app.quit",
+  ])
+    rows.find((item) => item.id === id)?.run();
+  expect(extra.connect).toHaveBeenCalledExactlyOnceWith(target);
+  expect(extra.useSavedCommand).toHaveBeenCalledExactlyOnceWith(command);
+  for (const run of [
+    extra.remoteControl,
+    extra.openServers,
+    extra.openSavedCommands,
+    extra.quit,
+  ])
+    expect(run).toHaveBeenCalledOnce();
+  expect(
+    paletteActions(ctx).some(({ id }) => id === "agent.remoteControl"),
+  ).toBe(false);
+});
