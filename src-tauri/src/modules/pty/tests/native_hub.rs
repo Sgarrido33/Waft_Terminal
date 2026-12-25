@@ -255,3 +255,65 @@ fn occlusion_discards_pending_native_chunks_and_show_requests_a_single_full_fram
     harness.step();
     assert_eq!(harness.frames(), [(1, format!("native@{sent}+16"))]);
 }
+
+/// Draws `size` bytes for every capture, as the terminal's model would.
+fn draw_directly(queue: &Arc<OutputQueue>, now: Instant, size: usize) {
+    let target = Arc::downgrade(queue);
+    queue.set_native_capture(move || {
+        let queue = target.upgrade().unwrap();
+        // The harness has its own clock, which runs ahead of the real one.
+        let now = now + Duration::from_secs(60);
+        if let Some(ticket) = queue.begin_native_capture(false, now) {
+            queue.commit_native(ticket, vec![7; size], now);
+        }
+    });
+}
+
+#[test]
+fn a_terminal_that_can_draw_answers_the_poll_with_the_frame_itself() {
+    let mut harness = Harness::new();
+    let token = harness.open();
+    let queue = register_native(&mut harness, PresentationClass::Focused);
+    draw_directly(&queue, harness.now, 20);
+    harness.attach(token, &[1]);
+    assert_eq!(
+        harness.frames(),
+        [(1, "reset@0".into()), (1, "native@0+20".into())]
+    );
+    // Output that comes while no poll is held waits, and is drawn once.
+    harness.advance(Duration::from_millis(100));
+    queue.dirty_native_output(harness.now, 4);
+    queue.dirty_native_output(harness.now, 4);
+    harness.step();
+    assert!(harness.frames().is_empty());
+    harness.advance(INTERACTIVE_COALESCE);
+    harness.poll(token, &[ack(1, 20)]);
+    assert_eq!(harness.frames(), [(1, "native@20+20".into())]);
+}
+
+#[test]
+fn the_answer_to_a_key_is_not_paced_but_a_stream_after_it_is() {
+    let mut harness = Harness::new();
+    let token = harness.open();
+    let queue = register_native(&mut harness, PresentationClass::Focused);
+    draw_directly(&queue, harness.now, 8);
+    harness.attach(token, &[1]);
+    harness.frames();
+    let mut offset = 8;
+    harness.advance(Duration::from_millis(100));
+    queue.expect_echo();
+    // Hide the cursor, write the text, show the cursor.
+    for _ in 0..3 {
+        harness.poll(token, &[ack(1, offset)]);
+        queue.dirty_native_output(harness.now, 4);
+        harness.advance(INTERACTIVE_COALESCE);
+        assert_eq!(harness.frames(), [(1, format!("native@{offset}+8"))]);
+        offset += 8;
+    }
+    harness.poll(token, &[ack(1, offset)]);
+    queue.dirty_native_output(harness.now, 4);
+    harness.advance(SUSTAINED_COALESCE - Duration::from_micros(1));
+    assert!(harness.frames().is_empty());
+    harness.advance(Duration::from_micros(1));
+    assert_eq!(harness.frames(), [(1, format!("native@{offset}+8"))]);
+}

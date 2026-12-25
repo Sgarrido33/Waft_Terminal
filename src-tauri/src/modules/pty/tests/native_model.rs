@@ -1,5 +1,6 @@
 use super::*;
 use crate::modules::pty::presentation::PresentationClass::Focused;
+use crate::modules::pty::queue::NativeStep;
 
 #[test]
 fn selection_frames_keep_the_drag_anchor_and_copy_in_reading_order() {
@@ -115,7 +116,7 @@ fn synchronized_output_waits_for_release_or_one_second() {
     let wake = queue.native_control(until - Duration::from_millis(1), Focused, |control| {
         !matches!(control, crate::modules::pty::queue::NativeControl::Dirty)
     });
-    assert_eq!(wake, Some(until));
+    assert_eq!(wake, NativeStep::At(until));
     model.feed(b"\x1b[?2026l", &queue);
     model.capture(&queue, false).unwrap();
     assert!(queue.summary().pending_len > 0);
