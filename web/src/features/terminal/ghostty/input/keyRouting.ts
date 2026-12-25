@@ -9,6 +9,7 @@ import {
   baseTextForCode,
   KEY_MAP,
   numpadFunctionKey,
+  pressedKey,
   unshiftedCodepoint,
 } from "./keyTable";
 
@@ -232,7 +233,7 @@ export function routeKeyDown(
 
   const numpad = numpadFunctionKey(event);
   if (numpad !== null) return { kind: "key", key: numpad };
-  const mapped = KEY_MAP[event.code];
+  const mapped = pressedKey(event);
   return mapped === undefined ? IGNORE : { kind: "key", key: mapped };
 }
 

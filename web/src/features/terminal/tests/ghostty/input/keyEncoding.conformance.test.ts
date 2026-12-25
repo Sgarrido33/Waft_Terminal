@@ -981,6 +981,74 @@ describe.each(ARTIFACTS)(
       }
     });
 
+    // A remote desktop, an on-screen keyboard or a macro may press a key
+    // without its scan code, and Windows then leaves `code` empty.
+    it("knows a key by its name when it comes without a code", async () => {
+      const h = await setup(0, { isWindows: true });
+      try {
+        for (const key of [
+          { key: "c", ctrlKey: true },
+          { key: "C", ctrlKey: true },
+          { key: " ", ctrlKey: true },
+          { key: "v", altKey: true },
+          { key: "ArrowUp" },
+          { key: "Escape" },
+          { key: "Tab" },
+          { key: "Tab", shiftKey: true },
+          { key: "Enter" },
+          { key: "Backspace" },
+          { key: "F5" },
+        ])
+          expect(h.press(key).defaultPrevented, key.key).toBe(true);
+        expect(h.sent).toEqual([
+          "\x03",
+          "\x03",
+          "\x00",
+          `${E}v`,
+          `${E}[A`,
+          E,
+          "\t",
+          `${E}[Z`,
+          "\r",
+          "\x7f",
+          `${E}[15~`,
+        ]);
+      } finally {
+        h.dispose();
+      }
+    });
+
+    it("leaves an AltGr character without a code to the text input", async () => {
+      const h = await setup(0, { isWindows: true });
+      try {
+        for (const key of ["@", "{", "\\", "\u20ac"]) {
+          const event = h.press({ key, ctrlKey: true, altKey: true });
+          expect(event.defaultPrevented, key).toBe(false);
+        }
+        expect(h.sent).toEqual([]);
+      } finally {
+        h.dispose();
+      }
+    });
+
+    it("releases each held key without a code on its own", async () => {
+      const h = await setup(3);
+      try {
+        h.press({ key: "ArrowUp" });
+        h.press({ key: "ArrowLeft" });
+        h.press({ key: "ArrowUp" }, "keyup");
+        h.press({ key: "ArrowLeft" }, "keyup");
+        expect(h.sent).toEqual([
+          `${E}[A`,
+          `${E}[D`,
+          `${E}[1;1:3A`,
+          `${E}[1;1:3D`,
+        ]);
+      } finally {
+        h.dispose();
+      }
+    });
+
     it("releases held keys when focus leaves, so none stays down", async () => {
       const h = await setup(3);
       try {

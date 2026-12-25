@@ -21,6 +21,7 @@ import {
   keyModifiers,
   routeKeyDown,
 } from "./keyRouting";
+import { pressId } from "./keyTable";
 import { type MacOptionAsAlt, optionActsAsMeta } from "./macOptionAsAlt";
 import { encodeTerminalPaste } from "./terminalInputEncoding";
 import {
@@ -353,7 +354,7 @@ export class GhosttyInputController {
   ): void {
     // Ctrl+V is also a key: an application that reads the clipboard itself (an
     // image paste) gets it when there is no text to paste.
-    const { code } = event;
+    const code = pressId(event);
     // A repeat must not replace the pending press that the next keyup releases.
     if (event.repeat && this.pasteKeys.has(code)) return;
     const read = readTerminalClipboard();
@@ -499,7 +500,7 @@ export class GhosttyInputController {
     if (!model.nativeInput({ kind: "key", ...data, fallback })) return true;
     this.cancelOnInterrupt(event);
     if (this.kittyFlags() & KITTY_REPORT_EVENT_TYPES)
-      this.pressedKeys.set(event.code, data);
+      this.pressedKeys.set(pressId(event), data);
     return true;
   }
 
@@ -514,7 +515,7 @@ export class GhosttyInputController {
     let encoded = this.options.model.encodeKey(data);
     if (encoded.byteLength === 0) return encoded;
     // A press that went out as plain text has no release to report.
-    if (encoded[0] === 0x1b) this.pressedKeys.set(event.code, data);
+    if (encoded[0] === 0x1b) this.pressedKeys.set(pressId(event), data);
     if (action === KeyAction.PRESS && (flags & KITTY_REPORT_EVENT_TYPES) !== 0)
       encoded = canonicalKittyPress(encoded);
     return encoded;
@@ -523,14 +524,15 @@ export class GhosttyInputController {
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
     this.trackOptionKeys(event, false);
     if (event.key === this.lastData) this.lastData = "";
-    const waiting = this.pasteKeys.get(event.code);
+    const id = pressId(event);
+    const waiting = this.pasteKeys.get(id);
     if (waiting && !waiting.released) {
       waiting.released = true;
       waiting.mods = keyModifiers(event, this.kittyFlags());
     }
-    const pressed = this.pressedKeys.get(event.code);
+    const pressed = this.pressedKeys.get(id);
     if (!pressed) return;
-    this.pressedKeys.delete(event.code);
+    this.pressedKeys.delete(id);
     // The IME may own this keyup, but the application already saw the press.
     const handled = ignoredForIme(event, this.keyContext);
     if (this.options.model.nativeInput) {

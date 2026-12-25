@@ -60,6 +60,28 @@ export const KEY_MAP: Readonly<Record<string, Key>> = (() => {
   return keys;
 })();
 
+/**
+ * The key of a press. An on-screen keyboard, a remote desktop or a macro can
+ * press a key without saying where it is, and then `code` is empty: its name
+ * has to tell which one it is, or Ctrl+C and the arrows would do nothing.
+ */
+export function pressedKey(
+  event: Pick<KeyboardEvent, "key" | "code">,
+): Key | undefined {
+  const { key, code } = event;
+  if (code) return KEY_MAP[code];
+  if (/^[a-z]$/i.test(key)) return KEY_MAP[`Key${key.toUpperCase()}`];
+  if (/^\d$/.test(key)) return KEY_MAP[`Digit${key}`];
+  return KEY_MAP[key === " " ? "Space" : key];
+}
+
+/**
+ * Tells one held key from another, also when they have no `code`. Autofill
+ * sends key events that have no `key` either.
+ */
+export const pressId = (event: Pick<KeyboardEvent, "key" | "code">): string =>
+  event.code || (event.key ?? "").toLowerCase();
+
 /** US-layout `[unshifted, shifted]` characters of the punctuation keys. */
 const SYMBOL_PAIRS: Readonly<Record<string, string>> = {
   Backquote: "`~",
