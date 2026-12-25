@@ -9,6 +9,7 @@
   "editorFontSize": 13,
   "autostart": false,
   "windowVibrancy": true,
+  "squareCorners": true,
   "restoreWindowState": true,
   "vimMode": false,
   "editorWordWrap": false,

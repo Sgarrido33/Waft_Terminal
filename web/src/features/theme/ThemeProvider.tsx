@@ -36,6 +36,7 @@ const MODE_KEY = "waft-ui-theme-shadow";
 const THEME_KEY = "waft-ui-theme-id-shadow";
 const KIND_KEY = "waft-ui-bg-kind-shadow";
 const IMAGE_KEY = "waft-ui-bg-image-shadow";
+const CORNERS_KEY = "waft-ui-corners-shadow";
 
 function readShadow(key: string) {
   try {
@@ -172,6 +173,17 @@ export function ThemeProvider(props: {
     ([enabled, appearance, id]) => {
       if (props.mainWindow && typeof enabled === "boolean")
         void applyVibrancy(enabled, appearance === "dark", id);
+    },
+  );
+  const cachedCorners = readShadow(CORNERS_KEY) === "square";
+  createEffect(
+    () => preferences()?.squareCorners ?? cachedCorners,
+    (square) => {
+      document.documentElement.toggleAttribute(
+        "data-square-corners",
+        square === true,
+      );
+      writeShadow(CORNERS_KEY, square === true ? "square" : null);
     },
   );
   onSettled(() => {

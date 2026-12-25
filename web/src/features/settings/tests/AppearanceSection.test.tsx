@@ -22,6 +22,10 @@ const ipc = vi.hoisted(() => ({
 }));
 vi.mock("@/core/state", () => ({ useTopic: ipc.useTopic }));
 vi.mock("@/core/commands", () => ({ commands: ipc }));
+vi.mock("@/core/platform", async (original) => ({
+  ...(await original<typeof import("@/core/platform")>()),
+  USE_CUSTOM_WINDOW_CONTROLS: true,
+}));
 vi.mock("@tauri-apps/api/core", async (original) => ({
   ...(await original<typeof import("@tauri-apps/api/core")>()),
   isTauri: () => true,
@@ -75,6 +79,7 @@ type Appearance = Pick<
   | "backgroundOpacity"
   | "backgroundBlur"
   | "windowVibrancy"
+  | "squareCorners"
   | "editorTheme"
 >;
 
@@ -84,6 +89,7 @@ function mount(prefs: Partial<Appearance> = {}) {
     themeId: customTheme.id,
     editorTheme: "auto",
     windowVibrancy: false,
+    squareCorners: false,
     backgroundKind: "none",
     backgroundImageId: null,
     backgroundOpacity: 0.5,
@@ -263,6 +269,15 @@ it.each(["missing", "a directory"])(
     expect(ipc.fsDelete).not.toHaveBeenCalled();
   },
 );
+
+it("saves the choice of square window corners", () => {
+  const view = mount();
+  fireEvent.click(view.getByRole("switch", { name: "Square window corners" }));
+  expect(ipc.settingsUpdate).toHaveBeenLastCalledWith(
+    { squareCorners: true },
+    null,
+  );
+});
 
 it("renders appearance preferences and updates image settings atomically", async () => {
   const view = mount({

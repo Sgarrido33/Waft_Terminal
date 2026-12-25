@@ -12,6 +12,7 @@
   "hiddenSessions": {},
   "autostart": false,
   "windowVibrancy": false,
+  "squareCorners": false,
   "restoreWindowState": true,
   "vimMode": false,
   "editorWordWrap": false,

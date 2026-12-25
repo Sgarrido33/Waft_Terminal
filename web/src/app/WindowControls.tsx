@@ -52,7 +52,7 @@ export function WindowControls(props: { closeOnly?: boolean }) {
   );
 
   return (
-    <div class="flex h-full shrink-0 items-center gap-0.5 pr-1">
+    <div class="window-controls flex h-full shrink-0 items-center gap-0.5 pr-1">
       <Show when={!props.closeOnly}>
         <Control
           ariaLabel="Minimize"

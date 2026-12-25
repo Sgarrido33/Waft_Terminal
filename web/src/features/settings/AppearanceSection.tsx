@@ -4,6 +4,7 @@ import {
   type EditorTheme,
   type ThemePref,
 } from "@/core/commands";
+import { USE_CUSTOM_WINDOW_CONTROLS } from "@/core/platform";
 import { useTheme } from "@/features/theme";
 import { Button } from "@/ui/button";
 import { Icon } from "@/ui/Icon";
@@ -215,6 +216,9 @@ export function AppearanceSection() {
         </SettingRow>
         <Show when={backdrop() !== "none"}>
           <ToggleRow field="windowVibrancy" />
+        </Show>
+        <Show when={USE_CUSTOM_WINDOW_CONTROLS}>
+          <ToggleRow field="squareCorners" />
         </Show>
         <BackgroundSettings />
       </SettingGroup>

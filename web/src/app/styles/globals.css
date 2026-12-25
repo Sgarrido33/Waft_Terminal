@@ -305,6 +305,33 @@ html[data-chrome="borderless"] #root {
   background: var(--frame);
 }
 
+/* Square corners: the close button must take a click on the very last pixel,
+ * so the frame line is painted over the page instead of taking up space. */
+html[data-chrome="borderless"][data-square-corners] {
+  --window-radius: 0px;
+}
+html[data-chrome="borderless"][data-square-corners] :is(#root, #settings-root) {
+  border-width: 0;
+}
+html[data-chrome="borderless"][data-square-corners] :is(#root, #settings-root)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+html[data-square-corners] .window-controls {
+  align-items: stretch;
+  gap: 0;
+  padding-right: 0;
+}
+html[data-square-corners] .window-controls > button {
+  width: 2.5rem;
+  height: 100%;
+  border-radius: 0;
+}
+
 /* Modal backdrops are portaled to body, outside the rounded app root. */
 html[data-chrome="borderless"] :is([data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"]) {
   border-radius: var(--window-radius);

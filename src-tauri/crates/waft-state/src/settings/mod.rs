@@ -161,6 +161,7 @@ settings! {
     background_blur: i32 = 0 => "backgroundBlur",
         patch = integer::<0, 64>, disk = load_blur;
     window_vibrancy: bool = false => "windowVibrancy";
+    square_corners: bool = false => "squareCorners";
     editor_theme: EditorTheme = EditorTheme::Auto => "editorTheme";
     editor_font_size: i32 = 13 => "editorFontSize",
         patch = integer::<8, 32>, disk = clamp_integer::<8, 32>;

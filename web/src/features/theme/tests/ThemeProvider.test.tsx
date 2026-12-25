@@ -40,6 +40,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
   document.documentElement.className = "";
+  document.documentElement.removeAttribute("data-square-corners");
   document.documentElement.style.colorScheme = "";
   vi.unstubAllGlobals();
 });
@@ -156,6 +157,20 @@ it("updates the native main-window backdrop after hydration and on preview", () 
   theme.previewThemeId("kanagawa");
   flush();
   expect(ipc.applyVibrancy).toHaveBeenLastCalledWith(true, true, "kanagawa");
+});
+
+it("squares the corners from the last run and follows the setting", () => {
+  localStorage.setItem("waft-ui-corners-shadow", "square");
+  const { setPrefs } = mount();
+  const root = document.documentElement;
+  expect(root.hasAttribute("data-square-corners")).toBe(true);
+  setPrefs({ squareCorners: false });
+  flush();
+  expect(root.hasAttribute("data-square-corners")).toBe(false);
+  expect(localStorage.getItem("waft-ui-corners-shadow")).toBeNull();
+  setPrefs({ squareCorners: true });
+  flush();
+  expect(root.hasAttribute("data-square-corners")).toBe(true);
 });
 
 it("releases background URLs and discards stale IndexedDB reads when the image changes", async () => {

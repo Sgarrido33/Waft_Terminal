@@ -41,7 +41,7 @@ vi.mock("@/core/platform", async (original) => ({
   ...(await original<typeof import("@/core/platform")>()),
   IS_MAC: true,
   IS_WINDOWS: true,
-  USE_CUSTOM_WINDOW_CONTROLS: false,
+  USE_CUSTOM_WINDOW_CONTROLS: true,
 }));
 vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tauri-apps/api/core")>()),

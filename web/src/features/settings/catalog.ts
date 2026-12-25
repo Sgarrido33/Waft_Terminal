@@ -332,6 +332,12 @@ export const SETTINGS = {
     text: "Panes stay solid.",
     words: "vibrancy mica transparent blur glass translucent",
   },
+  squareCorners: {
+    page: "appearance",
+    label: "Square window corners",
+    text: "The close button reaches the corner.",
+    words: "rounded round radius border edges sharp straight close button",
+  },
   background: {
     page: "appearance",
     label: "Background picture",
