@@ -116,7 +116,7 @@ pub struct Session {
     // Drop the Windows job before pipe handles. The waiter retains the master
     // and closes ConPTY while the reader drains the final output through EOF.
     #[cfg(windows)]
-    _job: Option<crate::modules::proc::job::ProcessJob>,
+    job: Option<crate::modules::proc::job::ProcessJob>,
     /// PID of the shell process. 0 means unknown; callers must skip checks when 0.
     pub shell_pid: u32,
     pub shell_program: String,
@@ -229,6 +229,27 @@ impl Session {
             shell_pid: self.shell_pid,
             queue: self.output.diagnostics(),
         }
+    }
+
+    /// Whether the shell runs anything.
+    pub(super) fn has_children(&self) -> bool {
+        if self.shell_pid == 0 {
+            return false;
+        }
+        #[cfg(windows)]
+        {
+            super::foreground::describe(self.shell_pid, &self.job_pids()).busy
+        }
+        #[cfg(not(windows))]
+        {
+            super::foreground::shell_has_children(self.shell_pid)
+        }
+    }
+
+    /// Every process of the terminal, or none when that is not known.
+    #[cfg(windows)]
+    pub(super) fn job_pids(&self) -> Vec<u32> {
+        self.job.as_ref().map(|job| job.pids()).unwrap_or_default()
     }
 
     #[cfg(any(target_os = "macos", target_os = "linux", all(test, unix)))]
@@ -817,7 +838,7 @@ pub(super) fn spawn_with(
         #[cfg(unix)]
         reader_control: reader_control.clone(),
         #[cfg(windows)]
-        _job: job,
+        job,
         shell_pid,
         shell_program,
         pane_id,

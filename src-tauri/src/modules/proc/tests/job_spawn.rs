@@ -37,6 +37,8 @@ fn spawned_shell_enrolls_its_immediate_worker_in_the_job() {
         );
         std::thread::sleep(Duration::from_millis(20));
     }
+    let pids = job.pids();
+    assert!(pids.len() >= 2 && pids.contains(&child.id()), "{pids:?}");
     job.terminate();
     assert!(child
         .wait_timeout(Duration::from_secs(4))

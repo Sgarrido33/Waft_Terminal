@@ -15,9 +15,9 @@ use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Thread32First, Thread32Next, TH32CS_SNAPTHREAD, THREADENTRY32,
 };
 use windows_sys::Win32::System::JobObjects::{
-    AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
-    SetInformationJobObject, TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
-    JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    AssignProcessToJobObject, CreateJobObjectW, JobObjectBasicProcessIdList,
+    JobObjectExtendedLimitInformation, QueryInformationJobObject, SetInformationJobObject,
+    TerminateJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
 };
 use windows_sys::Win32::System::Threading::{
     GetProcessIdOfThread, OpenProcess, OpenThread, ResumeThread, CREATE_NO_WINDOW,
@@ -35,6 +35,35 @@ unsafe impl Sync for ProcessJob {}
 impl ProcessJob {
     pub(crate) fn terminate(&self) {
         unsafe { TerminateJobObject(self.handle, 1) };
+    }
+
+    /// Every process of the tree, also those whose parent is gone. Empty when
+    /// Windows does not say.
+    pub(crate) fn pids(&self) -> Vec<u32> {
+        /// JOBOBJECT_BASIC_PROCESS_ID_LIST with room for more than one.
+        #[repr(C)]
+        struct List {
+            _assigned: u32,
+            listed: u32,
+            ids: [usize; 1024],
+        }
+        // SAFETY: Windows writes at most the given number of bytes.
+        let (list, ok) = unsafe {
+            let mut list: List = zeroed();
+            let ok = QueryInformationJobObject(
+                self.handle,
+                JobObjectBasicProcessIdList,
+                (&mut list as *mut List).cast(),
+                size_of::<List>() as u32,
+                std::ptr::null_mut(),
+            );
+            (list, ok)
+        };
+        if ok == 0 {
+            return vec![];
+        }
+        let listed = list.ids.len().min(list.listed as usize);
+        list.ids[..listed].iter().map(|pid| *pid as u32).collect()
     }
 
     pub(crate) fn spawn(cmd: &mut Command) -> io::Result<(SharedChild, Self)> {

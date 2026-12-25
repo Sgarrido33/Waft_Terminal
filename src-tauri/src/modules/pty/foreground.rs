@@ -188,13 +188,36 @@ struct Process {
 }
 
 /// Windows has no foreground group, so everything the shell started counts,
-/// except the console host that Windows may put beside it.
+/// except the console host that Windows may put beside it and the key agent
+/// that a Git Bash profile starts. `job` has the processes of the terminal, or
+/// none when that is not known.
 #[cfg(any(windows, test))]
-fn beside(all: &[Process], shell: u32) -> Shell {
+fn beside(all: &[Process], shell: u32, job: &[u32]) -> Shell {
+    let is = |p: &Process, file: &str| p.file.eq_ignore_ascii_case(file);
+    // Git's `bin\bash.exe` only starts the real one. What that one runs often
+    // has a parent that is gone, so only the job still knows it.
+    let launcher = all.iter().any(|p| p.pid == shell && is(p, "bash.exe"));
+    let real = all
+        .iter()
+        .find(|p| launcher && p.parent == shell && is(p, "bash.exe") && job.contains(&p.pid))
+        .map(|p| p.pid);
     let mut children = all.iter().filter(|p| {
-        p.parent == shell && p.pid != shell && !p.file.eq_ignore_ascii_case("conhost.exe")
+        let started = match real {
+            Some(real) => {
+                p.pid != real
+                    && job.contains(&p.pid)
+                    && (p.parent == real || !job.contains(&p.parent))
+            }
+            None => p.parent == shell,
+        };
+        started && p.pid != shell && !is(p, "conhost.exe") && !is(p, "ssh-agent.exe")
     });
-    let first = children.next();
+    let first = children.next().map(|p| {
+        // Bash waits for a Windows program in a copy of itself.
+        all.iter()
+            .find(|child| real.is_some() && is(p, "bash.exe") && child.parent == p.pid)
+            .unwrap_or(p)
+    });
     Shell {
         busy: first.is_some(),
         others: children.next().is_some(),
@@ -209,14 +232,9 @@ fn beside(all: &[Process], shell: u32) -> Shell {
 }
 
 #[cfg(windows)]
-pub(super) fn describe(shell: u32, _: Option<u32>) -> Shell {
+pub(super) fn describe(shell: u32, job: &[u32]) -> Shell {
     let all = if shell == 0 { vec![] } else { processes() };
-    beside(&all, shell)
-}
-
-#[cfg(windows)]
-pub(super) fn shell_has_children(shell_pid: u32) -> bool {
-    describe(shell_pid, None).busy
+    beside(&all, shell, job)
 }
 
 #[cfg(windows)]
@@ -256,26 +274,87 @@ fn processes() -> Vec<Process> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn on_windows_a_server_beside_the_agent_is_seen_and_named() {
-        let process = |pid, parent, file: &str| Process {
+    fn process(pid: u32, parent: u32, file: &str) -> Process {
+        Process {
             pid,
             parent,
             file: file.into(),
-        };
+        }
+    }
+
+    /// Whether anything runs in shell 10, whether more does, and its name.
+    fn look(all: &[Process], job: &[u32]) -> (bool, bool, String) {
+        let seen = beside(all, 10, job);
+        (seen.busy, seen.others, seen.program.unwrap_or_default())
+    }
+
+    /// Git's launcher and the real shell, with what that one started.
+    fn git_bash(started: &[(u32, u32, &str)]) -> (bool, bool, String) {
+        let mut all = vec![
+            process(10, 1, "bash.exe"),
+            process(11, 10, "conhost.exe"),
+            process(12, 10, "bash.exe"),
+        ];
+        for (pid, parent, file) in started {
+            all.push(process(*pid, *parent, file));
+        }
+        let job: Vec<_> = all.iter().map(|p| p.pid).collect();
+        // Another terminal runs something that lost its parent too.
+        all.push(process(90, 89, "vim.exe"));
+        look(&all, &job)
+    }
+
+    #[test]
+    fn git_bash_counts_what_it_runs_and_not_itself() {
+        let runs = |file: &str| (true, false, file.to_string());
+        let idle = (false, false, String::new());
+        assert_eq!(git_bash(&[]), idle);
+        assert_eq!(git_bash(&[(20, 19, "ssh-agent.exe")]), idle);
+        // Bash started 19, which became `sleep` and is gone.
+        assert_eq!(git_bash(&[(20, 19, "sleep.exe")]), runs("sleep"));
+        let agent = [(20, 19, "claude.exe"), (21, 20, "node.exe")];
+        assert_eq!(git_bash(&agent), runs("claude"));
+        // A Windows program has a copy of bash that waits for it.
+        let mut waited = vec![(20, 12, "bash.exe"), (21, 20, "claude.exe")];
+        assert_eq!(git_bash(&waited), runs("claude"));
+        waited.push((30, 29, "python.exe"));
+        assert_eq!(git_bash(&waited), (true, true, "claude".to_string()));
+    }
+
+    #[test]
+    fn git_bash_counts_as_busy_when_its_job_is_not_known() {
+        let all = [process(10, 1, "bash.exe"), process(12, 10, "bash.exe")];
+        assert_eq!(look(&all, &[]), (true, false, "bash".to_string()));
+    }
+
+    #[test]
+    fn powershell_does_not_count_what_lost_its_parent() {
+        let all = [
+            process(10, 1, "powershell.exe"),
+            process(12, 10, "claude.exe"),
+            process(13, 12, "node.exe"),
+            process(15, 14, "Code.exe"),
+        ];
+        let agent = (true, false, "claude".to_string());
+        assert_eq!(look(&all, &[]), agent);
+        assert_eq!(look(&all, &[10, 12, 13, 15]), agent);
+    }
+
+    #[test]
+    fn on_windows_a_server_beside_the_agent_is_seen_and_named() {
         let mut all = vec![
             process(10, 1, "pwsh.exe"),
             process(11, 10, "conhost.exe"),
             process(20, 1, "Node.EXE"),
         ];
-        let idle = beside(&all, 10);
+        let idle = beside(&all, 10, &[]);
         assert!(!idle.busy && !idle.others && idle.program.is_none());
         all.push(process(12, 10, "Claude.EXE"));
-        let agent = beside(&all, 10);
+        let agent = beside(&all, 10, &[]);
         assert!(agent.busy && !agent.others);
         assert_eq!(agent.program.as_deref(), Some("Claude"));
         all.push(process(13, 10, "node.exe"));
-        assert!(beside(&all, 10).others);
+        assert!(beside(&all, 10, &[]).others);
     }
 
     #[test]

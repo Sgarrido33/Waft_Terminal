@@ -321,9 +321,9 @@ impl PtyState {
 
     /// A close plan uses the newest live session for a leaf, just as the terminal view does.
     pub(crate) fn pane_has_process(&self, owner: &str, pane_id: u32) -> bool {
-        let pid = Self::latest_pane(&self.sessions.read().unwrap(), pane_id, Some(owner))
-            .map(|(_, session)| session.shell_pid);
-        pid.is_some_and(|pid| pid != 0 && foreground::shell_has_children(pid))
+        let sessions = self.sessions.read().unwrap();
+        Self::latest_pane(&sessions, pane_id, Some(owner))
+            .is_some_and(|(_, session)| session.has_children())
     }
 
     pub(crate) fn pane_shell(
@@ -339,8 +339,10 @@ impl PtyState {
             let master = s.master.lock().ok()?;
             u32::try_from(master.as_ref()?.process_group_leader()?).ok()
         });
-        #[cfg(not(unix))]
-        let front = None;
+        #[cfg(windows)]
+        let job = session.map(|s| s.job_pids()).unwrap_or_default();
+        #[cfg(windows)]
+        let front = job.as_slice();
         foreground::describe(shell, front)
     }
 
@@ -799,11 +801,7 @@ pub fn pty_has_foreground_process(state: tauri::State<PtyState>, id: u32) -> Res
         log::warn!("pty_has_foreground_process: unknown session id={id}");
         "no session".to_string()
     })?;
-    let shell_pid = session.shell_pid;
-    if shell_pid == 0 {
-        return Ok(false);
-    }
-    Ok(foreground::shell_has_children(shell_pid))
+    Ok(session.has_children())
 }
 
 // Foreground-only check for the renderer hibernation path: true while a job
@@ -817,12 +815,12 @@ pub fn pty_has_foreground_job(state: tauri::State<PtyState>, id: u32) -> Result<
         log::warn!("pty_has_foreground_job: unknown session id={id}");
         "no session".to_string()
     })?;
-    let shell_pid = session.shell_pid;
-    if shell_pid == 0 {
-        return Ok(false);
-    }
     #[cfg(unix)]
     {
+        let shell_pid = session.shell_pid;
+        if shell_pid == 0 {
+            return Ok(false);
+        }
         let leader = session
             .master
             .lock()
@@ -833,7 +831,7 @@ pub fn pty_has_foreground_job(state: tauri::State<PtyState>, id: u32) -> Result<
     }
     #[cfg(windows)]
     {
-        Ok(foreground::shell_has_children(shell_pid))
+        Ok(session.has_children())
     }
 }
 
