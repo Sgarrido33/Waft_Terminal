@@ -90,6 +90,11 @@ export default function SavedCommands(props: {
   return (
     <Dialog
       title="Saved commands"
+      description={
+        !draft() && props.saved.length
+          ? "Choose one to put it at the prompt. Nothing runs until you press Enter."
+          : undefined
+      }
       onDismiss={props.onDismiss}
       keepOpenOutside={!!draft()}
       onEscapeKeyDown={(event) => {

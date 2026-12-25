@@ -224,6 +224,19 @@ it("lets a name that is the command change with it", async () => {
   expect(names()).toEqual(["A", "git switch main"]);
 });
 
+it("says that a press puts the command at the prompt without running it", async () => {
+  showLive("A");
+  const description =
+    "Choose one to put it at the prompt. Nothing runs until you press Enter.";
+  await screen.findByRole("dialog", { name: "Saved commands", description });
+  press(screen.getByRole("button", { name: "New command" }));
+  expect(screen.queryByText(description)).toBeNull();
+  cleanup();
+  showLive();
+  await screen.findByRole("button", { name: "New command" });
+  expect(screen.queryByText(description)).toBeNull();
+});
+
 it("keeps a command that ran once, and says when it cannot", async () => {
   const update = vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
   await keepCommand([], " pnpm test\n--run ");
