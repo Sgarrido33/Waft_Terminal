@@ -12,7 +12,7 @@ use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 #[cfg(target_os = "macos")]
 use tauri::{PhysicalPosition, WindowEvent};
 use tauri_plugin_window_state::StateFlags;
-use terax_state::settings_store::SettingsStore;
+use terax_state::settings_store::{self, SettingsStore};
 
 #[derive(Default)]
 struct LaunchInbox {
@@ -607,7 +607,13 @@ pub fn run() {
             let publish = _app
                 .state::<modules::state_stream::StateStream>()
                 .publisher();
-            _app.manage(SettingsStore::load(&_app.path().app_data_dir()?, publish)?);
+            let directory = _app.path().app_data_dir()?;
+            for (what, path) in settings_store::damaged(&directory) {
+                if let Err(error) = modules::notices::set_aside(what, &path, false) {
+                    log::error!("Could not move the damaged {what} away: {error}");
+                }
+            }
+            _app.manage(SettingsStore::load(&directory, publish)?);
             #[cfg(target_os = "macos")]
             modules::window_presentation::macos::install(_app.handle());
             modules::notices::install(

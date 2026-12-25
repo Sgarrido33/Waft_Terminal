@@ -77,6 +77,26 @@ fn publishes_both_topics_and_persists_flat_documents_preserving_unknown_data() {
 }
 
 #[test]
+fn only_files_that_cannot_be_used_are_damaged() {
+    let directory = tempdir().unwrap();
+    let names = || {
+        damaged(directory.path())
+            .map(|(what, _)| what)
+            .collect::<Vec<_>>()
+    };
+    assert!(names().is_empty());
+    fs::write(
+        directory.path().join(SETTINGS_FILE),
+        b"\xEF\xBB\xBF{\"showHidden\":true}",
+    )
+    .unwrap();
+    fs::write(directory.path().join(THEMES_FILE), b"").unwrap();
+    assert_eq!(names(), ["custom themes"]);
+    let store = load_store(directory.path(), &Arc::new(StateHub::default()));
+    assert!(store.read_settings(|settings| settings.show_hidden));
+}
+
+#[test]
 fn a_malformed_settings_file_leaves_themes_usable_and_the_bad_file_intact() {
     let directory = tempdir().unwrap();
     let path = directory.path().join(SETTINGS_FILE);

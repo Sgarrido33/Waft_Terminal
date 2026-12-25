@@ -84,6 +84,21 @@ impl Document {
     }
 }
 
+/// The files with contents that cannot be used. Until they move away, nothing
+/// new is saved in their place.
+pub fn damaged(directory: &Path) -> impl Iterator<Item = (&'static str, PathBuf)> + '_ {
+    [
+        ("settings", Document::Settings),
+        ("custom themes", Document::Themes),
+    ]
+    .into_iter()
+    .filter_map(|(what, document)| {
+        let path = directory.join(document.filename());
+        let error = read_map(&path).err()?;
+        (error.kind() == io::ErrorKind::InvalidData).then_some((what, path))
+    })
+}
+
 impl SettingsStore {
     pub fn load(
         directory: &Path,
@@ -425,12 +440,16 @@ fn load_document(directory: &Path, document: Document) -> (Option<Map<String, Va
 
 fn read_map(path: &Path) -> io::Result<Option<Map<String, Value>>> {
     match fs::read(path) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map(Some).map_err(|_| {
-            store_error(
-                path,
-                io::Error::new(io::ErrorKind::InvalidData, "expected a JSON object"),
-            )
-        }),
+        Ok(bytes) => {
+            // Windows PowerShell puts a mark before the text that it saves.
+            let text = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes);
+            serde_json::from_slice(text).map(Some).map_err(|_| {
+                store_error(
+                    path,
+                    io::Error::new(io::ErrorKind::InvalidData, "expected a JSON object"),
+                )
+            })
+        }
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(store_error(path, error)),
     }
