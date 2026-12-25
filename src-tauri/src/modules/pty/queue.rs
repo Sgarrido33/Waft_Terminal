@@ -10,7 +10,7 @@
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
 use super::output::{InvalidBoundary, OutputCredit, MAX_BUFFERED_BYTES};
@@ -19,6 +19,9 @@ use super::wake::Wake;
 
 /// Capacity above which an emptied pending buffer is released instead of kept.
 const RETAINED_CAPACITY: usize = 64 * 1024;
+/// A shell may answer one key in two or three writes (hide the cursor, the
+/// text, show it again). Waiting 16 ms after the first would delay the text.
+const ECHO_FRAMES: u8 = 3;
 
 struct QueueState {
     native: Option<NativeOutput>,
@@ -35,6 +38,8 @@ struct QueueState {
     finished: bool,
     /// Extra bytes the reader may retain beyond `MAX_BUFFERED_BYTES`.
     overdraft: usize,
+    /// Frames that may still go out at once as the answer to a key.
+    echo_frames: u8,
 }
 
 #[derive(Default)]
@@ -54,6 +59,18 @@ pub(super) enum NativeControl {
     Reset(u64),
     Dirty,
 }
+
+/// What a native terminal needs next from the hub.
+#[derive(Debug, PartialEq)]
+pub(super) enum NativeStep {
+    Idle,
+    At(Instant),
+    /// Call [`OutputQueue::capture_native`] now; its frame can go out at once.
+    Capture,
+}
+
+/// Draws the terminal's current screen into its queue.
+type CaptureNow = Box<dyn Fn() + Send + Sync>;
 
 #[cfg(feature = "native-vt")]
 pub(super) struct NativeCapture {
@@ -181,6 +198,7 @@ pub(super) struct OutputQueue {
     /// delivery timeout, nobody is left to receive an exit frame.
     abandoned: AtomicBool,
     wake: Option<Arc<Wake>>,
+    capture: OnceLock<CaptureNow>,
 }
 
 impl OutputQueue {
@@ -199,11 +217,13 @@ impl OutputQueue {
                 drain_timed_out: false,
                 finished: false,
                 overdraft: 0,
+                echo_frames: 0,
             }),
             changed: Condvar::new(),
             closed: AtomicBool::new(false),
             abandoned: AtomicBool::new(false),
             wake,
+            capture: OnceLock::new(),
         }
     }
 
@@ -342,34 +362,67 @@ impl OutputQueue {
         now: Instant,
         class: PresentationClass,
         mut push: impl FnMut(NativeControl) -> bool,
-    ) -> Option<Instant> {
+    ) -> NativeStep {
         let mut state = self.lock();
         let pending = state.pending.len();
         let last_sent_at = state.last_sent_at;
-        let native = state.native.as_mut()?;
+        let echo = state.echo_frames > 0 && class == PresentationClass::Focused;
+        let Some(native) = state.native.as_mut() else {
+            return NativeStep::Idle;
+        };
         if self.is_closed() || !native.visible {
-            return None;
+            return NativeStep::Idle;
         }
         if let Some(offset) = native.reset {
             if !push(NativeControl::Reset(offset)) {
-                return Some(now);
+                return NativeStep::At(now);
             }
             native.reset = None;
         }
-        let mut due = native.dirty_at?;
+        let Some(mut due) = native.dirty_at else {
+            return NativeStep::Idle;
+        };
         if native.coalesce_bytes != 0 {
-            let gap = last_sent_at.map(|sent| due.saturating_duration_since(sent));
+            let gap = last_sent_at
+                .filter(|_| !echo)
+                .map(|sent| due.saturating_duration_since(sent));
             due += coalesce_delay(class, gap, native.coalesce_bytes);
         }
         if native.signaled || pending != 0 {
-            return None;
+            return NativeStep::Idle;
         }
-        if due <= now && push(NativeControl::Dirty) {
+        if due > now {
+            return NativeStep::At(due);
+        }
+        if self.capture.get().is_some() {
+            return NativeStep::Capture;
+        }
+        if push(NativeControl::Dirty) {
             native.signaled = true;
-            None
+            NativeStep::Idle
         } else {
-            Some(due)
+            NativeStep::At(due)
         }
+    }
+
+    /// Lets the hub draw this terminal by itself. Asking the webview for a tick
+    /// first made every frame cross to it and back once more.
+    #[cfg(feature = "native-vt")]
+    pub fn set_native_capture(&self, capture: impl Fn() + Send + Sync + 'static) {
+        let _ = self.capture.set(Box::new(capture));
+    }
+
+    /// Must not be called with any lock the terminal's model may wait for.
+    pub fn capture_native(&self) {
+        if let Some(capture) = self.capture.get() {
+            capture();
+        }
+    }
+
+    /// The person typed. What the program answers is shown without waiting for
+    /// more output, for a few frames.
+    pub fn expect_echo(&self) {
+        self.lock().echo_frames = ECHO_FRAMES;
     }
 
     #[cfg(feature = "native-vt")]
@@ -518,6 +571,7 @@ impl OutputQueue {
         }
         state.credit.sent(n);
         state.last_sent_at = Some(now);
+        state.echo_frames = state.echo_frames.saturating_sub(1);
         Some((offset, n))
     }
 

@@ -41,8 +41,11 @@ export function createNativePtyOutput(receiver: {
           cursor.confirmed = Math.max(cursor.confirmed, frame.offset);
           return 0;
         case "native":
-          if (awaitingVisibleReset) return 0;
-          if (recovering || frame.offset !== cursor.received) {
+          if (
+            awaitingVisibleReset ||
+            recovering ||
+            frame.offset !== cursor.received
+          ) {
             recover();
             return 0;
           }
