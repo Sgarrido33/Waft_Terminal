@@ -54,8 +54,8 @@ const DIFF_THEME = EditorView.theme({
     paddingLeft: "0 !important",
   },
   ".cm-collapsedLines": {
-    backgroundColor: "transparent",
-    color: "var(--muted-foreground, #9ca3af)",
+    background: "transparent !important",
+    color: "var(--muted-foreground, #9ca3af) !important",
     fontSize: "10.5px",
     padding: "2px 8px",
     opacity: 0.7,
