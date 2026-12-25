@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 const native = vi.hoisted(() => ({
   agentHooksStatus: vi.fn().mockResolvedValue(false),
@@ -28,6 +28,9 @@ vi.mock("@/core/platform", () => ({
   USE_CUSTOM_WINDOW_CONTROLS: false,
 }));
 
+// A busy PC loads these more slowly than a test waits for the card.
+beforeAll(() => import("@/features/header/BellCard"));
+beforeAll(() => import("@/features/settings/agents/BellStates"));
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
