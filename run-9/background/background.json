@@ -1,0 +1,56 @@
+{
+  "both panes get what is typed": true,
+  "only one pane gets it after turning that off": true,
+  "nothing keeps the computer awake without an agent": true,
+  "the agent starts": true,
+  "an agent at work keeps the computer awake": true,
+  "open": {
+    "memoryMB": 154.3,
+    "cpuPercent": 7.34,
+    "byProcess": [
+      "warp_alt=27.5",
+      "msedgewebview2=26",
+      "msedgewebview2#1=2.1",
+      "msedgewebview2#2=27.6",
+      "msedgewebview2#3=6.3",
+      "msedgewebview2#4=2.8",
+      "msedgewebview2#5=62",
+      "conhost#3=1.1",
+      "pwsh#1=38.8",
+      "conhost#4=1.1",
+      "pwsh#2=49"
+    ]
+  },
+  "closing hides the window": true,
+  "closed": {
+    "memoryMB": 131.8,
+    "cpuPercent": 0.78,
+    "byProcess": [
+      "warp_alt=27.7",
+      "msedgewebview2=24.8",
+      "msedgewebview2#1=1.9",
+      "msedgewebview2#2=17.9",
+      "msedgewebview2#3=6",
+      "msedgewebview2#4=2.7",
+      "msedgewebview2#5=50.9",
+      "conhost#3=1",
+      "pwsh#1=38.8",
+      "conhost#4=1",
+      "pwsh#2=53.9"
+    ]
+  },
+  "the agent goes on": true,
+  "the computer still stays awake": true,
+  "opening it again shows the same window": true,
+  "backMs": 315,
+  "and leaves no second copy": true,
+  "the agent still goes on": true,
+  "the keyboard works without a click": false,
+  "the computer may sleep once the agent ends": false,
+  "closing ends it when nothing runs": false,
+  "failed": [
+    "the keyboard works without a click",
+    "the computer may sleep once the agent ends",
+    "closing ends it when nothing runs"
+  ]
+}
