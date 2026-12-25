@@ -57,6 +57,44 @@ reported="$(cwd_reports "$empty_home")"
 check "reports cwd after cd /etc" 1 "$(printf '%s\n' "$reported" | grep -c '^/etc$')"
 check "reports cwd after cd /usr" 1 "$(printf '%s\n' "$reported" | grep -c '^/usr$')"
 
+# --- command line -----------------------------------------------------------
+# The mark before a command carries its text, and nothing in it runs again.
+command_lines() {
+  HOME="$empty_home" TERAX_BLOCKS="$1" python3 - "$rcfile" <<'PY'
+import os, pty, re, select, sys, time
+
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("bash", ["bash", "--rcfile", sys.argv[1], "-i"])
+out = b""
+
+def drain(seconds):
+    global out
+    end = time.time() + seconds
+    while time.time() < end:
+        if select.select([fd], [], [], 0.1)[0]:
+            try:
+                out += os.read(fd, 65536)
+            except OSError:
+                return
+drain(1.5)
+for line in ("claude() { :; }", "claude -p '$(touch \"$HOME/ran\")] `x`'", "set -u", "claude 2",
+             "echo '" + "y" * 300 + "'", "set +o history", "echo later"):
+    os.write(fd, line.encode() + b"\n")
+    drain(0.4)
+for label in re.findall(r"\]133;C([^\x1b]*)\x1b", out.decode("utf-8", "replace")):
+    print(f"[{label}]")
+PY
+}
+for blocks in "" 1; do
+  labels="$(command_lines "$blocks")"
+  check "names the agent (blocks=$blocks)" 1 "$(grep -cF ";claude -p '\$(touch \"\$HOME/ran\")] \`x\`'" <<<"$labels")"
+  check "runs nothing of the text (blocks=$blocks)" no "$([ -e "$empty_home/ran" ] && echo yes || echo no)"
+  check "works under nounset (blocks=$blocks)" 1 "$(grep -cxF '[;claude 2]' <<<"$labels")"
+  check "cuts a long line (blocks=$blocks)" 259 "$(grep '^\[;echo .y' <<<"$labels" | tr -d '\n' | wc -c | tr -d ' ')"
+  check "is silent without history (blocks=$blocks)" 1 "$(grep -cxF '[]' <<<"$labels")"
+done
+
 # --- hook installation ------------------------------------------------------
 # Sources the rc file with a fake environment and runs a probe against it.
 # Stubbing ble.sh keeps this deterministic: a real ble.sh owns the line editor

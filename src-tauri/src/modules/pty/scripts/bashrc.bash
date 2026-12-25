@@ -54,6 +54,7 @@ if [ -z "${__TERAX_HOOKS_LOADED-}" ]; then
   # Reports the prompt for the command status in $1; forks nothing.
   _terax_report() {
     local _terax_cwd="$PWD" REPLY
+    _terax_line= _terax_text= _terax_cut=
     printf '\e]133;D;%s\e\\' "$1"
     case "$_terax_cwd" in
       *[!a-zA-Z0-9/._~-]*) _terax_urlencode "$_terax_cwd"; _terax_cwd="$REPLY" ;;
@@ -187,12 +188,21 @@ if [ -z "${__TERAX_HOOKS_LOADED-}" ]; then
   # on every command including inside PROMPT_COMMAND.
   if [ "${BASH_VERSINFO[0]:-0}" -gt 4 ] \
      || { [ "${BASH_VERSINFO[0]:-0}" -eq 4 ] && [ "${BASH_VERSINFO[1]:-0}" -ge 4 ]; }; then
+    # The command line tells the host which agent starts. Bash keeps it only in
+    # its history, and reading that is one fork for each command that runs.
+    # PS0 expands in the shell itself: each step keeps its result in a variable
+    # and shows nothing, because the name it looks up does not exist.
+    declare -gA _terax_none=()
+    _terax_label='${_terax_none["=${_terax_line:=$([[ -o history ]] && HISTTIMEFORMAT= history 1)}"]-}'
+    _terax_label+='${_terax_none["=${_terax_text:=${_terax_line#*[0-9][ *] }}"]-}'
+    _terax_label+='${_terax_none["=${_terax_cut:=${_terax_text:0:256}}"]-}'
+    _terax_label+='${_terax_cut:+;}${_terax_cut//[[:cntrl:]]/ }'
     if [ -n "${TERAX_BLOCKS-}" ]; then
       # PS0 only expands, never executes: the arithmetic inside the array
       # subscript sets the seen flag while the unset array expands to nothing.
-      PS0='${_terax_noop[$((_terax_block_seen=1))]-}\e]133;C\e\\'"${PS0:-}"
+      PS0='${_terax_noop[$((_terax_block_seen=1))]-}\e]133;C'"$_terax_label"'\e\\'"${PS0:-}"
     else
-      PS0='\e]133;C\e\\'"${PS0:-}"
+      PS0='\e]133;C'"$_terax_label"'\e\\'"${PS0:-}"
     fi
   fi
 
