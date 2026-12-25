@@ -926,6 +926,8 @@ export function App(props: {
     user: overrides,
     isDisabled: (id, e) =>
       !!close.pending() ||
+      // Behind the servers and the saved commands, only the zoom and such.
+      (!!tool() && !id.startsWith("view.")) ||
       (Object.hasOwn(runtimeHandlers(), id) && !runtimeHandlers()[id]) ||
       shellShortcutDisabled(id, e, {
         activeTab: active(),

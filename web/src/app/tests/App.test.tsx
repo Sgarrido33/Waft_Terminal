@@ -1145,3 +1145,59 @@ it("offers to set up the agents until that is answered, and again when asked", a
     expect(dialog()).toBeNull();
   }
 });
+
+it("opens no tab behind the saved commands", async () => {
+  vi.mocked(useTopic).mockImplementation(
+    (name): ReturnType<typeof useTopic> => {
+      if (name === "workspace")
+        return {
+          value: {
+            activeId: "a",
+            spaces: [
+              {
+                id: "a",
+                name: "Project",
+                root: "/work",
+                env: { kind: "local" },
+              },
+            ],
+          },
+        };
+      if (name === "space:a")
+        return { value: { tabs: [], tabMru: [], activeTabId: null } };
+      return {};
+    },
+  );
+  vi.mocked(commands.paletteQuery).mockImplementation(
+    async (query, _scope, generation) => ({
+      generation,
+      rows: query ? { mode: "commands", rows: ["savedCommands.open"] } : null,
+    }),
+  );
+  render(() => <App registry={{ explorer: () => null }} />);
+  const newTab = () =>
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "t",
+      ctrlKey: true,
+      shiftKey: true,
+    });
+  const opened = () =>
+    vi
+      .mocked(commands.workspaceCommand)
+      .mock.calls.filter(([command]) => command.kind === "openTab").length;
+  newTab();
+  expect(opened()).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: "Command palette" }));
+  const input = await screen.findByRole("combobox");
+  fireEvent.input(input, { target: { value: "saved" } });
+  fireEvent.click(
+    await screen.findByRole("option", { name: /Saved commands/ }),
+  );
+  const dialog = await screen.findByRole("dialog", { name: "Saved commands" });
+  newTab();
+  expect(opened()).toBe(1);
+  fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+  flush();
+  newTab();
+  expect(opened()).toBe(2);
+});
