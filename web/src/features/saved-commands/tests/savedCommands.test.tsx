@@ -46,6 +46,13 @@ const press = (button: HTMLElement) => {
   flush();
 };
 
+const write = (label: string, value: string) => {
+  const field = screen.getByLabelText(label) as HTMLInputElement;
+  field.value = value;
+  fireEvent.input(field);
+  flush();
+};
+
 // biome-ignore-start lint/suspicious/noTemplateCurlyInString: $ before a part is what is tested
 it("finds every part once and leaves other braces alone", () => {
   const command =
@@ -161,6 +168,28 @@ it("keeps the keyboard on Undo after a delete, away from the entries", async () 
     screen.getByRole("button", { name: "New command" }),
   );
   expect(onUse).not.toHaveBeenCalled();
+});
+
+it("keeps what was typed through Escape and a press beside the form", async () => {
+  const { onDismiss } = showLive("A");
+  press(await screen.findByRole("button", { name: "New command" }));
+  write("Command or prompt", "Review {{file}}");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const beside = document.querySelector('[data-slot="dialog-overlay"]');
+  fireEvent.pointerDown(beside as Element, { button: 0, pointerType: "mouse" });
+  const text = () =>
+    screen.getByLabelText("Command or prompt") as HTMLTextAreaElement;
+  fireEvent.keyDown(text(), { key: "Escape" });
+  flush();
+  expect(onDismiss).not.toHaveBeenCalled();
+  press(screen.getByRole("button", { name: "New command" }));
+  expect(text().value).toBe("Review {{file}}");
+  press(screen.getByRole("button", { name: "Back" }));
+  press(screen.getByRole("button", { name: "New command" }));
+  expect(text().value).toBe("");
+  press(screen.getByRole("button", { name: "Back" }));
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  expect(onDismiss).toHaveBeenCalledOnce();
 });
 
 it("keeps a command that ran once, and says when it cannot", async () => {

@@ -77,6 +77,9 @@ const type = (label: string, value: string) => {
   flush();
 };
 
+const value = (label: string) =>
+  (screen.getByLabelText(label) as HTMLInputElement).value;
+
 it("connects with one press to added servers and to those of the ssh config", async () => {
   vi.mocked(commands.sshHosts).mockResolvedValue([
     { alias: "staging", hostName: "10.0.0.9", user: "me", port: 22 },
@@ -198,6 +201,32 @@ it("keeps the keyboard on Undo after a delete, away from the search", async () =
   flush();
   expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
   expect(document.activeElement).toBe(bin);
+});
+
+it("keeps what was typed through Escape and a press beside the form", async () => {
+  const { onDismiss } = showLive("A");
+  press(await screen.findByRole("button", { name: "Add server" }));
+  type("Address", "root@example.com");
+  type("Port", "22x");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const beside = document.querySelector('[data-slot="dialog-overlay"]');
+  fireEvent.pointerDown(beside as Element, { button: 0, pointerType: "mouse" });
+  fireEvent.keyDown(screen.getByLabelText("Address"), { key: "Escape" });
+  flush();
+  expect(onDismiss).not.toHaveBeenCalled();
+  press(screen.getByLabelText("Edit A"));
+  expect(value("Address")).toBe("10.0.0.5");
+  press(screen.getByRole("button", { name: "Back" }));
+  press(screen.getByRole("button", { name: "Add server" }));
+  expect(value("Address")).toBe("root@example.com");
+  expect(value("Port")).toBe("22x");
+  // Going back is a choice, and leaves the form as it was.
+  press(screen.getByRole("button", { name: "Back" }));
+  press(screen.getByRole("button", { name: "Add server" }));
+  expect(value("Address")).toBe("");
+  press(screen.getByRole("button", { name: "Back" }));
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+  expect(onDismiss).toHaveBeenCalledOnce();
 });
 
 it("uses the ssh of Windows from WSL and understands pasted addresses", () => {

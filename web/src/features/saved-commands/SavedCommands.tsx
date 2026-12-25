@@ -8,7 +8,11 @@ import { Textarea } from "@/ui/textarea";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { usualName } from "./parts";
 
-type Draft = { id: string; saved?: SavedCommand };
+type Draft = { id: string; saved?: SavedCommand; typed?: FormData };
+
+/** What was typed before Escape, or else what is saved. */
+const start = ({ saved, typed }: Draft, name: "command" | "name") =>
+  typed ? String(typed.get(name) ?? "") : (saved?.[name] ?? "");
 
 /** The commands the person keeps. A press puts one at the prompt. */
 export default function SavedCommands(props: {
@@ -21,6 +25,9 @@ export default function SavedCommands(props: {
   const [draft, setDraft] = createSignal<Draft>();
   const [error, setError] = createSignal("");
   let create: HTMLButtonElement | undefined;
+  let formElement: HTMLFormElement | undefined;
+  /** What Escape left in a form, by the id of its command. */
+  const unsaved = new Map<string | undefined, Draft>();
   const store = async (savedCommands: SavedCommand[]) => {
     setError("");
     try {
@@ -36,9 +43,22 @@ export default function SavedCommands(props: {
     store,
     () => create,
   );
-  const show = (next?: Draft) => {
+  const edit = (saved?: SavedCommand) => {
     setError("");
-    setDraft(next);
+    setDraft(
+      unsaved.get(saved?.id) ?? {
+        id: saved?.id ?? crypto.randomUUID(),
+        saved,
+      },
+    );
+  };
+  /** Escape is often a slip, so it keeps what was typed. */
+  const leave = (typed?: FormData) => {
+    const current = draft();
+    if (typed && current) unsaved.set(current.saved?.id, { ...current, typed });
+    else unsaved.delete(current?.saved?.id);
+    setError("");
+    setDraft(undefined);
   };
   async function save(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
@@ -54,11 +74,20 @@ export default function SavedCommands(props: {
     const next = props.saved.some(({ id }) => id === item.id)
       ? props.saved.map((old) => (old.id === item.id ? item : old))
       : [...props.saved, item];
-    if (await store(next)) show();
+    if (await store(next)) leave();
   }
 
   return (
-    <Dialog title="Saved commands" onDismiss={props.onDismiss}>
+    <Dialog
+      title="Saved commands"
+      onDismiss={props.onDismiss}
+      keepOpenOutside={!!draft()}
+      onEscapeKeyDown={(event) => {
+        if (!draft()) return;
+        event.preventDefault();
+        if (!event.isComposing) leave(new FormData(formElement));
+      }}
+    >
       <Show
         when={draft()}
         keyed
@@ -80,7 +109,7 @@ export default function SavedCommands(props: {
                       name={item.name}
                       detail={item.command}
                       onSelect={() => props.onUse(item)}
-                      onEdit={() => show({ id: item.id, saved: item })}
+                      onEdit={() => edit(item)}
                       onDelete={() => void removals.remove(item)}
                     />
                   )}
@@ -105,7 +134,7 @@ export default function SavedCommands(props: {
                   create = element;
                 }}
                 variant={props.saved.length ? "outline" : "default"}
-                onClick={() => show({ id: crypto.randomUUID() })}
+                onClick={() => edit()}
               >
                 New command
               </Button>
@@ -113,8 +142,14 @@ export default function SavedCommands(props: {
           </div>
         }
       >
-        {({ saved }) => (
-          <form class="flex min-w-0 flex-col gap-3" onSubmit={save}>
+        {(opened) => (
+          <form
+            ref={(element: HTMLFormElement) => {
+              formElement = element;
+            }}
+            class="flex min-w-0 flex-col gap-3"
+            onSubmit={save}
+          >
             <div class="flex flex-col gap-1.5">
               <label for={textId} class="text-xs text-muted-foreground">
                 Command or prompt
@@ -127,7 +162,7 @@ export default function SavedCommands(props: {
                 name="command"
                 class="max-h-60 font-mono"
                 placeholder="git checkout {{branch:main}}"
-                value={saved?.command ?? ""}
+                value={start(opened, "command")}
                 spellcheck={false}
               />
             </div>
@@ -143,7 +178,7 @@ export default function SavedCommands(props: {
                 id={nameId}
                 name="name"
                 placeholder="Same as the command"
-                value={saved?.name ?? ""}
+                value={start(opened, "name")}
                 autocomplete="off"
               />
             </div>
@@ -151,7 +186,7 @@ export default function SavedCommands(props: {
               {error()}
             </p>
             <div class="flex justify-end gap-2">
-              <Button type="button" variant="ghost" onClick={() => show()}>
+              <Button type="button" variant="ghost" onClick={() => leave()}>
                 Back
               </Button>
               <Button type="submit">Save</Button>

@@ -19,7 +19,13 @@ import {
 } from "solid-js";
 import { readAddress, sshCommand, targets } from "./sshCommand";
 
-type Draft = { id: string; server?: SshServer };
+type Draft = { id: string; server?: SshServer; typed?: FormData };
+
+/** What was typed before Escape, or else what is saved. */
+const start = (
+  { server, typed }: Draft,
+  name: "host" | "name" | "user" | "port",
+) => (typed ? String(typed.get(name) ?? "") : (server?.[name] ?? undefined));
 
 export default function ServersDialog(props: {
   servers: readonly SshServer[];
@@ -33,6 +39,9 @@ export default function ServersDialog(props: {
   const [error, setError] = createSignal("");
   let search: HTMLInputElement | undefined;
   let add: HTMLButtonElement | undefined;
+  let formElement: HTMLFormElement | undefined;
+  /** What Escape left in a form, by the id of its server. */
+  const unsaved = new Map<string | undefined, Draft>();
   onSettled(() => {
     let active = true;
     void commands
@@ -71,9 +80,23 @@ export default function ServersDialog(props: {
     store,
     () => add,
   );
-  const edit = (next: Draft) => {
+  const edit = (server?: SshServer) => {
     setError("");
-    setDraft(next);
+    setDraft(
+      unsaved.get(server?.id) ?? {
+        id: server?.id ?? crypto.randomUUID(),
+        server,
+      },
+    );
+  };
+  /** Escape is often a slip, so it keeps what was typed. */
+  const leave = (typed?: FormData) => {
+    const current = draft();
+    if (typed && current)
+      unsaved.set(current.server?.id, { ...current, typed });
+    else unsaved.delete(current?.server?.id);
+    setError("");
+    setDraft(undefined);
   };
   async function save(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
@@ -98,7 +121,7 @@ export default function ServersDialog(props: {
     const rest = props.servers.some(({ id }) => id === server.id)
       ? props.servers.map((item) => (item.id === server.id ? server : item))
       : [...props.servers, server];
-    if (await store(rest)) setDraft(undefined);
+    if (await store(rest)) leave();
   }
 
   return (
@@ -106,6 +129,12 @@ export default function ServersDialog(props: {
       title="Connect to a server"
       onDismiss={props.onDismiss}
       initialFocus={() => search}
+      keepOpenOutside={!!draft()}
+      onEscapeKeyDown={(event) => {
+        if (!draft()) return;
+        event.preventDefault();
+        if (!event.isComposing) leave(new FormData(formElement));
+      }}
     >
       <Show
         when={draft()}
@@ -136,14 +165,7 @@ export default function ServersDialog(props: {
                     detail={target.detail}
                     note={target.own ? undefined : "ssh config"}
                     onSelect={() => connect(target)}
-                    onEdit={
-                      target.own &&
-                      (() =>
-                        edit({
-                          id: target.own?.id ?? "",
-                          server: target.own,
-                        }))
-                    }
+                    onEdit={target.own && (() => edit(target.own))}
                     onDelete={
                       target.own &&
                       (() => {
@@ -179,7 +201,7 @@ export default function ServersDialog(props: {
                   add = element;
                 }}
                 variant={all().length ? "outline" : "default"}
-                onClick={() => edit({ id: crypto.randomUUID() })}
+                onClick={() => edit()}
               >
                 Add server
               </Button>
@@ -187,33 +209,39 @@ export default function ServersDialog(props: {
           </div>
         }
       >
-        {({ server }) => (
-          <form class="flex flex-col gap-3" onSubmit={save}>
+        {(opened) => (
+          <form
+            ref={(element: HTMLFormElement) => {
+              formElement = element;
+            }}
+            class="flex flex-col gap-3"
+            onSubmit={save}
+          >
             <Field
               name="host"
               label="Address"
               placeholder="user@server.example.com"
-              value={server?.host}
+              value={start(opened, "host")}
               focus
             />
             <Field
               name="name"
               label="Name"
               placeholder="Same as the address"
-              value={server?.name}
+              value={start(opened, "name")}
             />
             <div class="grid grid-cols-[1fr_7rem] gap-3">
               <Field
                 name="user"
                 label="User"
                 placeholder="Optional"
-                value={server?.user}
+                value={start(opened, "user")}
               />
               <Field
                 name="port"
                 label="Port"
                 placeholder="22"
-                value={server?.port ?? undefined}
+                value={start(opened, "port")}
               />
             </div>
             <p class="text-xs text-muted-foreground">
@@ -224,14 +252,7 @@ export default function ServersDialog(props: {
               {error()}
             </p>
             <div class="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setError("");
-                  setDraft(undefined);
-                }}
-              >
+              <Button type="button" variant="ghost" onClick={() => leave()}>
                 Back
               </Button>
               <Button type="submit">Save</Button>
