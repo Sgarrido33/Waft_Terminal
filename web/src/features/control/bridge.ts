@@ -90,7 +90,7 @@ async function handleRequest(
       await window.setFocus();
       focused = true;
     } catch (error) {
-      console.warn("[terax] could not focus control target:", error);
+      console.warn("[waft] could not focus control target:", error);
     }
   }
   const tabId = await commands.workspaceCommand({
@@ -102,7 +102,7 @@ async function handleRequest(
   if (tabId === null)
     throw new RequestError(
       "open_failed",
-      "Warp_Alt could not create an editor tab",
+      "Waft could not create an editor tab",
     );
   if (line !== undefined) navigate(tabId, line, focus);
   return {
@@ -140,14 +140,14 @@ export function installControlBridge(options: Options): void {
 
       try {
         if (!(await commands.controlRespond(request.id, response))) {
-          console.warn(`[terax] control response expired: ${request.id}`);
+          console.warn(`[waft] control response expired: ${request.id}`);
         }
       } catch (error) {
-        console.error("[terax] control response failed:", error);
+        console.error("[waft] control response failed:", error);
       }
     }
 
-    void listen<ControlRequest>("terax:control-request", (event) => {
+    void listen<ControlRequest>("waft:control-request", (event) => {
       if (!disposed) void respond(event.payload);
     })
       .then((stop) => {
@@ -159,14 +159,14 @@ export function installControlBridge(options: Options): void {
         return setFrontendReady(true);
       })
       .catch((error) =>
-        console.error("[terax] control bridge setup failed:", error),
+        console.error("[waft] control bridge setup failed:", error),
       );
 
     return () => {
       disposed = true;
       unlisten?.();
       void setFrontendReady(false).catch((error) => {
-        console.error("[terax] control bridge cleanup failed:", error);
+        console.error("[waft] control bridge cleanup failed:", error);
       });
     };
   });

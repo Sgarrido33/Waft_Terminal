@@ -24,7 +24,7 @@ const textEncoder = new TextEncoder();
 const receivers = new Map<number, PtyOutputReceiver>();
 
 /**
- * The webview side of the `terax-pty` scheme. Requests are plain `fetch`es to
+ * The webview side of the `waft-pty` scheme. Requests are plain `fetch`es to
  * a custom protocol (the same mechanism Tauri's own IPC uses), so no per-chunk
  * channel eval or per-acknowledgement invoke is needed.
  */
@@ -34,7 +34,7 @@ function tauriTransport(streamOpen: PtyIpc["streamOpen"]): PtyStreamTransport {
     body: Uint8Array<ArrayBuffer>,
     signal?: AbortSignal,
   ) =>
-    fetch(convertFileSrc(path, "terax-pty"), {
+    fetch(convertFileSrc(path, "waft-pty"), {
       method: "POST",
       body,
       signal,

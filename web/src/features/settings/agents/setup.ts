@@ -74,7 +74,7 @@ export function createAgentSetup(agent: SetupAgent) {
   onSettled(() => {
     void load();
     window.addEventListener("focus", refresh);
-    const unlisten = listen<string>("terax:agent-setup-changed", (event) => {
+    const unlisten = listen<string>("waft:agent-setup-changed", (event) => {
       if (event.payload === agent) refresh();
     });
     void unlisten.catch(console.error);

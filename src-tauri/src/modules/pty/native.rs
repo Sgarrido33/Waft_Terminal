@@ -106,7 +106,7 @@ impl NativeFailure {
     }
 
     /// A view may refer to a range removed by a resize or scrollback prune.
-    pub(super) fn view(error: terax_vt::Error) -> Self {
+    pub(super) fn view(error: waft_vt::Error) -> Self {
         if error.is_invalid_value() {
             Self::Request(error.to_string())
         } else {
@@ -144,7 +144,7 @@ pub(super) fn write_clipboard(app: &tauri::AppHandle, owner: &str, text: &str) -
 }
 
 #[cfg(feature = "native-vt")]
-impl From<BufferPoint> for terax_vt::Cell {
+impl From<BufferPoint> for waft_vt::Cell {
     fn from(value: BufferPoint) -> Self {
         Self {
             row: value.line,

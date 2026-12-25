@@ -1,5 +1,5 @@
 //! Per-agent-turn checkpoints. A checkpoint is a commit object reachable only
-//! from `refs/terax/checkpoints/<task>/<turn>`, built from a private copy of
+//! from `refs/waft/checkpoints/<task>/<turn>`, built from a private copy of
 //! the index, so the user's index, HEAD, branches and working files are never
 //! touched by creating one. Restoring does write the working tree (and syncs the
 //! index entries of the files it changed), but only the paths that differ.
@@ -37,9 +37,9 @@ const SNAPSHOT_TIMEOUT_SECS: u64 = NETWORK_TIMEOUT_SECS;
 
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
-pub(super) const WORKTREE_ID_FILE: &str = "terax-worktree-id";
-const LAST_RESTORE_FILE: &str = "terax-last-restore";
-const NO_HOOKS_DIR: &str = "terax-no-hooks";
+pub(super) const WORKTREE_ID_FILE: &str = "waft-worktree-id";
+const LAST_RESTORE_FILE: &str = "waft-last-restore";
+const NO_HOOKS_DIR: &str = "waft-no-hooks";
 
 static ID_LOCK: Mutex<()> = Mutex::new(());
 
@@ -188,7 +188,7 @@ impl TempIndex {
         std::fs::create_dir_all(&admin.hooks)?;
         let dir = admin.dir;
         let unique = format!(
-            "terax-snapshot-{}-{}-{}.index",
+            "waft-snapshot-{}-{}-{}.index",
             std::process::id(),
             TEMP_COUNTER.fetch_add(1, Ordering::Relaxed),
             SystemTime::now()
@@ -601,11 +601,11 @@ fn write_commit(
                     [
                         (
                             OsString::from(format!("GIT_{who}_NAME")),
-                            OsString::from("Warp_Alt"),
+                            OsString::from("Waft"),
                         ),
                         (
                             OsString::from(format!("GIT_{who}_EMAIL")),
-                            OsString::from("terax@localhost"),
+                            OsString::from("waft@localhost"),
                         ),
                     ]
                 })
@@ -718,7 +718,7 @@ pub(crate) fn task_snapshot(
     let mut random = [0u8; 16];
     getrandom::fill(&mut random).map_err(|e| GitError::command("task snapshot", e.to_string()))?;
     let suffix: String = random.iter().map(|b| format!("{b:02x}")).collect();
-    let reference = format!("refs/terax/tasks/{id}/archive/{suffix}");
+    let reference = format!("refs/waft/tasks/{id}/archive/{suffix}");
     run_ok(
         repo,
         admin.plumb(os_args(["update-ref", &reference, &commit, ""]))?,
@@ -765,7 +765,7 @@ pub fn create(
     let snapshot = snapshot_tree(&repo, true)?;
     let parent = head_commit_opt(&repo)?;
     let message = format!(
-        "terax checkpoint {task_id}/{turn}{WORKTREE_MARK}{mine}{}",
+        "waft checkpoint {task_id}/{turn}{WORKTREE_MARK}{mine}{}",
         left_out_lines(&snapshot.unstable_paths)
     );
     let commit = write_commit(&repo, &admin, &snapshot.tree, parent.as_deref(), &message)?;
@@ -835,7 +835,7 @@ pub(super) fn left_out_of(repo: &ResolvedGitDirectory, commit: &str) -> Result<V
         return Ok(Vec::new());
     };
     let subject = message.split('\n').next().unwrap_or_default();
-    if !subject.starts_with("terax ") || subject_worktree_id(subject).is_none() {
+    if !subject.starts_with("waft ") || subject_worktree_id(subject).is_none() {
         return Ok(Vec::new());
     }
     if output.truncated {
@@ -1107,7 +1107,7 @@ fn now_millis() -> u64 {
 }
 
 /// Records `snapshot` (the working tree about to be overwritten) under a fresh
-/// `refs/terax/checkpoints/<task>/prerestore-<millis>` ref. An existing ref is
+/// `refs/waft/checkpoints/<task>/prerestore-<millis>` ref. An existing ref is
 /// never replaced.
 fn write_safety_snapshot(
     repo: &ResolvedGitDirectory,
@@ -1119,7 +1119,7 @@ fn write_safety_snapshot(
 ) -> Result<SafetySnapshot> {
     let tree = snapshot.tree.as_str();
     let message = format!(
-        "terax prerestore {task_id}{WORKTREE_MARK}{worktree}{}",
+        "waft prerestore {task_id}{WORKTREE_MARK}{worktree}{}",
         left_out_lines(&snapshot.unstable_paths)
     );
     let commit = write_commit(repo, admin, tree, parent, &message)?;

@@ -60,7 +60,7 @@ export function AgentCard(props: {
   project?: string;
   /** How long it waits. */
   time?: string;
-  /** The app it runs in, when that is not Warp_Alt. */
+  /** The app it runs in, when that is not Waft. */
   place?: string;
   agent: string;
   icon: Element;

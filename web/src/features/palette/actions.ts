@@ -389,7 +389,7 @@ export function paletteActions(ctx: Context): PaletteAction[] {
   if (ctx.quit)
     actions.push({
       id: "app.quit",
-      title: "Quit Warp_Alt",
+      title: "Quit Waft",
       group: "General",
       keywords: ["exit", "close", "stop"],
       icon: Cancel01Icon,

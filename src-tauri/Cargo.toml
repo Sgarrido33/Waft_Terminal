@@ -1,22 +1,22 @@
 [package]
-name = "terax"
+name = "waft"
 version = "0.1.0"
-description = "Warp_Alt, a light terminal for AI coding agents, based on Terax"
+description = "Waft, a light terminal for AI coding agents, based on Terax"
 authors = ["Sgarrido33", "Crynta (Terax)"]
 license = "Apache-2.0"
 edition = "2021"
-default-run = "terax"
+default-run = "waft"
 
 [workspace]
 members = [
-    "crates/terax-cli",
-    "crates/terax-control-protocol",
-    "crates/terax-orchestrator",
-    "crates/terax-state",
-    "crates/terax-vt",
-    "crates/terax-vt-sys",
+    "crates/waft-cli",
+    "crates/waft-control-protocol",
+    "crates/waft-orchestrator",
+    "crates/waft-state",
+    "crates/waft-vt",
+    "crates/waft-vt-sys",
 ]
-default-members = [".", "crates/terax-cli", "crates/terax-control-protocol", "crates/terax-orchestrator", "crates/terax-state"]
+default-members = [".", "crates/waft-cli", "crates/waft-control-protocol", "crates/waft-orchestrator", "crates/waft-state"]
 resolver = "2"
 
 [workspace.package]
@@ -31,13 +31,13 @@ default = ["native-vt"]
 # Real-application benchmark ("app lab", scripts/app-lab). Never part of a shipped build: it adds
 # the bench-only commands in modules/bench.rs and refuses to run under the product identifier.
 bench = ["native-vt"]
-native-vt = ["dep:terax-vt", "dep:parking_lot"]
+native-vt = ["dep:waft-vt", "dep:parking_lot"]
 
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "terax_lib"
+name = "waft_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -61,10 +61,10 @@ getrandom = "0.4"
 percent-encoding = "2"
 http-range = "0.1"
 memchr = "2"
-terax-control-protocol = { path = "crates/terax-control-protocol", features = ["specta"] }
-terax-orchestrator = { path = "crates/terax-orchestrator" }
-terax-state = { path = "crates/terax-state" }
-terax-vt = { path = "crates/terax-vt", optional = true }
+waft-control-protocol = { path = "crates/waft-control-protocol", features = ["specta"] }
+waft-orchestrator = { path = "crates/waft-orchestrator" }
+waft-state = { path = "crates/waft-state" }
+waft-vt = { path = "crates/waft-vt", optional = true }
 parking_lot = { version = "0.12", optional = true }
 portable-pty = "0.9"
 dirs = "7"
@@ -100,7 +100,7 @@ png = "0.18"
 tauri = { version = "2", default-features = false, features = ["test"] }
 specta-typescript = "=0.0.15"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["typescript"] }
-terax-cli = { path = "crates/terax-cli" }
+waft-cli = { path = "crates/waft-cli" }
 proptest = "1"
 tokio = { version = "1", features = ["macros", "rt", "test-util", "time"] }
 tempfile = "3"

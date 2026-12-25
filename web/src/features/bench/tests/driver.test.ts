@@ -24,7 +24,7 @@ function terminalTab(id: number): Tab_Serialize {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  Reflect.deleteProperty(window, "__teraxBenchConfig");
+  Reflect.deleteProperty(window, "__waftBenchConfig");
 });
 
 it("runs the tab scenario with a native agent tab and reports the tab after switching", async () => {
@@ -37,9 +37,9 @@ it("runs the tab scenario with a native agent tab and reports the tab after swit
       dwellMs: 20,
     },
     reportUrl: "http://localhost:9876",
-    identifier: "io.github.sgarrido33.warpalt.lab",
+    identifier: "io.github.sgarrido33.waft.lab",
   };
-  Object.assign(window, { __teraxBenchConfig: config });
+  Object.assign(window, { __waftBenchConfig: config });
   invoke.mockResolvedValue({
     ok: true,
     appActive: true,

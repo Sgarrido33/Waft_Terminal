@@ -1,5 +1,5 @@
 use super::*;
-use terax_vt::Terminal;
+use waft_vt::Terminal;
 
 #[test]
 fn paste_submit_and_reports_use_live_modes() {

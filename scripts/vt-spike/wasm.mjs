@@ -1,7 +1,7 @@
 import "./load-adapted.mjs";
 import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
-const { TeraxGhostty } = await import("../../packages/ghostty-core/lib/adapted/index.ts");
+const { WaftGhostty } = await import("../../packages/ghostty-core/lib/adapted/index.ts");
 import {
   COLS, ROWS, SCROLLBACK_LINES, SCROLLBACK_BYTES, unpackTicks,
 } from "./workloads.mjs";
@@ -14,7 +14,7 @@ const ticks = unpackTicks(packed);
 const wasm = readFileSync(
   new URL("../../packages/ghostty-core/adapted/ghostty-vt.wasm", import.meta.url),
 );
-const ghostty = await TeraxGhostty.loadBytes(Uint8Array.from(wasm).buffer);
+const ghostty = await WaftGhostty.loadBytes(Uint8Array.from(wasm).buffer);
 global.gc();
 const baseline = process.memoryUsage.rss();
 const terminals = Array.from({ length: count }, () => {

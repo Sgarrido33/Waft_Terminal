@@ -26,8 +26,8 @@ const NERD_FONT_CANDIDATES = [
   "Hasklug Nerd Font",
 ];
 
-const SYMBOLS_FAMILY = "Warp_Alt Terminal Symbols";
-const EXTENDED_SYMBOLS_FAMILY = "Warp_Alt Terminal Symbols MDI";
+const SYMBOLS_FAMILY = "Waft Terminal Symbols";
+const EXTENDED_SYMBOLS_FAMILY = "Waft Terminal Symbols MDI";
 
 /**
  * Per codepoint, the first face that has the glyph wins. The installed Symbols Nerd

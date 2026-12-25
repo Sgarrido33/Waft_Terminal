@@ -1,13 +1,13 @@
 # App lab: resource benchmark of the real application
 
-`scripts/app-lab` measures the **real** Terax app (Solid shell, real PTYs, real
+`scripts/app-lab` measures the **real** Waft app (Solid shell, real PTYs, real
 tabs and splits, real window, the release profile users run) instead of the synthetic
 renderer in `scripts/renderer-profile`. It exists because the renderer lab did not reproduce
 what the user sees every day: memory that jumps on every tab switch and does not come back.
 Reports are written to the output directory you pass; they are never committed.
 
 Nothing of it ships. The Rust side is behind the cargo feature `bench`, the frontend behind
-`TERAX_BENCH=1` (a Vite `define` that is the literal `false` otherwise, so the driver, its
+`WAFT_BENCH=1` (a Vite `define` that is the literal `false` otherwise, so the driver, its
 lazy chunk and every bench-only string are removed before bundling). `web/src/app/tests/dist-budget.test.ts`
 builds the normal frontend and fails if any `bench` chunk or marker string is emitted.
 
@@ -63,7 +63,7 @@ region from `vmmap -v`), `--valve EVERY_S:CHUNKS:MB` (allocation-pressure GC pro
 
 ### Experiment toggles
 
-`--toggle NAME=VALUE` seeds `localStorage["terax:bench:NAME"]` before application startup.
+`--toggle NAME=VALUE` seeds `localStorage["waft:bench:NAME"]` before application startup.
 The tab-switch experiment patch targets the original renderer. It applies to `cedc32c9`,
 the first revision with the legacy app-lab driver and its `benchFlag` helpers.
 
@@ -82,9 +82,9 @@ backing size, so none is ever resized).
 
 ## Isolation
 
-The bundle is `Terax App Lab.app` with the identifier `app.crynta.terax.app-lab`, launched with
+The bundle is `Waft App Lab.app` with the identifier `app.crynta.waft.app-lab`, launched with
 its own `HOME` (so the control-server descriptor, shell-integration files and history never touch
-the real user's) and `TERAX_BENCH_ISOLATED=1`. The bench binary refuses to start under the product
+the real user's) and `WAFT_BENCH_ISOLATED=1`. The bench binary refuses to start under the product
 identifier or without that variable (`modules/bench.rs::guard`, unit tested), and the profile
 directories for the lab identifier are removed before and after every run. The user's running app
 is never touched. The shells are real login shells with an empty `HOME`; the agent is
@@ -94,7 +94,7 @@ bordered tool block every 7 s, 300 lines of history).
 
 ## What is measured
 
-The scenario driver (`web/src/features/bench/`, mounted by `App.tsx` only when `__TERAX_BENCH__`) uses the app's
+The scenario driver (`web/src/features/bench/`, mounted by `App.tsx` only when `__WAFT_BENCH__`) uses the app's
 own tab actions (`setActiveId`, `newTab`, `newAgentGroupTab`, `splitActivePane`) and
 `whenSessionReady` / `writeToSession`. Each phase posts an event to the orchestrator's local HTTP
 server (the `scripts/pty-smoke` pattern); the page waits until the orchestrator has sampled.

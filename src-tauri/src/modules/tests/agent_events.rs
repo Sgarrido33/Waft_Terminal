@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::sync::Arc;
 use std::thread;
-use terax_control_protocol::{CallerContext, PROTOCOL_VERSION};
+use waft_control_protocol::{CallerContext, PROTOCOL_VERSION};
 
 use super::test_host::FakeHost;
 

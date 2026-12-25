@@ -16,10 +16,10 @@ Media, en milisegundos. Ejecución 6 (`ccd221e`), 117 a 120 teclas por serie:
 |---|---|---|
 | Consola de Windows | 22,4 | |
 | Página web mínima en Edge | 32,2 | 32,4 |
-| Warp_Alt | no válida | 47,4 (máximo 75) |
+| Waft | no válida | 47,4 (máximo 75) |
 | Terax 1.0.1 | 51,5 | 51,7 |
 
-La ronda 1 de Warp_Alt no vale: el script midió otra fila de la ventana.
+La ronda 1 de Waft no vale: el script midió otra fila de la ventana.
 
 Una página que solo pinta la tecla ya necesita unos 32 ms. Quedan unos 15 ms
 entre la app, el shell y ConPTY. No está demostrado que ese sea el mínimo.
@@ -30,7 +30,7 @@ Ejecución 10 (`62bae02`), mediana y percentil 90, 117 teclas por serie:
 |---|---|---|
 | Consola de Windows | 29,5 (p90 40,2) | |
 | Página web mínima en Edge | 31,6 (p90 42,5) | 31,2 (p90 41,0) |
-| Warp_Alt | 42,9 (p90 48,1) | 43,4 (p90 48,4) |
+| Waft | 42,9 (p90 48,1) | 43,4 (p90 48,4) |
 | Terax 1.0.1 | 45,8 (p90 52,2) | 45,6 (p90 51,1) |
 
 Estas cifras tienen dos defectos. Las teclas de la prueba iban sin su código
@@ -76,7 +76,7 @@ cambió la latencia ni la memoria. No se adoptó.
 
 ## Memoria y arranque
 
-| | Warp_Alt | Terax 1.0.1 |
+| | Waft | Terax 1.0.1 |
 |---|---|---|
 | Memoria en reposo, sin el shell (ejecuciones 3 y 6) | 143 a 146 MB | 143 a 145 MB |
 | Con cuatro pestañas (sin los shells) | 133 a 136 MB | 134 a 138 MB |
@@ -101,7 +101,7 @@ La ventana vuelve en 274 ms.
 
 ## 200 000 líneas
 
-| | Warp_Alt | Terax 1.0.1 |
+| | Waft | Terax 1.0.1 |
 |---|---|---|
 | Ejecución 6 | 35,5 s | 34,0 s |
 | Ejecución 10, rondas 1 y 2 | 23,9 y 24,1 s | 25,3 y 23,9 s |

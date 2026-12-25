@@ -52,9 +52,9 @@ export function installTerminalDiagnostics(
   renderer: () => TerminalRenderer,
 ): void {
   Object.assign(window, {
-    __teraxTerm: () => terminalDebugStats(renderer()),
-    __teraxTermSnapshot: () => terminalDebugSnapshot(renderer()),
-    __teraxTermTrace: recordTerminalResources,
+    __waftTerm: () => terminalDebugStats(renderer()),
+    __waftTermSnapshot: () => terminalDebugSnapshot(renderer()),
+    __waftTermTrace: recordTerminalResources,
   });
 }
 

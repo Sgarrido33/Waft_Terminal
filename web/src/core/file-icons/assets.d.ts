@@ -1,4 +1,4 @@
-declare module "virtual:terax-file-icon-assets" {
+declare module "virtual:waft-file-icon-assets" {
   export const directory: string;
   export const files: readonly [
     slug: string,

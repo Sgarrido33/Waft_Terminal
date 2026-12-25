@@ -33,8 +33,8 @@ fn a_hidden_real_pty_replies_without_visiting_the_webview_and_renders_on_show() 
             .unwrap()
             .terminal
             .text(
-                terax_vt::Cell { row: 0, col: 0 },
-                terax_vt::Cell { row: 0, col: 4 },
+                waft_vt::Cell { row: 0, col: 0 },
+                waft_vt::Cell { row: 0, col: 4 },
             )
             .unwrap()
             == b"READY"
@@ -342,7 +342,7 @@ fn five_large_picture_echo() {
                 .as_ref()
                 .unwrap()
                 .terminal
-                .cell_text(terax_vt::Cell { col, row: 0 })
+                .cell_text(waft_vt::Cell { col, row: 0 })
                 .unwrap();
             if value == text {
                 break;
@@ -373,7 +373,7 @@ fn five_large_picture_echo() {
         wait_for(col, "x");
         samples.push(start.elapsed());
     }
-    let mut bridge = terax_vt::RenderBridge::new().unwrap();
+    let mut bridge = waft_vt::RenderBridge::new().unwrap();
     let mut slot = pane.model.lock();
     let frame = bridge
         .capture(&mut slot.as_mut().unwrap().terminal)

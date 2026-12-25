@@ -1,5 +1,5 @@
 use super::*;
-use terax_state::explorer::Preferences;
+use waft_state::explorer::Preferences;
 
 fn create(registry: &mut Registry, owner: &str, space_id: &str, id: &str) -> Arc<Root> {
     let path = "/repo";

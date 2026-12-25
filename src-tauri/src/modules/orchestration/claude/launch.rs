@@ -60,7 +60,7 @@ pub(super) fn settings(cli: &Path, file: &Path, access: AccessProfile, reader: b
         "SessionEnd",
     ] {
         let command = format!(
-            "TERAX_WORKER_FILE={} {} hook claude {event}",
+            "WAFT_WORKER_FILE={} {} hook claude {event}",
             quote(file),
             quote(cli)
         );
@@ -96,16 +96,16 @@ pub(super) fn settings(cli: &Path, file: &Path, access: AccessProfile, reader: b
         &[]
     } else {
         &[
-            "mcp__terax__agent_start",
-            "mcp__terax__agent_send",
-            "mcp__terax__agent_list",
-            "mcp__terax__agent_read",
-            "mcp__terax__agent_wait",
-            "mcp__terax__agent_stop",
-            "mcp__terax__agent_flag",
+            "mcp__waft__agent_start",
+            "mcp__waft__agent_send",
+            "mcp__waft__agent_list",
+            "mcp__waft__agent_read",
+            "mcp__waft__agent_wait",
+            "mcp__waft__agent_stop",
+            "mcp__waft__agent_flag",
         ]
     };
-    let mut config = json!({"env":{"TERAX_MANAGED_WORKER":"1","TERAX_PANE_ID":""},"hooks":hooks,"permissions":{"deny":deny,"ask":ask,"allow":allow}});
+    let mut config = json!({"env":{"WAFT_MANAGED_WORKER":"1","WAFT_PANE_ID":""},"hooks":hooks,"permissions":{"deny":deny,"ask":ask,"allow":allow}});
     if reader {
         // Native Read rules also filter Glob and Grep, including recursive searches.
         config["permissions"]["deny"]
@@ -130,7 +130,7 @@ fn command(binary: &Path) -> Command {
     }
     cmd.env_remove("CLAUDE_CODE_FORCE_TERMINAL_IMAGES");
     for name in std::env::vars_os().map(|(key, _)| key) {
-        if name.to_string_lossy().starts_with("TERAX_") {
+        if name.to_string_lossy().starts_with("WAFT_") {
             cmd.env_remove(name);
         }
     }
@@ -366,7 +366,7 @@ impl Runner {
         if cwd.starts_with(&workers) {
             return Err(error(
                 Code::OutOfProject,
-                "Claude cannot work inside Warp_Alt's private worker folder.",
+                "Claude cannot work inside Waft's private worker folder.",
             ));
         }
         let dir = workers.join(&agent.id);
@@ -414,7 +414,7 @@ impl Runner {
             ]);
         } else {
             let mcp = dir.join("mcp.json");
-            save(&mcp,json!({"mcpServers":{"terax":{"command":self.cli,"args":["mcp"],"env":{"TERAX_WORKER_FILE":file}}}})).map_err(|_|unavailable())?;
+            save(&mcp,json!({"mcpServers":{"waft":{"command":self.cli,"args":["mcp"],"env":{"WAFT_WORKER_FILE":file}}}})).map_err(|_|unavailable())?;
             cmd.arg("--mcp-config").arg(mcp);
         }
         cmd.args(["--setting-sources", ""]);
@@ -440,7 +440,7 @@ impl Runner {
             // Revoke authority before attempting a possibly slow cancellation.
             driver.emit(Input::WorkerBlocked {
                 agent: agent.id.clone(),
-                error: error(Code::AgentUnavailable, format!("{reason} Warp_Alt could not confirm the worker stopped. Check Claude Code before retrying.")),
+                error: error(Code::AgentUnavailable, format!("{reason} Waft could not confirm the worker stopped. Check Claude Code before retrying.")),
             });
             let _ = std::fs::remove_file(&file);
             let _ = self.cancel(
@@ -533,7 +533,7 @@ impl Runner {
         } else if save(&dir.join("receipt.json"), json!({"id":short})).is_err() {
             block(
                 "Could not save Claude launch confirmation.",
-                "Claude was stopped because Warp_Alt could not save the launch confirmation.",
+                "Claude was stopped because Waft could not save the launch confirmation.",
             );
         }
         Ok(())
@@ -944,7 +944,7 @@ impl Runner {
         let mut cmd = CommandBuilder::new(&self.binary);
         cmd.env_remove("CLAUDE_CODE_FORCE_TERMINAL_IMAGES");
         for key in std::env::vars_os().map(|(key, _)| key) {
-            if key.to_string_lossy().starts_with("TERAX_") {
+            if key.to_string_lossy().starts_with("WAFT_") {
                 cmd.env_remove(key);
             }
         }
@@ -975,7 +975,7 @@ impl Runner {
             if child.try_wait().map_err(|_| unavailable())?.is_some() {
                 return Err(unavailable());
             }
-            write!(writer, "\x1b[200~[Warp_Alt {message}] {text}\x1b[201~")
+            write!(writer, "\x1b[200~[Waft {message}] {text}\x1b[201~")
                 .map_err(|_| unavailable())?;
             std::thread::sleep(Duration::from_millis(400));
             if !still_ready()? {
@@ -1068,7 +1068,7 @@ fn worker_rules_follow_the_launch_mode_and_filesystem_access() {
             }
             for rule in permissions["allow"].as_array().unwrap() {
                 assert!(
-                    rule.as_str().unwrap().starts_with("mcp__terax__agent_") || rule == own,
+                    rule.as_str().unwrap().starts_with("mcp__waft__agent_") || rule == own,
                     "{access:?} {rule}"
                 );
             }

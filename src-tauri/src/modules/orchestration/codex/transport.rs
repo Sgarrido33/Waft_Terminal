@@ -54,10 +54,15 @@ impl Endpoint {
             events: Default::default(),
             allowed: Default::default(),
         };
-        let result=connection.rpc("initialize",json!({
-            "clientInfo":{"name":"terax","title":"Warp_Alt","version":env!("CARGO_PKG_VERSION")},
-            "capabilities":{"experimentalApi":false}
-        })).await?;
+        let result = connection
+            .rpc(
+                "initialize",
+                json!({
+                    "clientInfo":{"name":"waft","title":"Waft","version":env!("CARGO_PKG_VERSION")},
+                    "capabilities":{"experimentalApi":false}
+                }),
+            )
+            .await?;
         let version = protocol::version(&result)?;
         connection.write(json!({"method":"initialized"})).await?;
         Ok((connection, version))

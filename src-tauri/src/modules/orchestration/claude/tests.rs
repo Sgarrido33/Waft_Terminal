@@ -5,7 +5,7 @@ use std::net::{TcpListener, TcpStream};
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
 use std::thread;
-use terax_control_protocol::PROTOCOL_VERSION;
+use waft_control_protocol::PROTOCOL_VERSION;
 
 const A: &str = "01a282fb-034e-7d33-a2e1-2f67e48f5bea";
 const B: &str = "a38ba5bd-8f72-47ec-a716-1b9b421e7f40";
@@ -53,7 +53,7 @@ fn start(
     cwd: &Path,
     prompt: &str,
 ) -> (Box<OrchAgent>, String) {
-    let name = format!("terax-spike-{}", &control::generate_token().unwrap()[..10]);
+    let name = format!("waft-spike-{}", &control::generate_token().unwrap()[..10]);
     request(
         d,
         cwd,
@@ -178,7 +178,7 @@ fn two_workers_cannot_forge_change_or_reuse_sessions_after_restart() {
         .result
         .unwrap();
     assert_eq!(reply["decision"], "block");
-    assert_eq!(reply["reason"], format!("[Warp_Alt {busy}] do next"));
+    assert_eq!(reply["reason"], format!("[Waft {busy}] do next"));
     assert_eq!(
         d.with(|c| Ok(c.state.delivery(&busy))).unwrap(),
         Some(Delivery::Sent)
@@ -224,7 +224,7 @@ fn two_workers_cannot_forge_change_or_reuse_sessions_after_restart() {
             &ta,
             A,
             "UserPromptSubmit",
-            json!({"prompt":format!("[Warp_Alt {next}] later")})
+            json!({"prompt":format!("[Waft {next}] later")})
         )
         .ok
     );
@@ -638,18 +638,18 @@ fn listener(driver: Driver) -> String {
 #[test]
 #[ignore = "uses the installed background CLI with a dedicated test directory"]
 fn background_smoke() {
-    let cwd = PathBuf::from(std::env::var_os("TERAX_TEST_CWD").unwrap());
+    let cwd = PathBuf::from(std::env::var_os("WAFT_TEST_CWD").unwrap());
     assert!(cwd.is_absolute());
     let dir = tempfile::tempdir_in(&cwd).unwrap();
     let (d, rx) = engine(dir.path());
     let address = listener(d.clone());
     let runner = Runner {
         root: dir.path().join("workers"),
-        cli: std::env::var_os("TERAX_TEST_CLI").unwrap().into(),
-        binary: std::env::var_os("TERAX_TEST_BINARY").unwrap().into(),
+        cli: std::env::var_os("WAFT_TEST_CLI").unwrap().into(),
+        binary: std::env::var_os("WAFT_TEST_BINARY").unwrap().into(),
     };
     println!("version {}", runner.version().unwrap());
-    let scenario = std::env::var("TERAX_TEST_SCENARIO").unwrap_or_default();
+    let scenario = std::env::var("WAFT_TEST_SCENARIO").unwrap_or_default();
     let read = format!(
         "Use Read once on {} then reply only FIRSTOK. No other tools.",
         cwd.join("proof.txt").display()
@@ -663,7 +663,7 @@ fn background_smoke() {
     let (a, p) = start(&d, &rx, &cwd, task);
     let id = &a.id;
     println!("starting {}", a.name);
-    if std::env::var_os("TERAX_TEST_REFUSAL").is_some() {
+    if std::env::var_os("WAFT_TEST_REFUSAL").is_some() {
         assert_eq!(
             runner.start(&d, &a, &p, &address).unwrap_err().code,
             Code::TrustRequired
@@ -855,7 +855,7 @@ fn idle_pty_requires_bracketed_submission_and_detaches_after_ack() {
         .ok
     );
     let mid = send(&d, &id, "hello");
-    let prompt = format!("[Warp_Alt {mid}] hello");
+    let prompt = format!("[Waft {mid}] hello");
     let wire = format!("\x1b[200~{prompt}\x1b[201~\r");
     let runner = scripted(
         cwd,
@@ -960,7 +960,7 @@ fn worker_limits_ignore_user_and_project_settings() {
         assert_eq!(args.contains("--strict-mcp-config"), restricted);
         let s = std::fs::read_to_string(runner.root.join(a.id).join("settings.json")).unwrap();
         assert!(!s.contains("Skill"));
-        assert!(s.contains("TERAX_MANAGED_WORKER"));
+        assert!(s.contains("WAFT_MANAGED_WORKER"));
     }
 }
 #[test]

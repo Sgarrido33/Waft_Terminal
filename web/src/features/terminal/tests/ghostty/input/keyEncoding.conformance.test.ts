@@ -1,8 +1,8 @@
 import { ghosttyWasmPath } from "../../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
 import type { GhosttyTerminalModelApi } from "@/features/terminal/ghostty/GhosttyTerminalModel";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
-import type { KeyEvent } from "@terax/ghostty-core/protocol";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
+import type { KeyEvent } from "@waft/ghostty-core/protocol";
 import { describe, expect, it, vi } from "vitest";
 import { FakeElement, FakeTextArea } from "../../../ghostty/input/fakeTextArea";
 import { GhosttyInputController } from "../../../ghostty/input/GhosttyInputController";
@@ -722,14 +722,14 @@ const ARTIFACTS = ["ghostty-vt.wasm", "ghostty-vt-scalar.wasm"] as const;
 
 const cores = new Map<
   string,
-  Awaited<ReturnType<typeof TeraxGhostty.loadBytes>>
+  Awaited<ReturnType<typeof WaftGhostty.loadBytes>>
 >();
 
 async function loadCore(artifact: string) {
   const cached = cores.get(artifact);
   if (cached) return cached;
   const bytes = await readFile(ghosttyWasmPath(`${artifact}`));
-  const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+  const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
   cores.set(artifact, core);
   return core;
 }
@@ -816,7 +816,7 @@ function keyEvent(row: Row, type: "keydown" | "keyup"): KeyboardEvent {
 
 function terminalModel(
   terminal: ReturnType<
-    Awaited<ReturnType<typeof TeraxGhostty.loadBytes>>["createTerminal"]
+    Awaited<ReturnType<typeof WaftGhostty.loadBytes>>["createTerminal"]
   >,
 ): GhosttyTerminalModelApi {
   return {

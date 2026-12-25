@@ -19,7 +19,7 @@ fn allowed_path(payload: &InvokeBody) -> bool {
     matches!(
         args.get("path").and_then(Value::as_str),
         Some(
-            "terax-spaces.json"
+            "waft-spaces.json"
                 | "terax-ai-agents.json"
                 | "terax-ai-snippets.json"
                 | "terax-ai-todos.json"

@@ -64,7 +64,7 @@ export function createAgentGroupLauncher(
                 )
                   return;
                 console.error(
-                  `[terax] agent terminal ${leaf} closed before launch`,
+                  `[waft] agent terminal ${leaf} closed before launch`,
                 );
               })
               .catch((error: unknown) => {
@@ -98,7 +98,7 @@ export function createAgentGroupLauncher(
       launcher.supportsHooks && !["claude", "codex"].includes(launcher.id)
         ? commands.agentEnableHooks(launcher.id).catch((error: unknown) => {
             console.warn(
-              `[terax] could not enable ${launcher.id} notifications:`,
+              `[waft] could not enable ${launcher.id} notifications:`,
               error,
             );
           })

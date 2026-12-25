@@ -18,25 +18,25 @@ fn typescript_bindings_match() {
         }),
     );
     let main = tauri_specta::Builder::new()
-        .typ::<terax_state::settings_store::SettingsSnapshot<'static>>()
+        .typ::<waft_state::settings_store::SettingsSnapshot<'static>>()
         .commands(commands)
-        .typ::<terax_state::workspace::WorkspaceView>()
-        .typ::<terax_state::workspace::SpaceView<'static>>()
+        .typ::<waft_state::workspace::WorkspaceView>()
+        .typ::<waft_state::workspace::SpaceView<'static>>()
         .typ::<crate::modules::found::FoundSessions>()
         .typ::<crate::modules::attention::Attention>()
         .typ::<crate::modules::turns::TurnsTopic>()
-        .typ::<terax_state::agents::AgentEntity>()
-        .typ::<terax_state::agents::AgentsSummary>()
-        .typ::<terax_control_protocol::orchestration::OrchSummary>()
-        .typ::<terax_control_protocol::orchestration::OrchPrompt>()
-        .typ::<terax_control_protocol::orchestration::OrchRequest>()
-        .typ::<terax_control_protocol::orchestration::OrchResponse>()
-        .typ::<terax_control_protocol::orchestration::Caller>()
-        .typ::<terax_state::agents::policy::NotificationEffect>()
-        .typ::<terax_state::explorer::Node>()
-        .typ::<terax_state::explorer::Meta>()
-        .typ::<terax_state::scm::ScmSummary>()
-        .typ::<terax_state::scm::ScmFile>()
+        .typ::<waft_state::agents::AgentEntity>()
+        .typ::<waft_state::agents::AgentsSummary>()
+        .typ::<waft_control_protocol::orchestration::OrchSummary>()
+        .typ::<waft_control_protocol::orchestration::OrchPrompt>()
+        .typ::<waft_control_protocol::orchestration::OrchRequest>()
+        .typ::<waft_control_protocol::orchestration::OrchResponse>()
+        .typ::<waft_control_protocol::orchestration::Caller>()
+        .typ::<waft_state::agents::policy::NotificationEffect>()
+        .typ::<waft_state::explorer::Node>()
+        .typ::<waft_state::explorer::Meta>()
+        .typ::<waft_state::scm::ScmSummary>()
+        .typ::<waft_state::scm::ScmFile>()
         .typ::<crate::modules::notices::Notice>();
     let settings = tauri_specta::Builder::new()
         .commands(super::settings_commands());
@@ -77,7 +77,7 @@ fn check_export(builder: tauri_specta::Builder<tauri::Wry>, filename: &str) {
             ", presentation: PresentationClass,",
         )
         .replace("{ ids, class, seq }", "{ ids, class: presentation, seq }");
-    if std::env::var("TERAX_UPDATE_BINDINGS").as_deref() == Ok("1") {
+    if std::env::var("WAFT_UPDATE_BINDINGS").as_deref() == Ok("1") {
         fs::write(&committed, generated).expect("update committed TypeScript bindings");
     } else {
         let committed = fs::read_to_string(&committed).expect("read committed TypeScript bindings");
@@ -85,11 +85,11 @@ fn check_export(builder: tauri_specta::Builder<tauri::Wry>, filename: &str) {
             committed.replace("\r\n", "\n") == generated,
             r#"TypeScript bindings drifted. Regenerate from the repository root.
 POSIX shells
-  TERAX_UPDATE_BINDINGS=1 cargo test --manifest-path src-tauri/Cargo.toml -p terax --lib typescript_bindings_match
+  WAFT_UPDATE_BINDINGS=1 cargo test --manifest-path src-tauri/Cargo.toml -p waft --lib typescript_bindings_match
 PowerShell
-  $env:TERAX_UPDATE_BINDINGS = "1"
-  cargo test --manifest-path src-tauri/Cargo.toml -p terax --lib typescript_bindings_match
-  Remove-Item Env:TERAX_UPDATE_BINDINGS"#
+  $env:WAFT_UPDATE_BINDINGS = "1"
+  cargo test --manifest-path src-tauri/Cargo.toml -p waft --lib typescript_bindings_match
+  Remove-Item Env:WAFT_UPDATE_BINDINGS"#
         );
     }
 }

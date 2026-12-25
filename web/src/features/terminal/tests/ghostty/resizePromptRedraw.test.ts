@@ -1,6 +1,6 @@
 import { ghosttyWasmPath } from "../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { RESIZE_PROMPT_HOLD_MS } from "../../ghostty/core/ResizePromptHold";
 import { TerminalResizeSync } from "@/features/terminal/lib/terminalResizeSync";
@@ -8,16 +8,16 @@ import { AdaptedGhosttyTerminalModel } from "../../ghostty/AdaptedGhosttyTermina
 
 const encoder = new TextEncoder();
 const PROMPT = "user@host ~ % ";
-// What zsh with Warp_Alt's OSC 133 integration prints for a prompt: A starts it, B ends it.
+// What zsh with Waft's OSC 133 integration prints for a prompt: A starts it, B ends it.
 const PROMPT_BYTES = `\x1b]133;A\x07${PROMPT}\x1b]133;B\x07`;
 // What it prints again on SIGWINCH (redraw defaults to on, so Ghostty cleared the old one).
 const REDRAW_BYTES = `\r\x1b[0J${PROMPT_BYTES}`;
 
-let core: TeraxGhostty;
+let core: WaftGhostty;
 
 beforeAll(async () => {
   const file = await readFile(ghosttyWasmPath("ghostty-vt.wasm"));
-  core = await TeraxGhostty.loadBytes(Uint8Array.from(file).buffer);
+  core = await WaftGhostty.loadBytes(Uint8Array.from(file).buffer);
 });
 
 afterEach(() => vi.useRealTimers());

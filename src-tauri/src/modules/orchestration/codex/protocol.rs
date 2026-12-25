@@ -79,7 +79,7 @@ pub(super) fn effective(result: &Value) -> Option<AccessProfile> {
 
 pub(super) fn lead_access(result: &Value) -> Result<(AccessProfile, LeadMode)> {
     let blocked = |field: &str| {
-        error(Code::AccessExceedsLead, format!("Warp_Alt verified the Codex caller but could not verify {field}. Keep your permissions unchanged."))
+        error(Code::AccessExceedsLead, format!("Waft verified the Codex caller but could not verify {field}. Keep your permissions unchanged."))
     };
     if !matches!(
         result["approvalsReviewer"].as_str(),

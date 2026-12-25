@@ -59,7 +59,7 @@
   {
     "name": "terminal private-use symbol faces (the second loads only on use)",
     "path": [
-      "assets/terax-terminal-symbols-*.woff2"
+      "assets/waft-terminal-symbols-*.woff2"
     ],
     "limit": "721 KB",
     "gzip": false,

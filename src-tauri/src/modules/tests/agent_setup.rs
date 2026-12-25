@@ -69,14 +69,14 @@ impl Home {
         self.plan(false)
             .is_ok_and(|plan| plan.preview.installed && plan.preview.files.is_empty())
     }
-    /// Nothing of Warp_Alt but its private folder, and no half-written file.
+    /// Nothing of Waft but its private folder, and no half-written file.
     fn leftovers(&self) -> Vec<String> {
         let mut found = vec![];
         let mut folders = vec![self.root.path().to_path_buf()];
         while let Some(folder) = folders.pop() {
             for entry in fs::read_dir(folder).unwrap().flatten() {
                 let name = entry.file_name().to_string_lossy().into_owned();
-                if name.contains("terax-tmp") || name.ends_with(".lock") {
+                if name.contains("waft-tmp") || name.ends_with(".lock") {
                     found.push(name);
                 } else if entry.file_type().unwrap().is_dir() {
                     folders.push(entry.path());
@@ -220,11 +220,11 @@ fn from_090(agent: &str) -> String {
     for (event, state) in events {
         let command = if agent == "claude" {
             format!(
-                r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Warp_Alt;{state}\\u0007"}}' || true"#
+                r#"[ -n "$WAFT_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Waft;{state}\\u0007"}}' || true"#
             )
         } else {
             format!(
-                r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;notify;Warp_Alt;{agent};{state}\007' > /dev/tty; printf '{{}}'"#
+                r#"[ -n "$WAFT_TERMINAL" ] && printf '\033]777;notify;Waft;{agent};{state}\007' > /dev/tty; printf '{{}}'"#
             )
         };
         let hooks = root["hooks"].as_object_mut().unwrap();
@@ -315,7 +315,7 @@ fn a_config_moved_into_a_dotfiles_folder_after_setup_can_still_be_changed() {
             home.press(true).unwrap();
             let left = home.read(1).unwrap();
             assert!(
-                !left.contains("TERAX") && left.contains("\"own\": 1"),
+                !left.contains("WAFT") && left.contains("\"own\": 1"),
                 "{left}"
             );
             assert!(moved.is_symlink());

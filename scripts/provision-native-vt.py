@@ -58,7 +58,7 @@ def get_console(downloads, destination, offline):
     elif offline:
         raise SystemExit(f"Missing offline input {archive}")
     else:
-        request = urllib.request.Request(CONSOLE_URL, headers={"User-Agent": "terax-provision/1"})
+        request = urllib.request.Request(CONSOLE_URL, headers={"User-Agent": "waft-provision/1"})
         with urllib.request.urlopen(request, timeout=60) as response:
             data = response.read()
     if hashlib.sha256(data).hexdigest() != CONSOLE_SHA256:
@@ -84,7 +84,7 @@ def get_verified(downloads, name, base, digest, key, offline):
                 raise SystemExit(f"Missing offline input {destination}")
             fresh = Path(staging) / destination.name
             request = urllib.request.Request(
-                base + destination.name, headers={"User-Agent": "terax-provision/1"}
+                base + destination.name, headers={"User-Agent": "waft-provision/1"}
             )
             with urllib.request.urlopen(request, timeout=60) as response:
                 with fresh.open("wb") as output:
@@ -107,7 +107,7 @@ def get_verified(downloads, name, base, digest, key, offline):
 def unpack(archive, parent, name, digest):
     parent.mkdir(parents=True, exist_ok=True)
     destination = parent / name
-    marker = ".terax-archive-sha256"
+    marker = ".waft-archive-sha256"
     if (destination / marker).is_file() and (destination / marker).read_text() == digest:
         return
     with tempfile.TemporaryDirectory(dir=parent) as staging:

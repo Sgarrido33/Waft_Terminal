@@ -1,11 +1,11 @@
 use super::*;
 use std::collections::BTreeMap;
-use terax_control_protocol::hook::{last_sentence, AgentEvent, HookKind};
-use terax_orchestrator::{
+use waft_control_protocol::hook::{last_sentence, AgentEvent, HookKind};
+use waft_orchestrator::{
     AgentPhase, NativeRef, Observed, OrchAgent, OrchErrorCode, OrchEvent, OrchPrompt, PromptKind,
     State, Surface, TurnStatus,
 };
-use terax_state::{
+use waft_state::{
     agents::reducer::{Agent, AgentState, WaitingReason},
     workspace::{TabKind, Workspace},
 };
@@ -13,7 +13,7 @@ use AttentionKind::*;
 
 pub(crate) fn subject(state: &State, a: &OrchAgent) -> String {
     if state.typed(&a.id)
-        && !(a.kind == terax_orchestrator::AgentKind::Claude && a.surface == Surface::Headless)
+        && !(a.kind == waft_orchestrator::AgentKind::Claude && a.surface == Surface::Headless)
     {
         match &a.native {
             Some(NativeRef::Claude { session_id, .. }) => return format!("claude:{session_id}"),
@@ -246,7 +246,7 @@ impl Ledger {
                     .facts
                     .message
                     .as_deref()
-                    .is_some_and(|s| s.starts_with("[Warp_Alt msg"))
+                    .is_some_and(|s| s.starts_with("[Waft msg"))
         });
         let at = a.state_since;
         self.edit(&key, &project, at, |row| {
@@ -471,7 +471,7 @@ impl Ledger {
         }
         for a in agents.values() {
             if state.typed(&a.id)
-                && !(a.kind == terax_orchestrator::AgentKind::Claude
+                && !(a.kind == waft_orchestrator::AgentKind::Claude
                     && a.surface == Surface::Headless)
             {
                 self.release_view(&a.id);

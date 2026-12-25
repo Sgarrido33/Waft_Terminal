@@ -3,14 +3,14 @@ use super::*;
 #[test]
 fn only_the_remaining_legacy_documents_can_be_opened_by_the_plugin() {
     for (path, allowed) in [
-        ("terax-spaces.json", true),
+        ("waft-spaces.json", true),
         ("terax-ai-agents.json", true),
         ("terax-ai-snippets.json", true),
         ("terax-ai-sessions.json", true),
         ("terax-ai-todos.json", true),
-        ("terax-settings.json", false),
-        ("terax-custom-themes.json", false),
-        ("./terax-settings.json", false),
+        ("waft-settings.json", false),
+        ("waft-custom-themes.json", false),
+        ("./waft-settings.json", false),
         ("../terax-ai-agents.json", false),
     ] {
         let args = InvokeBody::Json(serde_json::json!({ "path": path }));
@@ -65,7 +65,7 @@ fn ipc_load_and_get_store_check_the_path_before_delegation() {
     };
 
     for command in ["load", "get_store"] {
-        for path in ["terax-settings.json", "terax-custom-themes.json"] {
+        for path in ["waft-settings.json", "waft-custom-themes.json"] {
             assert_eq!(
                 invoke(command, path).unwrap_err(),
                 "This store is not managed by the store plugin"
@@ -73,7 +73,7 @@ fn ipc_load_and_get_store_check_the_path_before_delegation() {
         }
     }
 
-    let legacy = "terax-spaces.json";
+    let legacy = "waft-spaces.json";
     let rid = invoke("load", legacy)
         .unwrap()
         .deserialize::<u32>()

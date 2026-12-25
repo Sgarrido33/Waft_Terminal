@@ -6,7 +6,7 @@ use serde::Deserialize;
 use tauri::http::{self, header, HeaderValue, StatusCode};
 use tauri::ipc::Invoke;
 use tauri::{Manager, Runtime, State, UriSchemeContext, UriSchemeResponder, Webview};
-use terax_state::{Change, PollError, StateHub, StatePoll};
+use waft_state::{Change, PollError, StateHub, StatePoll};
 
 use super::stream_admission::{self, Admission, AllowedOrigins, Incoming, StreamTokens};
 use super::{explorer, scm};
@@ -89,7 +89,7 @@ impl StateStream {
         let found = self.found.clone();
         move |topic, change| {
             hub.publish(topic, change);
-            if topic == terax_state::settings_store::SETTINGS_TOPIC {
+            if topic == waft_state::settings_store::SETTINGS_TOPIC {
                 found.wake();
             }
         }
@@ -368,7 +368,7 @@ fn admit(
         |path| (path == "/poll").then_some(()),
         decode,
         MAX_REQUEST_BYTES,
-        "unknown terax-state endpoint",
+        "unknown waft-state endpoint",
     )
 }
 

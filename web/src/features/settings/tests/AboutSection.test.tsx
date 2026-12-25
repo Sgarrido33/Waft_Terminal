@@ -11,7 +11,7 @@ vi.mock("@/core/state", () => ({ useTopic: () => ({ value: {} }) }));
 vi.mock("@/core/commands", () => ({ commands: {} }));
 vi.mock("@tauri-apps/api/app", () => ({
   getVersion: async () => "0.1.0",
-  getName: async () => "Warp_Alt",
+  getName: async () => "Waft",
 }));
 vi.mock("@tauri-apps/plugin-os", () => ({
   platform: state.platform,

@@ -1,10 +1,10 @@
-//! What ends for good when Warp_Alt quits. An agent that can be continued, or
+//! What ends for good when Waft quits. An agent that can be continued, or
 //! that lives in its own service, is not a loss.
 
 use std::collections::HashMap;
 
-use terax_state::agents::reducer::{subagent_counts, Agent, AgentState, WaitingReason};
-use terax_state::workspace::close::{Loss, LossKind};
+use waft_state::agents::reducer::{subagent_counts, Agent, AgentState, WaitingReason};
+use waft_state::workspace::close::{Loss, LossKind};
 
 use super::*;
 use crate::modules::{agent_state, attention, orchestration};

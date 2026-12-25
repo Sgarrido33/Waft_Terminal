@@ -48,10 +48,10 @@
     "/appdata/roaming/microsoft/credentials",
     "/appdata/local/microsoft/credentials",
     "/appdata/roaming/gcloud",
-    "/library/caches/terax",
-    "/.cache/terax",
-    "/appdata/local/terax",
-    "/appdata/local/io.github.sgarrido33.warpalt",
-    "/.local/share/io.github.sgarrido33.warpalt"
+    "/library/caches/waft",
+    "/.cache/waft",
+    "/appdata/local/waft",
+    "/appdata/local/io.github.sgarrido33.waft",
+    "/.local/share/io.github.sgarrido33.waft"
   ]
 }

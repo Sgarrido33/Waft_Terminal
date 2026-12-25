@@ -2,8 +2,8 @@ use super::*;
 use crate::modules::state_stream::StateStream;
 use std::collections::BTreeSet;
 use std::path::Path;
-use terax_state::explorer::{Entry, Explorer, Preferences};
-use terax_state::{Change, Entities};
+use waft_state::explorer::{Entry, Explorer, Preferences};
+use waft_state::{Change, Entities};
 
 const TOPIC: &str = "explorer:test-root";
 

@@ -34,7 +34,7 @@ fn workspace_icons_require_a_real_authorized_directory_and_bounded_regular_file(
 #[test]
 #[ignore = "read-only metadata timing for an explicitly selected local project"]
 fn measure_local_discovery() {
-    let output = std::env::var_os("TERAX_DISCOVERY_JSON");
+    let output = std::env::var_os("WAFT_DISCOVERY_JSON");
     let root = if output.is_some() {
         super::super::fs::to_canon(
             dirs::home_dir()
@@ -43,7 +43,7 @@ fn measure_local_discovery() {
                 .unwrap(),
         )
     } else {
-        std::env::var("TERAX_DISCOVERY_PROJECT").expect("select a project or a private export path")
+        std::env::var("WAFT_DISCOVERY_PROJECT").expect("select a project or a private export path")
     };
     let registry = WorkspaceRegistry::default();
     registry.authorize(&root).unwrap();

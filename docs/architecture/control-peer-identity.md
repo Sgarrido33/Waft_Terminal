@@ -8,7 +8,7 @@ ID or token alone.
 
 ## Transport and lifetime
 
-The CLI prefers `/tmp/terax-control-<effective uid>/<TCP port>.sock`. The directory
+The CLI prefers `/tmp/waft-control-<effective uid>/<TCP port>.sock`. The directory
 must be a real directory owned by that uid with mode 0700. App instances keep
 owning their TCP ports, so their socket names differ without changing descriptors
 or older CLI versions. Tokens remain mandatory on both transports. A missing or
@@ -75,7 +75,7 @@ With the repository environment loaded and CARGO_TARGET_DIR set to
 
 ```sh
 cargo nextest run --locked
-cargo test -p terax-control-protocol hook_transport_comparison -- --ignored --nocapture
+cargo test -p waft-control-protocol hook_transport_comparison -- --ignored --nocapture
 ```
 
 The manual comparison reports 100 synthetic TCP versus Unix hook-shaped round

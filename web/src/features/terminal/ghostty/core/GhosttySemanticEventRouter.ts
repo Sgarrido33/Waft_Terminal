@@ -1,4 +1,4 @@
-import type { GhosttyTerminalEvent } from "@terax/ghostty-core/protocol";
+import type { GhosttyTerminalEvent } from "@waft/ghostty-core/protocol";
 import { parseOsc7, parseOsc52Clipboard } from "../../lib/osc-handlers";
 
 export type GhosttySemanticEventCallbacks = {
@@ -14,7 +14,7 @@ export type GhosttySemanticEventCallbacks = {
 };
 
 /**
- * Routes parser-owned semantic events into Warp_Alt product callbacks.
+ * Routes parser-owned semantic events into Waft product callbacks.
  *
  * OSC 7 is accepted only between commands. Output produced by a command is
  * untrusted and must not be allowed to change the workspace directory.

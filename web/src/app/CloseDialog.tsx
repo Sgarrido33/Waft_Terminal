@@ -30,11 +30,11 @@ function describe(plan: ClosePlan, tabs: readonly TabTitle[]) {
 
   if (target === "window") {
     return {
-      title: "Quit Warp_Alt?",
+      title: "Quit Waft?",
       action: "Quit anyway",
       message: plan.losses.length
         ? "Quitting now ends this:"
-        : "This will close the Warp_Alt window.",
+        : "This will close the Waft window.",
     };
   }
   if (target === "space") {

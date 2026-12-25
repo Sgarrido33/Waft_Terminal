@@ -8,7 +8,7 @@ import {
   readTerminalClipboard,
   terminalPasteSnapshot,
 } from "@/features/terminal/lib/terminalClipboard";
-import { Key, KeyAction, type KeyEvent } from "@terax/ghostty-core/protocol";
+import { Key, KeyAction, type KeyEvent } from "@waft/ghostty-core/protocol";
 import type { GhosttyTerminalModelApi } from "../GhosttyTerminalModel";
 import {
   buildKeyEvent,
@@ -184,7 +184,7 @@ export class GhosttyInputController {
       (error: unknown) => {
         if (this.disposed) return;
         if (retry) this.loadCold(name, load, use, false);
-        else console.warn(`Warp_Alt: ${name} failed to load`, error);
+        else console.warn(`Waft: ${name} failed to load`, error);
       },
     );
   }
@@ -503,7 +503,7 @@ export class GhosttyInputController {
       try {
         entry.deliver();
       } catch (error) {
-        console.error("[terax] terminal paste failed:", error);
+        console.error("[waft] terminal paste failed:", error);
       }
     }
   }

@@ -68,7 +68,7 @@ export type WebGlRuntimeStats = {
 /**
  * Window-scoped WebGL renderer pool. Ghostty models are never pooled here.
  * Hidden tabs release their GPU slot while their WASM terminal state remains
- * alive, matching Warp_Alt's existing xterm renderer-pool ownership model.
+ * alive, matching Waft's existing xterm renderer-pool ownership model.
  */
 export class WebGlTerminalRuntime {
   private readonly slots: RendererSlot[] = [];

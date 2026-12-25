@@ -1,7 +1,7 @@
 use std::path::Component;
 
 use tauri::Webview;
-use terax_state::explorer::Preferences;
+use waft_state::explorer::Preferences;
 
 use super::*;
 use crate::modules::fs::clipboard::fs_clipboard_paths;

@@ -35,7 +35,7 @@ export type TerminalPaneProps = {
   visible: boolean;
   focused?: boolean;
   initialCwd?: string;
-  /** The agent that ran here when Warp_Alt closed. */
+  /** The agent that ran here when Waft closed. */
   returned?: PaneAgent | null;
   blocks?: boolean;
   registerHandle?(leafId: number, handle: TerminalPaneHandle | null): void;

@@ -3,9 +3,9 @@ import { ghosttyWasmPath } from "../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
 import {
   GPU_CELL_BYTES,
-  TeraxGhostty,
+  WaftGhostty,
   decodeGpuCell,
-} from "@terax/ghostty-core/adapted";
+} from "@waft/ghostty-core/adapted";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { AdaptedGhosttyTerminalModel } from "../../ghostty/AdaptedGhosttyTerminalModel";
 import { linkUriAt } from "../../ghostty/core/ViewportLinkResolver";
@@ -17,11 +17,11 @@ const encoder = new TextEncoder();
 describe.each(["ghostty-vt", "ghostty-vt-scalar"])(
   "GPU frames from the adapted Ghostty model (%s)",
   (artifact) => {
-    let core: TeraxGhostty;
+    let core: WaftGhostty;
 
     beforeAll(async () => {
       const file = await readFile(ghosttyWasmPath(`${artifact}.wasm`));
-      core = await TeraxGhostty.loadBytes(Uint8Array.from(file).buffer);
+      core = await WaftGhostty.loadBytes(Uint8Array.from(file).buffer);
     });
 
     function create(cols = 40, rows = 8) {

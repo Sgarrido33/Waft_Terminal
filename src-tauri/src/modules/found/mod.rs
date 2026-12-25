@@ -27,7 +27,7 @@ pub struct FoundProject {
     root: String,
     name: String,
     icon: Option<String>,
-    /// Has a session in a Warp_Alt tab.
+    /// Has a session in a Waft tab.
     open: bool,
     last_active_at: i64,
     more: u32,
@@ -78,7 +78,7 @@ pub struct FoundSession {
     project_root: Option<String>,
     /// Number of distinct verified live processes (loaded threads alone do not count).
     live_process_count: u32,
-    /// An unresolved Warp_Alt pane may be this same session.
+    /// An unresolved Waft pane may be this same session.
     possible_duplicate: bool,
     #[serde(skip)]
     #[specta(skip)]
@@ -218,8 +218,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
-use terax_orchestrator::valid_thread_id;
-use terax_state::{settings_store::SettingsStore, Change};
+use waft_orchestrator::valid_thread_id;
+use waft_state::{settings_store::SettingsStore, Change};
 pub(crate) use watch::Discovery;
 
 const TOPIC: &str = "agents:found";
@@ -303,7 +303,7 @@ impl Scan {
     fn exclude_managed(
         &mut self,
         known: &BTreeSet<String>,
-        workers: Option<&terax_orchestrator::WorkerSessions>,
+        workers: Option<&waft_orchestrator::WorkerSessions>,
         now: u64,
     ) {
         // Pane sessions leave the list below, so their pane takes the numbers.

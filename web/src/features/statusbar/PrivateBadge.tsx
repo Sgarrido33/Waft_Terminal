@@ -5,7 +5,7 @@ import { IncognitoIcon } from "@hugeicons/core-free-icons";
 export default function PrivateBadge() {
   return (
     <Tooltip
-      label="Warp_Alt doesn't reopen this terminal after a restart and keeps its folder out of tab names. Your shell still saves its own command history."
+      label="Waft doesn't reopen this terminal after a restart and keeps its folder out of tab names. Your shell still saves its own command history."
       side="top"
       class="max-w-64 text-[11px] leading-relaxed"
     >

@@ -12,7 +12,7 @@ export const commands = {
 	ptyNativeInput: (id: number, input: NativeInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("pty_native_input", { id, input }, options),
 	/**
 	 *  Opens (or reopens) this webview's output stream and returns the secret
-	 *  that authorizes its `terax-pty` requests. Only the page's own frame can
+	 *  that authorizes its `waft-pty` requests. Only the page's own frame can
 	 *  invoke commands, so other frames and origins cannot read terminal output
 	 *  even though the custom protocol is reachable from any frame. Reopening
 	 *  supersedes the previous stream and detaches its terminals.
@@ -1260,7 +1260,7 @@ export type FoundProject_Deserialize = {
 	root: string,
 	name: string,
 	icon?: string | null,
-	/**  Has a session in a Warp_Alt tab. */
+	/**  Has a session in a Waft tab. */
 	open: boolean,
 	lastActiveAt: number,
 	more: number,
@@ -1270,7 +1270,7 @@ export type FoundProject_Serialize = {
 	root: string,
 	name: string,
 	icon: string | null,
-	/**  Has a session in a Warp_Alt tab. */
+	/**  Has a session in a Waft tab. */
 	open: boolean,
 	lastActiveAt: number,
 	more: number,
@@ -1294,7 +1294,7 @@ export type FoundSession_Deserialize = {
 	projectRoot?: string | null,
 	/**  Number of distinct verified live processes (loaded threads alone do not count). */
 	liveProcessCount: number,
-	/**  An unresolved Warp_Alt pane may be this same session. */
+	/**  An unresolved Waft pane may be this same session. */
 	possibleDuplicate: boolean,
 	key: string,
 	provider: string,
@@ -1322,7 +1322,7 @@ export type FoundSession_Serialize = {
 	projectRoot: string | null,
 	/**  Number of distinct verified live processes (loaded threads alone do not count). */
 	liveProcessCount: number,
-	/**  An unresolved Warp_Alt pane may be this same session. */
+	/**  An unresolved Waft pane may be this same session. */
 	possibleDuplicate: boolean,
 	key: string,
 	provider: string,
@@ -2172,7 +2172,7 @@ export type LoadedContext_Serialize = {
 
 export type LocalAgentStatus = "working" | "waiting";
 
-/**  One thing that ends for good when Warp_Alt quits. */
+/**  One thing that ends for good when Waft quits. */
 export type Loss = Loss_Serialize | Loss_Deserialize;
 
 export type LossKind =
@@ -2180,19 +2180,19 @@ export type LossKind =
 "working" |
 /**  An agent that waits for the person to decide. */
 "waiting" |
-/**  An open agent that Warp_Alt could not continue later. */
+/**  An open agent that Waft could not continue later. */
 "session" | "process" |
 /**  Unsaved changes in an editor. */
 "file" |
-/**  The Warp_Alt assistant is answering. */
+/**  The Waft assistant is answering. */
 "answer" |
 /**  Results that wait for room on the disk. */
 "unsaved";
 
-/**  One thing that ends for good when Warp_Alt quits. */
+/**  One thing that ends for good when Waft quits. */
 export type Loss_Deserialize = {
 	kind: LossKind,
-	/**  A title, a program or a file, when Warp_Alt knows one. */
+	/**  A title, a program or a file, when Waft knows one. */
 	name?: string | null,
 	/**  The agent, such as "claude". */
 	agent?: string | null,
@@ -2203,10 +2203,10 @@ export type Loss_Deserialize = {
 	tabId?: number | null,
 };
 
-/**  One thing that ends for good when Warp_Alt quits. */
+/**  One thing that ends for good when Waft quits. */
 export type Loss_Serialize = {
 	kind: LossKind,
-	/**  A title, a program or a file, when Warp_Alt knows one. */
+	/**  A title, a program or a file, when Waft knows one. */
 	name: string | null,
 	/**  The agent, such as "claude". */
 	agent: string | null,
@@ -3537,7 +3537,7 @@ export type ShellInfo = {
 	name: string,
 	path: string,
 	/**
-	 *  True when Warp_Alt injects OSC 7/133 integration for this shell (cwd
+	 *  True when Waft injects OSC 7/133 integration for this shell (cwd
 	 *  tracking, command blocks, agent detection). Others spawn bare.
 	 */
 	integrated: boolean,

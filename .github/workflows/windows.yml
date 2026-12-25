@@ -65,11 +65,11 @@ jobs:
           set -o pipefail
           pnpm tauri build --bundles nsis 2>&1 | tee results/build.log
           mkdir -p out && cp src-tauri/target/release/bundle/nsis/*-setup.exe out/
-          ls -l out src-tauri/target/release/warp_alt.exe | tee results/sizes.txt
+          ls -l out src-tauri/target/release/waft.exe | tee results/sizes.txt
 
       - uses: actions/upload-artifact@v6
         with:
-          name: Warp_Alt-windows
+          name: Waft-windows
           path: out/*
           retention-days: 30
 
@@ -90,7 +90,7 @@ jobs:
         timeout-minutes: 6
         run: |
           Start-Process (Get-ChildItem out/*-setup.exe)[0].FullName '/S' -Wait
-          ./scripts/windows/check-windows.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/windows
+          ./scripts/windows/check-windows.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Waft/waft.exe') -Identifier io.github.sgarrido33.waft -Out results/windows
           if ('${{ contains(github.event.head_commit.message, '[control]') }}' -eq 'true') {
             # Terax 1.0.1 has the fault, so the check has to notice it there.
             Invoke-WebRequest https://github.com/crynta/terax-ai/releases/download/v1.0.1/Terax_1.0.1_x64-setup.exe -OutFile terax-setup.exe
@@ -103,21 +103,21 @@ jobs:
         id: background
         shell: pwsh
         timeout-minutes: 8
-        run: ./scripts/windows/check-background.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/background
+        run: ./scripts/windows/check-background.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Waft/waft.exe') -Identifier io.github.sgarrido33.waft -Out results/background
 
       - name: Each shell, with real keys
         id: shells
         if: ${{ !cancelled() && steps.windows.outcome == 'success' }}
         shell: pwsh
         timeout-minutes: 8
-        run: ./scripts/windows/check-shells.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/shells
+        run: ./scripts/windows/check-shells.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Waft/waft.exe') -Identifier io.github.sgarrido33.waft -Out results/shells
 
       - name: Long use leaves nothing behind
         id: long-use
         if: ${{ !cancelled() && steps.windows.outcome == 'success' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')) }}
         shell: pwsh
         timeout-minutes: 8
-        run: ./scripts/windows/check-long-use.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/long-use
+        run: ./scripts/windows/check-long-use.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Waft/waft.exe') -Identifier io.github.sgarrido33.waft -Out results/long-use
 
       # Last, because it leaves no app installed. The measurement installs its own.
       - name: Install over it and uninstall
@@ -125,7 +125,7 @@ jobs:
         if: ${{ !cancelled() && steps.windows.outcome == 'success' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')) }}
         shell: pwsh
         timeout-minutes: 6
-        run: ./scripts/windows/check-install.ps1 -Setup (Get-ChildItem out/*-setup.exe)[0].FullName -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/install
+        run: ./scripts/windows/check-install.ps1 -Setup (Get-ChildItem out/*-setup.exe)[0].FullName -Exe (Join-Path $env:LOCALAPPDATA 'Waft/waft.exe') -Identifier io.github.sgarrido33.waft -Out results/install
 
       # Windows minutes count double in a private repository, so this is on request.
       - name: Install and measure on Windows
@@ -137,13 +137,13 @@ jobs:
         run: |
           $setup = (Get-ChildItem out/*-setup.exe)[0].FullName
           Start-Process $setup '/S' -Wait
-          $exe = Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe'
+          $exe = Join-Path $env:LOCALAPPDATA 'Waft/waft.exe'
           Get-ChildItem (Split-Path $exe) -Recurse -File | Select-Object Length, FullName | Out-String -Width 200 | Set-Content results/installed.txt
           function Measure-App { param([hashtable]$with)
             try { ./scripts/windows/measure.ps1 @with -Out results } catch { "$($with.Name): $_`n$($_.ScriptStackTrace)" | Tee-Object -Append results/measure-errors.txt } }
           Measure-App @{ Name = 'floor' }
           Measure-App @{ Name = 'conhost-pwsh'; Exe = 'conhost.exe'; Arguments = 'pwsh.exe -NoLogo'; Starts = 2 }
-          $apps = @(@{ Name = 'warp_alt'; Exe = $exe; Identifier = 'io.github.sgarrido33.warpalt' })
+          $apps = @(@{ Name = 'waft'; Exe = $exe; Identifier = 'io.github.sgarrido33.waft' })
           if ($env:VARIANTS -eq 'true') {
             # Tauri's own switches come first, because the last --disable-features wins.
             $quiet = '--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,OptimizationHints,MediaRouter,AutofillServerCommunication,msEdgeShoppingUI --disable-background-networking --disable-component-update --disable-extensions --disable-sync --no-first-run'
@@ -162,7 +162,7 @@ jobs:
             $page = ([uri](Resolve-Path scripts/windows/web-floor.html).Path).AbsoluteUri
             Measure-App @{ Name = "web-floor-r$round"; Exe = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; Arguments = "--app=$page --no-first-run --user-data-dir=$env:TEMP\web-floor"; Starts = 1; OnlyLatency = $true }
           }
-          Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.warpalt/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content results/app.log
+          Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.waft/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content results/app.log
 
       # The results stay in the repository, so they can be compared over time.
       - name: Save the results
@@ -211,7 +211,7 @@ jobs:
         working-directory: src-tauri
         run: |
           set -o pipefail
-          cargo test --locked --workspace --exclude terax-vt-sys --no-fail-fast 2>&1 | tee ../results/rust-tests.log | tail -40
+          cargo test --locked --workspace --exclude waft-vt-sys --no-fail-fast 2>&1 | tee ../results/rust-tests.log | tail -40
 
       # The results stay in the repository, so they can be compared over time.
       - name: Save the results

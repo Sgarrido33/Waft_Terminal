@@ -8,7 +8,7 @@ export type Target = {
   user?: string | null;
   port?: number | null;
   detail: string;
-  /** Added in Warp_Alt, so it can be changed here. */
+  /** Added in Waft, so it can be changed here. */
   own?: SshServer;
 };
 

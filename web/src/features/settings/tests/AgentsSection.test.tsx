@@ -14,7 +14,7 @@ import {
 } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { beforeEach, expect, it, vi } from "vitest";
-import defaults from "../../../../../src-tauri/crates/terax-state/src/settings/tests/fixtures/defaults.json";
+import defaults from "../../../../../src-tauri/crates/waft-state/src/settings/tests/fixtures/defaults.json";
 import { AgentsSection } from "../AgentsSection";
 import { RemoteControlLine } from "../agents/AgentRow";
 import { BellStates } from "../agents/BellStates";
@@ -57,7 +57,7 @@ vi.mock("@/core/settingsBindings", () => ({
 }));
 
 const files = [
-  { path: "/home/me/.claude/settings.json", edits: ["+ terax hooks"] },
+  { path: "/home/me/.claude/settings.json", edits: ["+ waft hooks"] },
 ];
 const report = (
   state: SetupState,
@@ -140,7 +140,7 @@ it("shows the changes first, applies them, and names the sessions to restart", a
   const review = within(
     await claude.findByRole("region", { name: /Review the changes/ }),
   );
-  expect(review.getByText("Replaces 3 older Warp_Alt hooks.")).toBeTruthy();
+  expect(review.getByText("Replaces 3 older Waft hooks.")).toBeTruthy();
   expect(review.queryByText(/review hooks/)).toBeNull();
   expect(review.getByText("/home/me/.claude/settings.json")).toBeTruthy();
   expect(setup).not.toHaveBeenCalledWith("claude", false, "r1");
@@ -220,7 +220,7 @@ it.each([true, false])(
   async (coordination) => {
     const hooks = {
       path: "/fixture/hooks.json",
-      edits: ["TERAX_CLI hook codex Stop"],
+      edits: ["WAFT_CLI hook codex Stop"],
     };
     const mcp = {
       path: "/fixture/config.toml",
@@ -267,10 +267,10 @@ it.each([true, false])(
     await waitFor(() =>
       expect(codex.getByRole("status").textContent).toBe("Setup saved"),
     );
-    expect(Boolean(codex.queryByText(/\/mcp.*agent_start.*terax/))).toBe(
+    expect(Boolean(codex.queryByText(/\/mcp.*agent_start.*waft/))).toBe(
       coordination,
     );
-    const help = codex.getByText(/TERAX_CLI.*hook codex/);
+    const help = codex.getByText(/WAFT_CLI.*hook codex/);
     expect(help.closest("details")?.open).toBe(false);
     expect(codex.getByText(/Codex.*review hooks/)).toBeTruthy();
     for (const event of [
@@ -482,7 +482,7 @@ it("shows the engine's conflict reason and checks again without offering an unsa
     state: "changed",
     sessions: [],
     canApply: false,
-    reason: "The terax MCP entry belongs to another installation.",
+    reason: "The waft MCP entry belongs to another installation.",
     action: "Resolve the conflict, then retry",
   };
   setup.mockResolvedValue(blocked);
@@ -616,7 +616,7 @@ it("leaves a status line of the person's own alone", async () => {
   const claude = await claudeDetails();
   expect(
     await claude.findByText(
-      "You already use a status line in Claude, so Warp_Alt leaves it alone.",
+      "You already use a status line in Claude, so Waft leaves it alone.",
     ),
   ).toBeTruthy();
   const toggle = claude.getByRole("switch", { name: "Claude usage limits" });

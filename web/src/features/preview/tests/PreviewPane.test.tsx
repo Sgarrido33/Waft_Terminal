@@ -92,8 +92,8 @@ it("focuses a blank address, submits a normalized URL and reloads an unchanged U
 
 it.each([
   "http://asset.localhost/file",
-  "http://terax-state.localhost./poll",
-  "http://terax-pty.localhost",
+  "http://waft-state.localhost./poll",
+  "http://waft-pty.localhost",
   "https://user@localhost",
   "file:///example.html",
   location.origin,

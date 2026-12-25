@@ -23,7 +23,7 @@ vi.mock("@tauri-apps/api/event", async (original) => ({
   listen: vi.fn(async () => vi.fn()),
 }));
 vi.mock("@/features/theme/ThemeProvider", () => ({
-  useTheme: () => ({ themeId: "terax-default", customThemes: [] }),
+  useTheme: () => ({ themeId: "waft-default", customThemes: [] }),
 }));
 vi.mock("@tauri-apps/api/path", () => ({
   homeDir: vi.fn(async () => "/home"),
@@ -982,7 +982,7 @@ it("anchors the agent launcher to the plus menu and restores its keyboard flow",
 
   render(() => <App registry={{ explorer: () => null }} />);
   const trigger = screen.getByRole("button", { name: "New tab" });
-  expect(trigger.closest("[data-terminal-stack], .terax-pane")).toBeNull();
+  expect(trigger.closest("[data-terminal-stack], .waft-pane")).toBeNull();
   const bounds = vi.spyOn(trigger, "getBoundingClientRect");
   const selectAgents = async () => {
     const menu = await screen.findByRole("menu");

@@ -31,7 +31,7 @@ fn answer_text(text: &str) -> String {
     if text.len() <= LIMIT {
         return text.to_owned();
     }
-    let end = terax_control_protocol::hook::last_sentence(text).unwrap_or_default();
+    let end = waft_control_protocol::hook::last_sentence(text).unwrap_or_default();
     format!("{}…\n{end}", &text[..text.floor_char_boundary(LIMIT)])
 }
 
@@ -378,7 +378,7 @@ fn long_answer_keeps_the_real_end_after_the_read_limit() {
     let text = answer_text(&format!("{}. Is this ready?", "語".repeat(24_000)));
     assert!(text.len() > 32768 && text.len() < 34 * 1024);
     assert_eq!(
-        terax_control_protocol::hook::last_sentence(&text).as_deref(),
+        waft_control_protocol::hook::last_sentence(&text).as_deref(),
         Some("Is this ready?")
     );
 }

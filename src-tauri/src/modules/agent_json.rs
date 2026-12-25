@@ -661,7 +661,7 @@ pub(super) fn set_member(
         }
         Walk::Missing { .. } => Ok(text.into()),
         Walk::Found(node) if node.value(text) != *value => {
-            Err("A different terax MCP entry already exists. It will not be overwritten.".into())
+            Err("A different waft MCP entry already exists. It will not be overwritten.".into())
         }
         Walk::Found(_) if !remove => Ok(text.into()),
         Walk::Found(_) => {

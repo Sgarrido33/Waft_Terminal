@@ -102,7 +102,7 @@ const toggle = (key: string, open: boolean) =>
   setOpened((current) => ({ ...current, [key]: open }));
 const isOpen = (key: string) => opened()[key];
 // Which projects are folded, and the one chosen, hold until the person says otherwise.
-const FOLDS = "terax.agents.folded";
+const FOLDS = "waft.agents.folded";
 const readFolds = (): Record<string, boolean> => {
   try {
     return JSON.parse(localStorage.getItem(FOLDS) ?? "{}") ?? {};
@@ -230,11 +230,11 @@ function closedText(reason: AgentItem["unavailable"]) {
     case "inUseElsewhere":
       return "This session is in use elsewhere.";
     default:
-      return "Warp_Alt could not verify that this session can be opened.";
+      return "Waft could not verify that this session can be opened.";
   }
 }
 
-/** Marks a session that is open outside Warp_Alt. */
+/** Marks a session that is open outside Waft. */
 const Away = () => (
   <Icon
     icon={ArrowUpRight01Icon}
@@ -1111,7 +1111,7 @@ export function AgentsView(props: {
                     item().action === "none"
                       ? closedText(item().unavailable)
                       : item().unsure
-                        ? "Warp_Alt cannot tell if this session is already open in a tab."
+                        ? "Waft cannot tell if this session is already open in a tab."
                         : twice()
                           ? `${twice()}. Write in only one of them, or they can get out of sync.`
                           : undefined,
@@ -1241,7 +1241,7 @@ export function AgentsView(props: {
                     <Show when={item().mark === "stale" && agent()?.lastResult}>
                       {(last) => (
                         <p class="agent-note">
-                          Warp_Alt lost contact while it was working. Its last
+                          Waft lost contact while it was working. Its last
                           answer,{" "}
                           {elapsed(last().at, now())
                             ? `${elapsed(last().at, now())} ago`

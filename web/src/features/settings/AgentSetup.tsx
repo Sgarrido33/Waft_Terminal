@@ -55,7 +55,7 @@ export function AgentSetupRow(props: {
   };
   const version = () => {
     const { version, reason } = props.connector ?? {};
-    // The connector keeps the version it saw when Warp_Alt started.
+    // The connector keeps the version it saw when Waft started.
     return reason?.code === "version_unsupported" && view().state !== "tooOld"
       ? undefined
       : version;
@@ -154,13 +154,13 @@ export function AgentSetupRow(props: {
                     Check Codex setup
                   </summary>
                   <p class="mt-1">
-                    In hooks.json, Warp_Alt uses TERAX_CLI to run hook codex for
+                    In hooks.json, Waft uses WAFT_CLI to run hook codex for
                     SessionStart, UserPromptSubmit, PermissionRequest and Stop.
                     Leave commands you don’t trust disabled.
                   </p>
                   <Show when={setup.current()?.coordination}>
                     <p class="mt-1">
-                      Enter /mcp in Codex and look for agent_start under terax.
+                      Enter /mcp in Codex and look for agent_start under waft.
                     </p>
                   </Show>
                 </details>

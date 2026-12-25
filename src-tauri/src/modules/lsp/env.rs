@@ -44,7 +44,7 @@ pub fn resolve_binary(command: &str) -> Option<PathBuf> {
     resolve(command, Duration::MAX)
 }
 
-/// Also finds what was installed since Warp_Alt opened.
+/// Also finds what was installed since Waft opened.
 pub fn resolve_new_binary(command: &str) -> Option<PathBuf> {
     resolve(command, AGAIN)
 }
@@ -71,7 +71,7 @@ fn find(command: &str) -> Option<PathBuf> {
 
 /// Adds the folders only an interactive shell knows, unless that was done less
 /// than `fresh` ago. Only its PATH is taken: other variables of an interactive
-/// shell, such as keys, are not for programs that Warp_Alt starts.
+/// shell, such as keys, are not for programs that Waft starts.
 fn look_further(fresh: Duration) {
     static LAST: Mutex<Option<Instant>> = Mutex::new(None);
     let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
@@ -185,7 +185,7 @@ fn capture(
     use std::sync::mpsc;
 
     // The files a shell reads may print, before the list and after it.
-    const MARK: &str = "__TERAX_ENV__";
+    const MARK: &str = "__WAFT_ENV__";
     let mut cmd = Command::new(shell);
     cmd.args(flags)
         .arg(format!(
@@ -207,7 +207,7 @@ fn capture(
     let (tx, rx) = mpsc::channel();
     let shell = Arc::clone(&child);
     std::thread::Builder::new()
-        .name("terax-lsp-env-capture".into())
+        .name("waft-lsp-env-capture".into())
         .spawn(move || {
             // Something started by those files can hold the pipe open, so the
             // second mark ends the list and not the end of the output.
@@ -284,7 +284,7 @@ mod tests {
     fn resolve_binary_rejects_empty_and_missing() {
         assert!(resolve_binary("").is_none());
         assert!(resolve_binary("   ").is_none());
-        assert!(resolve_binary("terax-definitely-not-a-real-binary").is_none());
+        assert!(resolve_binary("waft-definitely-not-a-real-binary").is_none());
     }
 
     #[cfg(unix)]

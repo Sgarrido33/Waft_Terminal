@@ -17,8 +17,7 @@ const ZLOGIN_SCRIPT: &str = include_str!("scripts/zlogin.zsh");
 const ZSHRC_SCRIPT: &str = include_str!("scripts/zshrc.zsh");
 #[cfg(windows)]
 const FISH_INIT_SCRIPT: &str = include_str!("scripts/init.fish");
-const FISH_REINSTALL_PROMPT: &str =
-    "functions -q __terax_install_prompt; and __terax_install_prompt";
+const FISH_REINSTALL_PROMPT: &str = "functions -q __waft_install_prompt; and __waft_install_prompt";
 
 #[cfg(windows)]
 fn bashrc_script() -> &'static str {
@@ -72,7 +71,7 @@ pub fn build_command(
 /// Temporary until Claude accepts our direct Kitty probe. Remove this
 /// opt-in to retire the shim. Never set Claude variables on the PTY itself.
 pub(super) fn direct_images(cmd: &mut CommandBuilder, native: bool) {
-    cmd.env_remove("TERAX_DIRECT_IMAGES");
+    cmd.env_remove("WAFT_DIRECT_IMAGES");
     if !native {
         return;
     }
@@ -83,7 +82,7 @@ pub(super) fn direct_images(cmd: &mut CommandBuilder, native: bool) {
         .file_name()
         .and_then(|s| s.to_str())
     {
-        Some("zsh" | "bash" | "bash.exe") => cmd.env("TERAX_DIRECT_IMAGES", "1"),
+        Some("zsh" | "bash" | "bash.exe") => cmd.env("WAFT_DIRECT_IMAGES", "1"),
         #[cfg(unix)]
         Some("fish") => {
             cmd.arg("-C");
@@ -105,10 +104,10 @@ fn only_native_integrated_shells_opt_in() {
         ("tmux", true, false),
     ] {
         let mut cmd = CommandBuilder::new(shell);
-        cmd.env("TERAX_DIRECT_IMAGES", "1");
+        cmd.env("WAFT_DIRECT_IMAGES", "1");
         cmd.env("CLAUDE_CODE_FORCE_TERMINAL_IMAGES", "0");
         direct_images(&mut cmd, native);
-        assert_eq!(cmd.get_env("TERAX_DIRECT_IMAGES").is_some(), enabled);
+        assert_eq!(cmd.get_env("WAFT_DIRECT_IMAGES").is_some(), enabled);
         assert_eq!(
             cmd.get_env("CLAUDE_CODE_FORCE_TERMINAL_IMAGES"),
             Some(std::ffi::OsStr::new("0"))
@@ -125,10 +124,10 @@ pub fn launched_shell(cmd: &mut CommandBuilder) -> String {
         .unwrap_or_default();
     if program.eq_ignore_ascii_case("wsl.exe") {
         let shell = cmd
-            .get_env("TERAX_WSL_LOGIN_SHELL")
+            .get_env("WAFT_WSL_LOGIN_SHELL")
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_default();
-        cmd.env_remove("TERAX_WSL_LOGIN_SHELL");
+        cmd.env_remove("WAFT_WSL_LOGIN_SHELL");
         shell
     } else {
         program
@@ -148,9 +147,9 @@ mod launched_shell_tests {
             "/usr/bin/unknown",
         ] {
             let mut cmd = CommandBuilder::new("wsl.exe");
-            cmd.env("TERAX_WSL_LOGIN_SHELL", shell);
+            cmd.env("WAFT_WSL_LOGIN_SHELL", shell);
             assert_eq!(launched_shell(&mut cmd), shell);
-            assert!(cmd.get_env("TERAX_WSL_LOGIN_SHELL").is_none());
+            assert!(cmd.get_env("WAFT_WSL_LOGIN_SHELL").is_none());
         }
         let mut direct = CommandBuilder::new("powershell.exe");
         assert_eq!(launched_shell(&mut direct), "powershell.exe");
@@ -195,7 +194,7 @@ pub fn detect_shell_name() -> String {
 pub struct ShellInfo {
     pub name: String,
     pub path: String,
-    /// True when Warp_Alt injects OSC 7/133 integration for this shell (cwd
+    /// True when Waft injects OSC 7/133 integration for this shell (cwd
     /// tracking, command blocks, agent detection). Others spawn bare.
     pub integrated: bool,
 }
@@ -241,7 +240,7 @@ pub(super) fn agent_command(
         [binary, action, id]
             if ((binary == "claude" && action == "--resume")
                 || (binary == "codex" && action == "resume"))
-                && terax_orchestrator::valid_thread_id(id) =>
+                && waft_orchestrator::valid_thread_id(id) =>
         {
             binary
         }
@@ -250,7 +249,7 @@ pub(super) fn agent_command(
                 && remote == "--remote"
                 && url == "unix://"
                 && action == "resume"
-                && terax_orchestrator::valid_thread_id(id) =>
+                && waft_orchestrator::valid_thread_id(id) =>
         {
             binary
         }
@@ -288,7 +287,7 @@ fn resume_images(cmd: &mut CommandBuilder, binary: &str, native: bool) {
             "SSH_CONNECTION",
             "SSH_TTY",
             "SSH_CLIENT",
-            "TERAX_MANAGED_WORKER",
+            "WAFT_MANAGED_WORKER",
         ]
         .iter()
         .all(|key| cmd.get_env(*key).is_none_or(|value| value.is_empty()))
@@ -305,12 +304,12 @@ fn apply_common(
 ) {
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
-    cmd.env("TERAX_TERMINAL", "1");
+    cmd.env("WAFT_TERMINAL", "1");
     if blocks {
-        cmd.env("TERAX_BLOCKS", "1");
+        cmd.env("WAFT_BLOCKS", "1");
     } else {
         // A nested terminal can inherit its parent's block-mode setting.
-        cmd.env_remove("TERAX_BLOCKS");
+        cmd.env_remove("WAFT_BLOCKS");
     }
     let appimage_overrides = workspace::appimage_env_overrides();
     let clean_path = match appimage_overrides.iter().find(|(key, _)| *key == "PATH") {
@@ -328,11 +327,11 @@ fn apply_common(
         }
     }
     if let Some(control) = control {
-        cmd.env("TERAX_CONTROL_ADDR", &control.address);
-        cmd.env("TERAX_CONTROL_TOKEN", &control.token);
-        cmd.env("TERAX_PANE_ID", control.pane_id.to_string());
+        cmd.env("WAFT_CONTROL_ADDR", &control.address);
+        cmd.env("WAFT_CONTROL_TOKEN", &control.token);
+        cmd.env("WAFT_PANE_ID", control.pane_id.to_string());
         if let Some(path) = &control.cli_path {
-            cmd.env("TERAX_CLI", path);
+            cmd.env("WAFT_CLI", path);
         }
         if let Some(bin_dir) = &control.cli_bin_dir {
             let paths = std::iter::once(bin_dir.clone()).chain(
@@ -486,12 +485,12 @@ mod unix {
         Ok(cmd)
     }
 
-    /// What the child zsh gets as `TERAX_USER_ZDOTDIR`.
+    /// What the child zsh gets as `WAFT_USER_ZDOTDIR`.
     #[derive(Debug, PartialEq, Eq)]
     enum UserZdotdir {
         /// The inherited `ZDOTDIR` is the user's own.
         Set(String),
-        /// This app was started from a zsh that Warp_Alt integrated: `ZDOTDIR` is
+        /// This app was started from a zsh that Waft integrated: `ZDOTDIR` is
         /// the integration directory and the inherited variable still names
         /// the user's.
         Keep,
@@ -512,14 +511,14 @@ mod unix {
             Shell::Zsh => {
                 match prepare_zdotdir() {
                     Ok(zdotdir) => {
-                        // Guard against Warp_Alt-in-Warp_Alt :)
+                        // Guard against Waft-in-Waft :)
                         match user_zdotdir_for(std::env::var("ZDOTDIR").ok().as_deref(), &zdotdir) {
                             UserZdotdir::Set(user) => {
-                                cmd.env("TERAX_USER_ZDOTDIR", user);
+                                cmd.env("WAFT_USER_ZDOTDIR", user);
                             }
                             UserZdotdir::Keep => {}
                             UserZdotdir::Clear => {
-                                cmd.env_remove("TERAX_USER_ZDOTDIR");
+                                cmd.env_remove("WAFT_USER_ZDOTDIR");
                             }
                         }
                         cmd.env("ZDOTDIR", &zdotdir);
@@ -570,7 +569,7 @@ mod unix {
 
     fn integration_root() -> Result<PathBuf, String> {
         let home = dirs::home_dir().ok_or_else(|| "could not resolve home dir".to_string())?;
-        let root = home.join(".cache").join("terax").join("shell-integration");
+        let root = home.join(".cache").join("waft").join("shell-integration");
         fs::create_dir_all(&root).map_err(|e| format!("create {}: {e}", root.display()))?;
         Ok(root)
     }
@@ -597,7 +596,7 @@ mod unix {
         let home = dirs::home_dir().ok_or_else(|| "could not resolve home dir".to_string())?;
         let dir = home.join(".config").join("fish").join("conf.d");
         fs::create_dir_all(&dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
-        write_if_changed(&dir.join("terax.fish"), FISH_INIT)?;
+        write_if_changed(&dir.join("waft.fish"), FISH_INIT)?;
         Ok(())
     }
 
@@ -609,7 +608,7 @@ mod unix {
         }
         // Atomic replace: a parallel shell startup must never source a half-written file.
         let mut tmp: OsString = path.as_os_str().to_owned();
-        tmp.push(".__terax_tmp__");
+        tmp.push(".__waft_tmp__");
         let tmp = PathBuf::from(tmp);
         fs::write(&tmp, content).map_err(|e| format!("write {}: {e}", tmp.display()))?;
         fs::rename(&tmp, path).map_err(|e| {
@@ -657,16 +656,16 @@ mod unix {
         }
 
         #[test]
-        fn the_users_zdotdir_survives_a_terax_started_from_an_integrated_zsh() {
-            let integration = Path::new("/cache/terax/shell-integration/zsh");
+        fn the_users_zdotdir_survives_a_waft_started_from_an_integrated_zsh() {
+            let integration = Path::new("/cache/waft/shell-integration/zsh");
             assert_eq!(
                 user_zdotdir_for(Some("/home/me/.config/zsh"), integration),
                 UserZdotdir::Set("/home/me/.config/zsh".into())
             );
-            // Launched by a command in another Warp_Alt terminal: keep the
-            // TERAX_USER_ZDOTDIR it inherited.
+            // Launched by a command in another Waft terminal: keep the
+            // WAFT_USER_ZDOTDIR it inherited.
             assert_eq!(
-                user_zdotdir_for(Some("/cache/terax/shell-integration/zsh"), integration),
+                user_zdotdir_for(Some("/cache/waft/shell-integration/zsh"), integration),
                 UserZdotdir::Keep
             );
             assert_eq!(user_zdotdir_for(None, integration), UserZdotdir::Clear);
@@ -676,7 +675,7 @@ mod unix {
         #[test]
         fn zsh_starts_from_the_integration_dir_and_forgets_a_stale_user_zdotdir() {
             let mut cmd = CommandBuilder::new("/bin/zsh");
-            cmd.env("TERAX_USER_ZDOTDIR", "/left/over/from/a/parent/terminal");
+            cmd.env("WAFT_USER_ZDOTDIR", "/left/over/from/a/parent/terminal");
             apply_shell_init(&mut cmd, &Shell::Zsh, "/bin/zsh");
             let zdotdir = cmd.get_env("ZDOTDIR").expect("ZDOTDIR is set");
             assert!(Path::new(zdotdir).ends_with("shell-integration/zsh"));
@@ -684,11 +683,11 @@ mod unix {
             match std::env::var("ZDOTDIR") {
                 Ok(user) if !user.is_empty() && Path::new(&user) != Path::new(zdotdir) => {
                     assert_eq!(
-                        cmd.get_env("TERAX_USER_ZDOTDIR"),
+                        cmd.get_env("WAFT_USER_ZDOTDIR"),
                         Some(std::ffi::OsStr::new(&user))
                     );
                 }
-                _ => assert_eq!(cmd.get_env("TERAX_USER_ZDOTDIR"), None),
+                _ => assert_eq!(cmd.get_env("WAFT_USER_ZDOTDIR"), None),
             }
             for file in [".zshenv", ".zprofile", ".zshrc", ".zlogin"] {
                 assert!(Path::new(zdotdir).join(file).is_file(), "{file}");
@@ -806,7 +805,7 @@ mod windows {
                     // Windows PowerShell cannot start in a folder with
                     // brackets in its name. The profile goes there.
                     if let Some(cwd) = cmd.get_cwd().cloned() {
-                        cmd.env("TERAX_START", cwd);
+                        cmd.env("WAFT_START", cwd);
                     }
                     cmd.arg("-NoLogo");
                     cmd.arg("-NoExit");
@@ -898,15 +897,15 @@ mod windows {
             integration,
         );
         let mut cmd = CommandBuilder::new("wsl.exe");
-        cmd.env("TERAX_WSL_LOGIN_SHELL", &shell_path);
+        cmd.env("WAFT_WSL_LOGIN_SHELL", &shell_path);
         for arg in &spec.args {
             cmd.arg(arg);
         }
         cmd.env("TERM", "xterm-256color");
         cmd.env("COLORTERM", "truecolor");
-        cmd.env("TERAX_TERMINAL", "1");
+        cmd.env("WAFT_TERMINAL", "1");
         // wsl.exe passes on only the variables that WSLENV names. Agent hooks
-        // look for TERAX_TERMINAL, and agents choose their colors by COLORTERM.
+        // look for WAFT_TERMINAL, and agents choose their colors by COLORTERM.
         cmd.env(
             "WSLENV",
             super::wslenv(std::env::var("WSLENV").ok().as_deref()),
@@ -940,7 +939,7 @@ mod windows {
             ) => {
                 args.push("env".to_string());
                 if let Some(user_zdotdir) = user_zdotdir {
-                    args.push(format!("TERAX_USER_ZDOTDIR={user_zdotdir}"));
+                    args.push(format!("WAFT_USER_ZDOTDIR={user_zdotdir}"));
                 }
                 args.push(format!("ZDOTDIR={zdotdir}"));
                 args.push(shell_path.to_string());
@@ -954,7 +953,7 @@ mod windows {
             }
             (ShellKind::Fish, WslShellIntegration::Fish) => {
                 args.push("env".to_string());
-                args.push("TERAX_TERMINAL=1".to_string());
+                args.push("WAFT_TERMINAL=1".to_string());
                 args.push("fish_features=no-mark-prompt".to_string());
                 args.push(shell_path.to_string());
                 args.push("-i".to_string());
@@ -990,7 +989,7 @@ mod windows {
     fn prepare_wsl_integration_dir(distro: &str, shell: &str) -> Result<(String, PathBuf), String> {
         let home = crate::modules::workspace::wsl_home(distro.to_string())?;
         let linux_dir = format!(
-            "{}/.cache/terax/shell-integration/{shell}",
+            "{}/.cache/waft/shell-integration/{shell}",
             home.trim_end_matches('/')
         );
         let unc_dir = crate::modules::workspace::wsl_path_to_unc(distro, &linux_dir);
@@ -1037,7 +1036,7 @@ mod windows {
         let linux_dir = format!("{}/.config/fish/conf.d", home.trim_end_matches('/'));
         let unc_dir = crate::modules::workspace::wsl_path_to_unc(distro, &linux_dir);
         fs::create_dir_all(&unc_dir).map_err(|e| format!("create {}: {e}", unc_dir.display()))?;
-        let unc_file = unc_dir.join("terax.fish");
+        let unc_file = unc_dir.join("waft.fish");
         let content = normalize_script(super::fish_init_script());
         write_if_changed(&unc_file, &content)?;
         Ok(())
@@ -1045,7 +1044,7 @@ mod windows {
 
     fn integration_root() -> Result<PathBuf, String> {
         let home = dirs::home_dir().ok_or_else(|| "could not resolve home dir".to_string())?;
-        let root = home.join(".cache").join("terax").join("shell-integration");
+        let root = home.join(".cache").join("waft").join("shell-integration");
         fs::create_dir_all(&root).map_err(|e| format!("create {}: {e}", root.display()))?;
         Ok(root)
     }
@@ -1140,7 +1139,7 @@ mod windows {
             }
         }
         let mut tmp: OsString = path.as_os_str().to_owned();
-        tmp.push(".__terax_tmp__");
+        tmp.push(".__waft_tmp__");
         let tmp = PathBuf::from(tmp);
         fs::write(&tmp, content).map_err(|e| format!("write {}: {e}", tmp.display()))?;
         fs::rename(&tmp, path).map_err(|e| {
@@ -1161,7 +1160,7 @@ mod windows {
                 "/usr/bin/zsh",
                 ShellKind::Zsh,
                 WslShellIntegration::Zsh {
-                    zdotdir: "/home/vinicios/.cache/terax/shell-integration/zsh".into(),
+                    zdotdir: "/home/vinicios/.cache/waft/shell-integration/zsh".into(),
                     user_zdotdir: None,
                 },
             );
@@ -1174,7 +1173,7 @@ mod windows {
                     "/home/vinicios/repo".to_string(),
                     "--exec".to_string(),
                     "env".to_string(),
-                    "ZDOTDIR=/home/vinicios/.cache/terax/shell-integration/zsh".to_string(),
+                    "ZDOTDIR=/home/vinicios/.cache/waft/shell-integration/zsh".to_string(),
                     "/usr/bin/zsh".to_string(),
                     "-l".to_string(),
                 ]
@@ -1189,7 +1188,7 @@ mod windows {
                 "/usr/bin/zsh",
                 ShellKind::Zsh,
                 WslShellIntegration::Zsh {
-                    zdotdir: "/home/vinicios/.cache/terax/shell-integration/zsh".into(),
+                    zdotdir: "/home/vinicios/.cache/waft/shell-integration/zsh".into(),
                     user_zdotdir: Some("/home/vinicios/.config/zsh".into()),
                 },
             );
@@ -1202,8 +1201,8 @@ mod windows {
                     "/home/vinicios/repo".to_string(),
                     "--exec".to_string(),
                     "env".to_string(),
-                    "TERAX_USER_ZDOTDIR=/home/vinicios/.config/zsh".to_string(),
-                    "ZDOTDIR=/home/vinicios/.cache/terax/shell-integration/zsh".to_string(),
+                    "WAFT_USER_ZDOTDIR=/home/vinicios/.config/zsh".to_string(),
+                    "ZDOTDIR=/home/vinicios/.cache/waft/shell-integration/zsh".to_string(),
                     "/usr/bin/zsh".to_string(),
                     "-l".to_string(),
                 ]
@@ -1241,7 +1240,7 @@ mod windows {
                 "/bin/bash",
                 ShellKind::Bash,
                 WslShellIntegration::Bash {
-                    rcfile: "/home/vinicios/.cache/terax/shell-integration/bash/bashrc".into(),
+                    rcfile: "/home/vinicios/.cache/waft/shell-integration/bash/bashrc".into(),
                 },
             );
             assert_eq!(
@@ -1254,7 +1253,7 @@ mod windows {
                     "--exec".to_string(),
                     "/bin/bash".to_string(),
                     "--rcfile".to_string(),
-                    "/home/vinicios/.cache/terax/shell-integration/bash/bashrc".to_string(),
+                    "/home/vinicios/.cache/waft/shell-integration/bash/bashrc".to_string(),
                     "-i".to_string(),
                 ]
             );
@@ -1278,7 +1277,7 @@ mod windows {
                     "/home/vinicios/repo".to_string(),
                     "--exec".to_string(),
                     "env".to_string(),
-                    "TERAX_TERMINAL=1".to_string(),
+                    "WAFT_TERMINAL=1".to_string(),
                     "fish_features=no-mark-prompt".to_string(),
                     "/usr/bin/fish".to_string(),
                     "-i".to_string(),
@@ -1320,7 +1319,7 @@ fn wslenv(existing: Option<&str>) -> String {
         .split(':')
         .filter(|name| !name.is_empty())
         .collect();
-    for name in ["TERAX_TERMINAL", "COLORTERM"] {
+    for name in ["WAFT_TERMINAL", "COLORTERM"] {
         if !names.iter().any(|n| n.split('/').next() == Some(name)) {
             names.push(name);
         }
@@ -1397,10 +1396,10 @@ mod tests {
 
     #[test]
     fn wslenv_passes_the_terminal_on_and_keeps_the_users_names() {
-        assert_eq!(wslenv(None), "TERAX_TERMINAL:COLORTERM");
+        assert_eq!(wslenv(None), "WAFT_TERMINAL:COLORTERM");
         assert_eq!(
             wslenv(Some("GOPATH/p:COLORTERM/u:")),
-            "GOPATH/p:COLORTERM/u:TERAX_TERMINAL"
+            "GOPATH/p:COLORTERM/u:WAFT_TERMINAL"
         );
     }
 
@@ -1451,22 +1450,22 @@ mod tests {
 
         assert_eq!(command.get_env("TERM"), Some(OsStr::new("xterm-256color")));
         assert_eq!(command.get_env("COLORTERM"), Some(OsStr::new("truecolor")));
-        assert_eq!(command.get_env("TERAX_TERMINAL"), Some(OsStr::new("1")));
-        assert_eq!(command.get_env("TERAX_BLOCKS"), None);
-        assert_eq!(command.get_env("TERAX_CONTROL_ADDR"), None);
-        assert_eq!(command.get_env("TERAX_CONTROL_TOKEN"), None);
-        assert_eq!(command.get_env("TERAX_PANE_ID"), None);
+        assert_eq!(command.get_env("WAFT_TERMINAL"), Some(OsStr::new("1")));
+        assert_eq!(command.get_env("WAFT_BLOCKS"), None);
+        assert_eq!(command.get_env("WAFT_CONTROL_ADDR"), None);
+        assert_eq!(command.get_env("WAFT_CONTROL_TOKEN"), None);
+        assert_eq!(command.get_env("WAFT_PANE_ID"), None);
     }
 
     #[test]
     fn block_mode_follows_the_pane_even_if_the_parent_enabled_it() {
         let mut command = CommandBuilder::new("shell");
-        command.env("TERAX_BLOCKS", "1");
+        command.env("WAFT_BLOCKS", "1");
         apply_common(&mut command, None, false, None);
-        assert_eq!(command.get_env("TERAX_BLOCKS"), None);
+        assert_eq!(command.get_env("WAFT_BLOCKS"), None);
 
         apply_common(&mut command, None, true, None);
-        assert_eq!(command.get_env("TERAX_BLOCKS"), Some(OsStr::new("1")));
+        assert_eq!(command.get_env("WAFT_BLOCKS"), Some(OsStr::new("1")));
     }
 
     #[test]
@@ -1476,23 +1475,23 @@ mod tests {
             address: "127.0.0.1:1234".into(),
             token: "secret".into(),
             pane_id: 42,
-            cli_path: Some("/app/terax-cli".into()),
+            cli_path: Some("/app/waft-cli".into()),
             cli_bin_dir: Some(std::path::PathBuf::from("/app/bin")),
         };
         apply_common(&mut command, None, false, Some(&control));
 
         assert_eq!(
-            command.get_env("TERAX_CONTROL_ADDR"),
+            command.get_env("WAFT_CONTROL_ADDR"),
             Some(OsStr::new("127.0.0.1:1234"))
         );
         assert_eq!(
-            command.get_env("TERAX_CONTROL_TOKEN"),
+            command.get_env("WAFT_CONTROL_TOKEN"),
             Some(OsStr::new("secret"))
         );
-        assert_eq!(command.get_env("TERAX_PANE_ID"), Some(OsStr::new("42")));
+        assert_eq!(command.get_env("WAFT_PANE_ID"), Some(OsStr::new("42")));
         assert_eq!(
-            command.get_env("TERAX_CLI"),
-            Some(OsStr::new("/app/terax-cli"))
+            command.get_env("WAFT_CLI"),
+            Some(OsStr::new("/app/waft-cli"))
         );
         assert_eq!(
             command
@@ -1512,21 +1511,21 @@ mod tests {
             ("claude", true, Some("STY"), None),
             ("claude", true, Some("SSH_CONNECTION"), None),
             ("claude", true, Some("ZELLIJ"), None),
-            ("claude", true, Some("TERAX_MANAGED_WORKER"), None),
+            ("claude", true, Some("WAFT_MANAGED_WORKER"), None),
             ("claude", true, Some(switch), Some("0")),
         ] {
             let mut command = CommandBuilder::new(binary);
             command.env_clear();
-            command.env("TERAX_PANE_ID", "73");
-            command.env("TERAX_CONTROL_TOKEN", "hook");
+            command.env("WAFT_PANE_ID", "73");
+            command.env("WAFT_CONTROL_TOKEN", "hook");
             if let Some(key) = blocker {
                 command.env(key, "0");
             }
             super::resume_images(&mut command, binary, native);
             assert_eq!(command.get_env(switch), expected.map(OsStr::new));
-            assert_eq!(command.get_env("TERAX_PANE_ID"), Some(OsStr::new("73")));
+            assert_eq!(command.get_env("WAFT_PANE_ID"), Some(OsStr::new("73")));
             assert_eq!(
-                command.get_env("TERAX_CONTROL_TOKEN"),
+                command.get_env("WAFT_CONTROL_TOKEN"),
                 Some(OsStr::new("hook"))
             );
         }

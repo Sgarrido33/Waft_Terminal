@@ -306,7 +306,7 @@ export function ShortcutsSection() {
         <AlertDialog
           title="Reset all shortcuts?"
           returnFocus={resetTrigger}
-          description="Every shortcut you changed goes back to what Warp_Alt came with. This cannot be undone."
+          description="Every shortcut you changed goes back to what Waft came with. This cannot be undone."
           onDismiss={() => setResetOpen(false)}
         >
           <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

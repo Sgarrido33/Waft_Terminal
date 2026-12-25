@@ -196,15 +196,15 @@ fn stale_pid_launcher_directories_are_removed() {
 fn launcher_exposes_the_public_command() {
     let temp = tempfile::tempdir().expect("temp directory");
     let cli = temp.path().join(if cfg!(windows) {
-        "terax-cli.exe"
+        "waft-cli.exe"
     } else {
-        "terax-cli"
+        "waft-cli"
     });
     std::fs::write(&cli, b"cli").expect("write fake CLI");
     let descriptor = temp.path().join("control.json");
 
     let bin_dir = prepare_cli_launcher(&descriptor, &cli).expect("prepare launcher");
-    let launcher = bin_dir.join(if cfg!(windows) { "terax.exe" } else { "terax" });
+    let launcher = bin_dir.join(if cfg!(windows) { "waft.exe" } else { "waft" });
     assert_eq!(std::fs::read(&launcher).expect("read launcher"), b"cli");
 
     remove_launcher_dir(&bin_dir);
@@ -237,8 +237,8 @@ mod hook_end_to_end {
     use serde_json::json;
     use std::ffi::OsString;
     use std::sync::Arc;
-    use terax_cli::hook::{run, HookEnvironment};
-    use terax_control_protocol::hook::{HookDecision, HookKind};
+    use waft_cli::hook::{run, HookEnvironment};
+    use waft_control_protocol::hook::{HookDecision, HookKind};
 
     const TOKEN: &str = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
 
@@ -322,7 +322,7 @@ mod hook_end_to_end {
             token: TOKEN.into(),
             method: METHOD_HOOK.into(),
             params: json!({}),
-            caller: terax_control_protocol::CallerContext { pane_id: Some(3) },
+            caller: waft_control_protocol::CallerContext { pane_id: Some(3) },
         };
         assert!(authenticate(&request, &server.state, server.host.as_ref()).is_err());
     }
@@ -336,7 +336,7 @@ mod hook_end_to_end {
             token: server.token.clone(),
             method: METHOD_HOOK.into(),
             params: json!({}),
-            caller: terax_control_protocol::CallerContext { pane_id: Some(3) },
+            caller: waft_control_protocol::CallerContext { pane_id: Some(3) },
         };
         request.caller.pane_id = Some(4);
         assert!(authenticate(&request, &server.state, server.host.as_ref()).is_err());
@@ -389,7 +389,7 @@ mod hook_end_to_end {
             token: server.token.clone(),
             method: METHOD_OPEN.into(),
             params: json!({}),
-            caller: terax_control_protocol::CallerContext { pane_id: Some(3) },
+            caller: waft_control_protocol::CallerContext { pane_id: Some(3) },
         };
         for method in [
             METHOD_OPEN,
@@ -423,7 +423,7 @@ mod hook_end_to_end {
                 token: env.token.clone(),
                 method: METHOD_PING.into(),
                 params: json!({}),
-                caller: terax_control_protocol::CallerContext { pane_id: Some(3) },
+                caller: waft_control_protocol::CallerContext { pane_id: Some(3) },
             };
             let (began_tx, began_rx) = mpsc::channel();
             let (done_tx, done_rx) = mpsc::channel();
@@ -456,7 +456,7 @@ mod hook_end_to_end {
             token: server.token.clone(),
             method: METHOD_HOOK.into(),
             params: json!({"agent":"claude", "event":"PermissionRequest", "payload":{}, "wait_secs":1}),
-            caller: terax_control_protocol::CallerContext { pane_id: Some(3) },
+            caller: waft_control_protocol::CallerContext { pane_id: Some(3) },
         };
         let pty = authenticate(&request, &server.state, server.host.as_ref())
             .unwrap()
@@ -635,9 +635,9 @@ fn moving_builds_refreshes_the_stable_bridge_and_per_instance_launcher() {
     install_bridge_from(&stable, &new).unwrap();
     prepare_cli_launcher(&descriptor, &new).unwrap();
     std::fs::remove_file(old).unwrap();
-    assert_eq!(std::fs::read(stable.join("terax")).unwrap(), b"new CLI");
+    assert_eq!(std::fs::read(stable.join("waft")).unwrap(), b"new CLI");
     assert_eq!(
-        std::fs::read(bin.join(if cfg!(windows) { "terax.exe" } else { "terax" })).unwrap(),
+        std::fs::read(bin.join(if cfg!(windows) { "waft.exe" } else { "waft" })).unwrap(),
         b"new CLI"
     );
 }
@@ -650,7 +650,7 @@ fn stable_bridge_does_not_replace_a_foreign_link() {
     let foreign = home.path().join("foreign");
     std::fs::write(&source, b"ours").unwrap();
     std::fs::write(&foreign, b"foreign").unwrap();
-    std::os::unix::fs::symlink(&foreign, home.path().join("terax")).unwrap();
+    std::os::unix::fs::symlink(&foreign, home.path().join("waft")).unwrap();
     assert!(install_bridge_from(home.path(), &source).is_err());
     assert_eq!(std::fs::read(foreign).unwrap(), b"foreign");
 }
@@ -660,7 +660,7 @@ fn stable_bridge_does_not_replace_a_foreign_link() {
 fn unix_door_rejects_forged_peer_before_credentials_and_preserves_token_requirement() {
     use crate::modules::agent_events::test_host::FakeHost;
     use std::os::unix::net::UnixStream;
-    use terax_control_protocol::channel::unix::Socket;
+    use waft_control_protocol::channel::unix::Socket;
     let state = ControlState::default();
     assert!(state
         .0
@@ -701,7 +701,7 @@ fn unix_door_rejects_forged_peer_before_credentials_and_preserves_token_requirem
                 "invented".into()
             },
             method: METHOD_HOOK.into(),
-            caller: terax_control_protocol::CallerContext { pane_id: Some(3) },
+            caller: waft_control_protocol::CallerContext { pane_id: Some(3) },
             params: json!({"agent":"claude","event":"Stop","payload":{
                 "session_id":"fixture-session",
                 "process":if valid_ancestor { (unsafe { libc::getppid() }) as u32 } else { std::process::id() }
@@ -738,8 +738,8 @@ mod outlived {
     use std::os::unix::net::UnixListener;
     use std::process::{Child, Command, Stdio};
     use std::sync::Arc;
-    use terax_control_protocol::channel::unix::{process, Socket};
-    use terax_control_protocol::hook::{AgentEvent, HookKind, StatusReport};
+    use waft_control_protocol::channel::unix::{process, Socket};
+    use waft_control_protocol::hook::{AgentEvent, HookKind, StatusReport};
 
     const SESSION: &str = "11111111-2222-4333-a444-555555555555";
     const BRIDGE: &str = "bridge-token";
@@ -942,13 +942,13 @@ s.recv(65536)
         fn peer_identity(
             &self,
             r: &ControlRequest,
-        ) -> std::io::Result<Option<terax_control_protocol::channel::PeerIdentity>> {
+        ) -> std::io::Result<Option<waft_control_protocol::channel::PeerIdentity>> {
             self.0.peer_identity(r)
         }
         fn verify(
             &self,
             r: &ControlRequest,
-        ) -> std::io::Result<Option<terax_control_protocol::channel::PeerIdentity>> {
+        ) -> std::io::Result<Option<waft_control_protocol::channel::PeerIdentity>> {
             self.0.verify(r)
         }
     }
@@ -1023,7 +1023,7 @@ s.recv(65536)
 
 #[test]
 #[cfg(unix)]
-fn shells_get_the_cli_that_outlives_this_terax() {
+fn shells_get_the_cli_that_outlives_this_waft() {
     use std::os::unix::fs::PermissionsExt;
     let dir = tempfile::tempdir().unwrap();
     let source = dir.path().join("bundled");
@@ -1042,9 +1042,9 @@ fn shells_get_the_cli_that_outlives_this_terax() {
     };
     assert!(state.0.runtime.set(runtime).is_ok());
     let cli = || state.shell_env(1).unwrap().cli_path.unwrap();
-    assert!(cli().ends_with("run/77/bin/terax"));
+    assert!(cli().ends_with("run/77/bin/waft"));
     install_bridge_from(&bridge, &source).unwrap();
-    let lasting = bridge.join("terax");
+    let lasting = bridge.join("waft");
     assert_eq!(cli(), lasting.to_string_lossy());
 
     // The same program stays as it is, another one or another mode does not.
@@ -1065,7 +1065,7 @@ fn shells_get_the_cli_that_outlives_this_terax() {
     install_bridge_from(&bridge, &source).unwrap();
     assert_eq!(std::fs::read(&lasting).unwrap(), b"newer");
 
-    // Only addresses of a Warp_Alt that is gone are swept.
+    // Only addresses of a Waft that is gone are swept.
     let own = bridge.join(format!("{}.json", std::process::id()));
     let gone = bridge.join(format!("{}.json", i32::MAX));
     let kept = bridge.join("claude.receipt");

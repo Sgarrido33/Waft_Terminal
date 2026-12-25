@@ -32,7 +32,7 @@ import { MIN, NORMAL, settle } from "./section";
 import "./commits.css";
 
 const LIMIT = 40;
-const CLOSED = "terax.git.commits-closed";
+const CLOSED = "waft.git.commits-closed";
 const [closed, setClosed] = createSignal(
   globalThis.localStorage?.getItem(CLOSED) === "1",
 );
@@ -40,7 +40,7 @@ function fold(next = !closed()) {
   setClosed(next);
   localStorage.setItem(CLOSED, next ? "1" : "0");
 }
-const HEIGHT = "terax.git.commits-height";
+const HEIGHT = "waft.git.commits-height";
 const [height, setHeight] = createSignal(
   Number(globalThis.localStorage?.getItem(HEIGHT)) || NORMAL,
 );

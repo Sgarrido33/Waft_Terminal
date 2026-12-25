@@ -1,17 +1,17 @@
-//! Closing the window while something runs puts Warp_Alt away instead of ending
+//! Closing the window while something runs puts Waft away instead of ending
 //! it. The same process goes on, so nothing in the terminals notices.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{AppHandle, Manager, Webview, WebviewWindow};
 use tauri_plugin_notification::NotificationExt;
-use terax_state::settings_store::SettingsStore;
+use waft_state::settings_store::SettingsStore;
 
 use super::{fs, workspace_state};
 
 /// The page asks what would be lost, then quits.
 #[cfg(windows)]
-const QUIT_EVENT: &str = "terax:quit";
+const QUIT_EVENT: &str = "waft:quit";
 
 /// False when nothing runs, or the person chose that closing quits.
 #[tauri::command]
@@ -83,11 +83,11 @@ fn say(app: &AppHandle) {
     let shown = app
         .notification()
         .builder()
-        .title("Warp_Alt is still running")
-        .body("What runs in your terminals goes on. Open or quit Warp_Alt with its icon next to the clock.")
+        .title("Waft is still running")
+        .body("What runs in your terminals goes on. Open or quit Waft with its icon next to the clock.")
         .show();
     if let Err(error) = shown {
-        log::warn!("Could not say that Warp_Alt goes on: {error}");
+        log::warn!("Could not say that Waft goes on: {error}");
     }
 }
 
@@ -107,10 +107,10 @@ mod tray {
         if let Some(tray) = app.tray_by_id(ID) {
             return tray.set_visible(true);
         }
-        let open = MenuItem::with_id(app, OPEN, "Open Warp_Alt", true, None::<&str>)?;
+        let open = MenuItem::with_id(app, OPEN, "Open Waft", true, None::<&str>)?;
         let quit = MenuItem::with_id(app, QUIT, "Quit", true, None::<&str>)?;
         let mut tray = TrayIconBuilder::with_id(ID)
-            .tooltip("Warp_Alt is still running")
+            .tooltip("Waft is still running")
             .menu(&Menu::with_items(app, &[&open, &quit])?)
             .show_menu_on_left_click(false)
             .on_menu_event(|app, event| match event.id().as_ref() {

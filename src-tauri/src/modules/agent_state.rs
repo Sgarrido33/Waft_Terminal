@@ -5,14 +5,14 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use serde::Deserialize;
 use specta::Type;
 use tauri::{AppHandle, Manager, Webview};
-use terax_control_protocol::hook::AgentEvent;
-use terax_state::agents::policy::{
+use tokio::sync::watch;
+use waft_control_protocol::hook::AgentEvent;
+use waft_state::agents::policy::{
     AgentSource, NotificationEffect, NotificationFocus, NotificationSettings,
 };
-use terax_state::agents::reducer::{AgentState, ModelEvent, SignalKind};
-use terax_state::agents::{Update, WindowAgents};
-use terax_state::Change;
-use tokio::sync::watch;
+use waft_state::agents::reducer::{AgentState, ModelEvent, SignalKind};
+use waft_state::agents::{Update, WindowAgents};
+use waft_state::Change;
 
 use super::{agent_notification, state_stream::StateStream, workspace_state::PaneSession};
 
@@ -189,7 +189,7 @@ enum PaneUpdate<'a> {
 pub(super) fn open_agents(
     app: &AppHandle,
 ) -> (
-    Vec<(u32, terax_state::agents::reducer::Agent, Option<String>)>,
+    Vec<(u32, waft_state::agents::reducer::Agent, Option<String>)>,
     bool,
 ) {
     let service = app.state::<AgentService>();
@@ -229,7 +229,7 @@ fn pane_session(
 ) -> Option<(u32, PaneSession)> {
     match (before, after) {
         (Some((leaf, _)), None) if closed => Some((leaf, PaneSession::Interrupted)),
-        // Warp_Alt ends every shell when it quits. That is not the person leaving.
+        // Waft ends every shell when it quits. That is not the person leaving.
         (Some(_), None) if quitting => None,
         (Some((leaf, _)), None) => Some((leaf, PaneSession::Left)),
         (_, Some((leaf, Some(key)))) if !closed => Some((leaf, PaneSession::Running(key))),

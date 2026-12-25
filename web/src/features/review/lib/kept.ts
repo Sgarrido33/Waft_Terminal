@@ -1,8 +1,8 @@
 import { fileKey, type ReviewFile } from "./files";
 import type { ReviewComment } from "./comments";
 
-const VIEWED = "terax.review.viewed";
-const COMMENTS = "terax.review.comments";
+const VIEWED = "waft.review.viewed";
+const COMMENTS = "waft.review.comments";
 const MAX_VIEWED = 2_000;
 
 function read<T>(key: string, fallback: T): T {
@@ -62,7 +62,7 @@ export function keepComments(root: string, comments: readonly ReviewComment[]) {
   );
 }
 
-const SPACING = "terax.review.spacing";
+const SPACING = "waft.review.spacing";
 /** Changes in spacing are shown unless someone turned them off. */
 export const readSpacing = () => read(SPACING, true);
 export const keepSpacing = (on: boolean) => write(SPACING, on);

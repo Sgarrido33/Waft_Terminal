@@ -34,7 +34,7 @@ $dir = Join-Path $env:APPDATA $Identifier
 foreach ($shell in $shells) {
   $name = $shell.Name; $to = if ($name -eq 'bash') { '>$CHECK' } else { '>$env:CHECK' }
   Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-  @{ welcome = 'seen'; terminalShell = $shell.Path } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
+  @{ welcome = 'seen'; terminalShell = $shell.Path } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'waft-settings.json')
   $app = Start-Process $Exe -PassThru -WorkingDirectory "$work/start"
   try {
     if (!(Until 40 { (Window) -ne [IntPtr]::Zero })) { throw 'no window' }

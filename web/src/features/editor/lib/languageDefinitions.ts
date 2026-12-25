@@ -472,8 +472,8 @@ export const LANGUAGES: LanguageDefinition[] = [
       ),
   },
   {
-    name: "Warp_Alt Theme",
-    extensions: ["terax-theme"],
+    name: "Waft Theme",
+    extensions: ["waft-theme"],
     loader: async () => {
       const [{ json }, { colorSwatches }] = await Promise.all([
         import("@codemirror/lang-json"),

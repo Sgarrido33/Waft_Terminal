@@ -8,8 +8,8 @@ use std::sync::atomic::{AtomicUsize, Ordering::AcqRel, Ordering::Acquire};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use tauri::{AppHandle, Manager};
-use terax_state::explorer::{self as model, Explorer, GitCode};
-use terax_state::{Change, Entities};
+use waft_state::explorer::{self as model, Explorer, GitCode};
+use waft_state::{Change, Entities};
 
 use super::fs::watch::{prepare_dirs, FsWatchState};
 use super::fs::{self, to_canon};
@@ -287,7 +287,7 @@ pub(crate) fn update_git(
     repo_id: &str,
     repo_root: &str,
     workspace: &WorkspaceEnv,
-    files: &BTreeMap<String, terax_state::scm::ScmFile>,
+    files: &BTreeMap<String, waft_state::scm::ScmFile>,
 ) {
     let state = app.state::<ExplorerState>();
     let roots = lock(&state.registry)

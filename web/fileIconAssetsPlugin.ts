@@ -10,7 +10,7 @@ import {
 } from "./src/core/file-icons/fileIcons.ts";
 import { folderNames } from "./src/core/file-icons/folderIcons.ts";
 
-const virtualId = "virtual:terax-file-icon-assets";
+const virtualId = "virtual:waft-file-icon-assets";
 const sourcePath = createRequire(import.meta.url).resolve(
   "@iconify-json/catppuccin/icons.json",
 );
@@ -99,7 +99,7 @@ export function fileIconAssetsPlugin(): Plugin {
   `;
 
   return {
-    name: "terax-file-icon-assets",
+    name: "waft-file-icon-assets",
     resolveId(id) {
       if (id === virtualId) return resolvedId;
     },

@@ -201,7 +201,7 @@ function ToastItem(props: ToastItemProps) {
 
   return (
     <li
-      class="terax-toast"
+      class="waft-toast"
       tabindex={0}
       data-mounted={String(mounted())}
       data-closing={String(props.closing)}
@@ -244,17 +244,17 @@ function ToastItem(props: ToastItemProps) {
       onPointerCancel={endSwipe}
       onLostPointerCapture={endSwipe}
     >
-      <div class="terax-toast-body" ref={body}>
+      <div class="waft-toast-body" ref={body}>
         <Show when={icon()}>
-          {(node) => <span class="terax-toast-icon">{node()}</span>}
+          {(node) => <span class="waft-toast-icon">{node()}</span>}
         </Show>
-        <div class="terax-toast-copy">
-          <div class="terax-toast-title">
+        <div class="waft-toast-copy">
+          <div class="waft-toast-title">
             {renderContent(props.notification.title)}
           </div>
           <Show when={props.notification.description}>
             {(description) => (
-              <div class="terax-toast-description">
+              <div class="waft-toast-description">
                 {renderContent(description())}
               </div>
             )}
@@ -325,7 +325,7 @@ export default function ToastStack(props: ToasterProps) {
     <ol
       ref={list}
       tabindex={-1}
-      class={["terax-toaster", "toaster group", props.class]}
+      class={["waft-toaster", "toaster group", props.class]}
       data-y={position().split("-")[0]}
       data-x={position().split("-")[1]}
       data-theme={theme.resolvedMode}

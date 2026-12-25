@@ -5,7 +5,7 @@ use crate::modules::state_stream::StateStream;
 mod identity;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use identity::Identity;
-use terax_control_protocol::{channel::Channel, ControlRequest, ControlResponse};
+use waft_control_protocol::{channel::Channel, ControlRequest, ControlResponse};
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -68,7 +68,7 @@ fn unavailable() -> OrchError {
 fn pending() -> OrchError {
     error(
         Code::CallerUnknown,
-        "The person was asked in Warp_Alt. Continue with other work and try again after they answer.",
+        "The person was asked in Waft. Continue with other work and try again after they answer.",
     )
 }
 #[cfg(any(target_os = "macos", target_os = "linux"))]
@@ -460,7 +460,7 @@ pub(crate) fn hook(
         }
         Some(ControlResponse::success(
             r.id.clone(),
-            serde_json::json!(terax_control_protocol::hook::HookResult {
+            serde_json::json!(waft_control_protocol::hook::HookResult {
                 accepted: true,
                 ..Default::default()
             }),

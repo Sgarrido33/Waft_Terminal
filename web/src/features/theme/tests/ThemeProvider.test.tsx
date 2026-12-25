@@ -70,8 +70,8 @@ function mount(mainWindow = false) {
 }
 
 it("hydrates both topic snapshots and keeps hover previews out of persistent settings", async () => {
-  localStorage.setItem("terax-ui-theme-shadow", "dark");
-  localStorage.setItem("terax-ui-theme-id-shadow", "kanagawa");
+  localStorage.setItem("waft-ui-theme-shadow", "dark");
+  localStorage.setItem("waft-ui-theme-id-shadow", "kanagawa");
   const { theme, setPrefs, setThemes, view } = mount();
   expect(view.container.textContent).toBe("dark kanagawa");
   expect(ipc.useTopic.mock.calls).toEqual([["settings"], ["themes:custom"]]);
@@ -91,13 +91,13 @@ it("hydrates both topic snapshots and keeps hover previews out of persistent set
   theme.previewThemeId("nord");
   flush();
   expect(theme.activeTheme.id).toBe("nord");
-  expect(localStorage.getItem("terax-ui-theme-id-shadow")).toBe("custom-one");
+  expect(localStorage.getItem("waft-ui-theme-id-shadow")).toBe("custom-one");
   expect(ipc.invoke).not.toHaveBeenCalled();
   theme.previewThemeId(null);
   flush();
   expect(root.style.getPropertyValue("--primary")).toBe("#fab123");
   await theme.setMode("system");
-  await theme.setThemeId("terax-default");
+  await theme.setThemeId("waft-default");
   expect(ipc.invoke.mock.calls).toEqual([
     [
       "settings_update",
@@ -106,15 +106,15 @@ it("hydrates both topic snapshots and keeps hover previews out of persistent set
     ],
     [
       "settings_update",
-      { patch: { themeId: "terax-default" }, durable: null },
+      { patch: { themeId: "waft-default" }, durable: null },
       undefined,
     ],
   ]);
-  setPrefs({ theme: "system", themeId: "terax-default", windowVibrancy: true });
+  setPrefs({ theme: "system", themeId: "waft-default", windowVibrancy: true });
   flush();
   media.dispatchEvent(Object.assign(new Event("change"), { matches: true }));
   flush();
-  expect(view.container.textContent).toBe("dark terax-default");
+  expect(view.container.textContent).toBe("dark waft-default");
   expect(root.style.colorScheme).toBe("dark");
   expect(root.style.getPropertyValue("--primary")).toBe("");
   expect(root.style.getPropertyValue("--terminal-background")).toBe("");
@@ -146,12 +146,12 @@ it("preserves a newer preview when a previous selection finishes saving", async 
 it("updates the native main-window backdrop after hydration and on preview", () => {
   const { setPrefs, theme } = mount(true);
   expect(ipc.applyVibrancy).not.toHaveBeenCalled();
-  setPrefs({ theme: "dark", themeId: "terax-default", windowVibrancy: true });
+  setPrefs({ theme: "dark", themeId: "waft-default", windowVibrancy: true });
   flush();
   expect(ipc.applyVibrancy).toHaveBeenLastCalledWith(
     true,
     true,
-    "terax-default",
+    "waft-default",
   );
   theme.previewThemeId("kanagawa");
   flush();
@@ -189,18 +189,18 @@ it("releases background URLs and discards stale IndexedDB reads when the image c
   flush();
   await vi.waitFor(() =>
     expect(
-      document.querySelector<HTMLElement>(".terax-bg-surface")?.style.opacity,
+      document.querySelector<HTMLElement>(".waft-bg-surface")?.style.opacity,
     ).toBe("0.25"),
   );
   finish(new Blob(["old"], { type: "image/gif" }));
   await Promise.resolve();
   expect(createObjectURL).toHaveBeenCalledTimes(1);
   expect(
-    document.querySelector<HTMLElement>(".terax-bg-surface")?.style.filter,
+    document.querySelector<HTMLElement>(".waft-bg-surface")?.style.filter,
   ).toBe("blur(5px)");
   view.unmount();
   expect(revokeObjectURL).toHaveBeenCalledWith("blob:test-current");
-  expect(document.querySelector(".terax-bg-surface")).toBeNull();
+  expect(document.querySelector(".waft-bg-surface")).toBeNull();
 });
 
 it("reuses a frozen frame while inactive and releases both image URLs on removal", async () => {
@@ -223,7 +223,7 @@ it("reuses a frozen frame while inactive and releases both image URLs on removal
   });
   flush();
   const background = () =>
-    document.querySelector<HTMLElement>(".terax-bg-surface")?.style
+    document.querySelector<HTMLElement>(".waft-bg-surface")?.style
       .backgroundImage;
   await vi.waitFor(() => expect(background()).toContain("blob:animated"));
   window.dispatchEvent(new Event("blur"));
@@ -251,14 +251,14 @@ it("renders the same pre-paint script in both windows", () => {
       "utf8",
     ).match(/<script>[\s\S]*?<\/script>/)?.[0];
   const main = prepaint("index.html");
-  expect(main).toContain("terax-ui-theme-shadow");
+  expect(main).toContain("waft-ui-theme-shadow");
   expect(main).toContain("style.colorScheme = resolved");
   expect(prepaint("settings.html")).toBe(main);
 });
 
 it("keeps the committed theme visible until the settings stream catches up and reverts a failed save", async () => {
   const { theme, setPrefs } = mount();
-  setPrefs({ themeId: "terax-default" });
+  setPrefs({ themeId: "waft-default" });
   flush();
   theme.previewThemeId("nord");
   flush();

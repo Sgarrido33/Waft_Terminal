@@ -1,5 +1,5 @@
 //! `remoteControlAtStartup` in Claude's own settings: every new session can be
-//! continued from the phone. Warp_Alt adds no server of its own for that.
+//! continued from the phone. Waft adds no server of its own for that.
 use super::*;
 
 const KEY: &[&str] = &["remoteControlAtStartup"];

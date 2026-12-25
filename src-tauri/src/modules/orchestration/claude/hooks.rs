@@ -1,7 +1,7 @@
 use super::*;
 use crate::modules::agent_events::{peer_closed, write_held};
-use terax_control_protocol::channel::Channel;
-use terax_control_protocol::hook::{
+use waft_control_protocol::channel::Channel;
+use waft_control_protocol::hook::{
     decision_output, AgentName, HookDecision, DEFAULT_DECISION_SECS,
 };
 
@@ -169,7 +169,7 @@ pub(super) fn drain(core: &mut Core, dir: &Path, id: &str) -> Result<()> {
             }
             if !core.state.received_final(id, event) {
                 let r = ControlRequest {
-                    protocol: terax_control_protocol::PROTOCOL_VERSION,
+                    protocol: waft_control_protocol::PROTOCOL_VERSION,
                     id: event.into(),
                     token: token.into(),
                     caller: Default::default(),
@@ -227,7 +227,7 @@ fn observe(core: &mut Core, r: &ControlRequest, replay: bool) -> Result<Reply> {
         }
         apply(core, Input::WorkerBlocked {
             agent: id.into(),
-            error: error(Code::AgentUnavailable, "Warp_Alt could not verify the launch in time. The task was withheld. Check Claude Code before retrying."),
+            error: error(Code::AgentUnavailable, "Waft could not verify the launch in time. The task was withheld. Check Claude Code before retrying."),
         })?;
         return Ok(Reply::Output(json!({})));
     }
@@ -347,7 +347,7 @@ fn observe(core: &mut Core, r: &ControlRequest, replay: bool) -> Result<Reply> {
         "UserPromptSubmit" => {
             if let Some((mid, text)) = p["prompt"]
                 .as_str()
-                .and_then(|s| s.strip_prefix("[Warp_Alt "))
+                .and_then(|s| s.strip_prefix("[Waft "))
                 .and_then(|s| s.split_once("] "))
             {
                 if core.state.paste_matches(id, mid, text) {
@@ -481,7 +481,7 @@ fn observe(core: &mut Core, r: &ControlRequest, replay: bool) -> Result<Reply> {
                             sent?;
                             return Ok(Reply::Output(json!({
                                 "decision": "block",
-                                "reason": format!("[Warp_Alt {message}] {text}"),
+                                "reason": format!("[Waft {message}] {text}"),
                             })));
                         }
                     }

@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::{AppHandle, Manager, Webview};
-use terax_state::palette::history::{HistorySnapshot, HistoryStore, LegacyHistory};
-use terax_state::palette::{
+use waft_state::palette::history::{HistorySnapshot, HistoryStore, LegacyHistory};
+use waft_state::palette::{
     PaletteContentHit, PaletteFileHit, PalettePlan, PaletteQuery, PaletteRows, PaletteSources,
 };
 
@@ -51,7 +51,7 @@ pub(crate) fn history_store(app: &AppHandle) -> Result<Arc<HistoryStore>, String
         .path()
         .app_data_dir()
         .map_err(|e| e.to_string())?
-        .join("terax-palette.json");
+        .join("waft-palette.json");
     let loaded = Arc::new(HistoryStore::open(path).map_err(|e| e.to_string())?);
     *store = Some(loaded.clone());
     Ok(loaded)

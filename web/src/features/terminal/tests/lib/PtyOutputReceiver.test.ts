@@ -190,7 +190,7 @@ describe("PTY output delivery", () => {
     expect(status).toHaveBeenLastCalledWith("failed");
     expect(receiver.hasFailed).toBe(true);
     expect(log).toHaveBeenCalledExactlyOnceWith(
-      "[terax] PTY output delivery paused:",
+      "[waft] PTY output delivery paused:",
       error,
     );
   });

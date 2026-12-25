@@ -1,4 +1,4 @@
-declare module "virtual:terax-editor-language-catalog" {
+declare module "virtual:waft-editor-language-catalog" {
   const catalogue: readonly {
     name: string;
     extensions: readonly string[];

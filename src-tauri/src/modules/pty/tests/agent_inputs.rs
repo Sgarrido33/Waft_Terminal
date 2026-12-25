@@ -3,7 +3,7 @@ use std::sync::mpsc as std_mpsc;
 
 #[test]
 fn codex_native_done_never_requests_managed_review_even_on_late_registration() {
-    use terax_state::agents::{managed::ManagedRegistration, reducer::ModelEvent, WindowAgents};
+    use waft_state::agents::{managed::ManagedRegistration, reducer::ModelEvent, WindowAgents};
     for late in [true, false] {
         let mut model = WindowAgents::default();
         model.open(1, Some(7), Some(3));
@@ -88,9 +88,9 @@ fn pty_reader_supplies_agent_inputs_before_session_close() {
             shell.arg(concat!(
                 r"printf '\033]133;C;codex\007\033]0;shell title\007\033[?2004h",
                 r"\033]0;Check cache\007\033]2;Check cache\007",
-                r"\033]777;notify;Warp_Alt;codex;attention\007",
-                r"\033]777;notify;Warp_Alt;codex;working\007",
-                r"\033]777;notify;Warp_Alt;codex;finished\007",
+                r"\033]777;notify;Waft;codex;attention\007",
+                r"\033]777;notify;Waft;codex;working\007",
+                r"\033]777;notify;Waft;codex;finished\007",
                 r"\033]133;D;0\007'",
             ));
             Ok(shell)

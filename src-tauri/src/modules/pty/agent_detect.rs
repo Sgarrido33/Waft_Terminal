@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use memchr::memchr2;
-use terax_control_protocol::hook::clean_text;
+use waft_control_protocol::hook::clean_text;
 
 #[path = "agent_title.rs"]
 mod title;
@@ -143,9 +143,9 @@ const PACKAGE_RUNS: &[&str] = &["exec", "x", "dlx"];
 /// The options of `ssh` that take a value. `mosh` shares the ones it has.
 const SSH_VALUES: &str = "BbcDEeFIiJLlmOoPpQRSWw";
 
-// OSC 777 marker older agent hooks emit. Legacy 3-field `notify;Warp_Alt;<event>`
-// (Claude) or 4-field `notify;Warp_Alt;<agent>;<event>` (Codex/Gemini/Pi).
-const TERAX_MARKER: &[u8] = b"notify;Warp_Alt;";
+// OSC 777 marker older agent hooks emit. Legacy 3-field `notify;Waft;<event>`
+// (Claude) or 4-field `notify;Waft;<agent>;<event>` (Codex/Gemini/Pi).
+const WAFT_MARKER: &[u8] = b"notify;Waft;";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum State {
@@ -778,7 +778,7 @@ impl AgentDetector {
     }
 
     fn handle_osc777<F: FnMut(Signal)>(&mut self, pt: &[u8], emit: &mut F) {
-        if let Some(tail) = pt.strip_prefix(TERAX_MARKER) {
+        if let Some(tail) = pt.strip_prefix(WAFT_MARKER) {
             // PTY output is untrusted: only self-arm for known agents.
             let (agent, event) = match tail.iter().position(|&c| c == b';') {
                 Some(i) => {
@@ -1086,7 +1086,7 @@ fn resume_key(cmd: &[u8]) -> Option<String> {
         return None;
     }
     let id = args.next()?;
-    if !terax_orchestrator::valid_thread_id(id) || args.next().is_some() {
+    if !waft_orchestrator::valid_thread_id(id) || args.next().is_some() {
         return None;
     }
     Some(format!("{provider}:{id}"))

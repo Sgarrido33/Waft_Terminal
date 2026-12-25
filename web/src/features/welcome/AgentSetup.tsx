@@ -85,7 +85,7 @@ export function AgentList(props: { of: Agents }) {
               class="transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
             />
           </CollapsibleTrigger>
-          <CollapsibleContent class="terax-collapsible-content">
+          <CollapsibleContent class="waft-collapsible-content">
             <div class="flex flex-col gap-5 px-4 pt-1 pb-4">
               <For each={open()}>
                 {({ agent, setup }) => (
@@ -233,7 +233,7 @@ function Agent(props: {
           </Match>
         </Switch>
       </div>
-      <CollapsibleContent class="terax-collapsible-content">
+      <CollapsibleContent class="waft-collapsible-content">
         <div class="pr-4 pb-4 pl-16">
           <Show when={props.row.command}>
             {(command) => (

@@ -1,4 +1,4 @@
-.terax-toaster {
+.waft-toaster {
   position: fixed;
   z-index: 999999999;
   width: 356px;
@@ -14,28 +14,28 @@
   --toast-lift: -1;
 }
 
-.terax-toaster[data-x="left"] {
+.waft-toaster[data-x="left"] {
   left: var(--toast-edge);
 }
 
-.terax-toaster[data-x="right"] {
+.waft-toaster[data-x="right"] {
   right: var(--toast-edge);
 }
 
-.terax-toaster[data-x="center"] {
+.waft-toaster[data-x="center"] {
   left: calc(50% - 178px);
 }
 
-.terax-toaster[data-y="top"] {
+.waft-toaster[data-y="top"] {
   top: var(--toast-edge);
   --toast-lift: 1;
 }
 
-.terax-toaster[data-y="bottom"] {
+.waft-toaster[data-y="bottom"] {
   bottom: var(--toast-edge);
 }
 
-.terax-toast {
+.waft-toast {
   position: absolute;
   inset-inline: 0;
   z-index: var(--toast-order);
@@ -55,47 +55,47 @@
   transition: transform 400ms, opacity 400ms, height 400ms, box-shadow 200ms;
 }
 
-.terax-toaster[data-y="top"] .terax-toast {
+.waft-toaster[data-y="top"] .waft-toast {
   top: 0;
 }
 
-.terax-toaster[data-y="bottom"] .terax-toast {
+.waft-toaster[data-y="bottom"] .waft-toast {
   bottom: 0;
 }
 
-.terax-toast:focus-visible {
+.waft-toast:focus-visible {
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%), 0 0 0 2px rgb(0 0 0 / 20%);
 }
 
-.terax-toast[data-mounted="false"],
-.terax-toast[data-closing="true"] {
+.waft-toast[data-mounted="false"],
+.waft-toast[data-closing="true"] {
   --toast-slide: calc(var(--toast-lift) * (var(--toast-offset) - 100%));
   opacity: 0;
 }
 
-.terax-toast[data-closing="true"] {
+.waft-toast[data-closing="true"] {
   transition-duration: 200ms;
 }
 
-.terax-toast[data-closing="true"],
-.terax-toast[data-visible="false"] {
+.waft-toast[data-closing="true"],
+.waft-toast[data-visible="false"] {
   pointer-events: none;
 }
 
-.terax-toast[data-visible="false"] {
+.waft-toast[data-visible="false"] {
   opacity: 0;
 }
 
-.terax-toast[data-covered="true"] {
+.waft-toast[data-covered="true"] {
   height: var(--toast-front-height);
 }
 
-.terax-toast[data-dragging="true"] {
+.waft-toast[data-dragging="true"] {
   transition: none;
   user-select: none;
 }
 
-.terax-toast-body {
+.waft-toast-body {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -103,26 +103,26 @@
   transition: opacity 400ms;
 }
 
-.terax-toast[data-covered="true"] .terax-toast-body {
+.waft-toast[data-covered="true"] .waft-toast-body {
   opacity: 0;
 }
 
-.terax-toast[data-expanded="true"]::after {
+.waft-toast[data-expanded="true"]::after {
   position: absolute;
   inset-inline: 0;
   height: 15px;
   content: "";
 }
 
-.terax-toaster[data-y="top"] .terax-toast::after {
+.waft-toaster[data-y="top"] .waft-toast::after {
   top: 100%;
 }
 
-.terax-toaster[data-y="bottom"] .terax-toast::after {
+.waft-toaster[data-y="bottom"] .waft-toast::after {
   bottom: 100%;
 }
 
-.terax-toast-icon {
+.waft-toast-icon {
   position: relative;
   display: flex;
   align-items: center;
@@ -133,15 +133,15 @@
   margin-inline: -3px 4px;
 }
 
-.terax-toast-icon > * {
+.waft-toast-icon > * {
   flex-shrink: 0;
 }
 
-.terax-toast-icon svg {
+.waft-toast-icon svg {
   margin-inline-start: -1px;
 }
 
-.terax-toast-copy {
+.waft-toast-copy {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -149,22 +149,22 @@
   min-width: 0;
 }
 
-.terax-toast-title {
+.waft-toast-title {
   font-weight: 500;
   line-height: 1.5;
 }
 
-.terax-toast-description {
+.waft-toast-description {
   color: #3f3f3f;
   font-weight: 400;
   line-height: 1.4;
 }
 
-.terax-toaster[data-theme="dark"] .terax-toast-description {
+.waft-toaster[data-theme="dark"] .waft-toast-description {
   color: hsl(0 0% 91%);
 }
 
-.terax-toast [data-toast-button] {
+.waft-toast [data-toast-button] {
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -182,21 +182,21 @@
   transition: opacity 400ms, box-shadow 200ms;
 }
 
-.terax-toast [data-toast-button]:focus-visible {
+.waft-toast [data-toast-button]:focus-visible {
   box-shadow: 0 0 0 2px rgb(0 0 0 / 40%);
 }
 
-.terax-toast [data-toast-button="cancel"] {
+.waft-toast [data-toast-button="cancel"] {
   color: var(--normal-text);
   background: rgb(0 0 0 / 8%);
 }
 
-.terax-toaster[data-theme="dark"] [data-toast-button="cancel"] {
+.waft-toaster[data-theme="dark"] [data-toast-button="cancel"] {
   background: rgb(255 255 255 / 30%);
 }
 
 @media (max-width: 600px) {
-  .terax-toaster[data-x] {
+  .waft-toaster[data-x] {
     left: var(--toast-edge);
     right: var(--toast-edge);
     width: auto;
@@ -205,8 +205,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .terax-toast,
-  .terax-toast-body {
+  .waft-toast,
+  .waft-toast-body {
     transition: none;
   }
 }

@@ -82,7 +82,7 @@ export default function Welcome(props: {
         ? agents.title()
         : step() === 1
           ? "What you can do"
-          : "Welcome to Warp_Alt";
+          : "Welcome to Waft";
   return (
     <Show when={!closed()}>
       <Dialog
@@ -164,7 +164,7 @@ export default function Welcome(props: {
               />
             </Match>
             <Match when={step() === 3}>
-              <Button onClick={answer}>Open Warp_Alt</Button>
+              <Button onClick={answer}>Open Waft</Button>
             </Match>
           </Switch>
         </div>

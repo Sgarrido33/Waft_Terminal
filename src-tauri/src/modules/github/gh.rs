@@ -138,11 +138,11 @@ pub fn strings<const N: usize>(args: [&str; N]) -> Vec<String> {
 pub fn parse(answer: &Answer) -> Result<Value> {
     if answer.cut {
         return Err(GithubProblem::failed(
-            "GitHub sent more than Warp_Alt can show.",
+            "GitHub sent more than Waft can show.",
         ));
     }
     serde_json::from_slice(&answer.bytes)
-        .map_err(|_| GithubProblem::failed("GitHub sent an answer Warp_Alt cannot read."))
+        .map_err(|_| GithubProblem::failed("GitHub sent an answer Waft cannot read."))
 }
 
 /// The value for `--repo`.

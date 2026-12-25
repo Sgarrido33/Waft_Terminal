@@ -1,6 +1,6 @@
 import type { Tab_Serialize } from "@/core/commands";
 import type { MenuAction } from "@/ui/menu-items";
-import catalogue from "virtual:terax-editor-language-catalog";
+import catalogue from "virtual:waft-editor-language-catalog";
 
 export const ALL_LANGUAGES = [...catalogue]
   .sort((a, b) => a.name.localeCompare(b.name))

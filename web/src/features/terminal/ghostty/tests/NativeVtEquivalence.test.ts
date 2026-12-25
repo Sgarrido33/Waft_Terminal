@@ -3,7 +3,7 @@ import { URL as FileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   COLS,
@@ -18,7 +18,7 @@ import { NativeTerminalModel } from "../core/NativeTerminalModel";
 import { NativeFrameReceiver } from "../core/nativeFrame";
 import { AdaptedGhosttyTerminalModel } from "../AdaptedGhosttyTerminalModel";
 
-const native = process.env.TERAX_VT_SPIKE_BIN;
+const native = process.env.WAFT_VT_SPIKE_BIN;
 const editors = ["vim", "nvim"].map(
   (name) =>
     [
@@ -28,7 +28,7 @@ const editors = ["vim", "nvim"].map(
         ...["start", "exit"].map((phase) =>
           readFileSync(
             new FileURL(
-              `../../../../../../src-tauri/crates/terax-vt/src/tests/fixtures/${name}-${phase}.vt`,
+              `../../../../../../src-tauri/crates/waft-vt/src/tests/fixtures/${name}-${phase}.vt`,
               import.meta.url,
             ),
           ),
@@ -94,7 +94,7 @@ describe.skipIf(!native).each(["ghostty-vt.wasm", "ghostty-vt-scalar.wasm"])(
 );
 
 function compareWith(artifact: string) {
-  let ghostty: TeraxGhostty;
+  let ghostty: WaftGhostty;
   beforeAll(async () => {
     const bytes = await readFile(
       new FileURL(
@@ -102,11 +102,11 @@ function compareWith(artifact: string) {
         import.meta.url,
       ),
     );
-    ghostty = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+    ghostty = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
   });
 
   it.each(fixtures)("%s produces equivalent GPU frames", (name, ticks) => {
-    if (!native) throw new Error("Set TERAX_VT_SPIKE_BIN to the built example");
+    if (!native) throw new Error("Set WAFT_VT_SPIKE_BIN to the built example");
     const editor = name === "vim" || name === "nvim";
     const cols = editor ? 40 : COLS;
     const rows = editor ? 8 : ROWS;

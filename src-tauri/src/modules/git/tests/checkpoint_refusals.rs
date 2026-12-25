@@ -15,7 +15,7 @@ fn capture(root: &Path, paths: &[&str]) -> Checkout {
         .unwrap()
         .file_name()
         .to_string_lossy()
-        .starts_with("terax-snapshot-")));
+        .starts_with("waft-snapshot-")));
     Checkout {
         refs: git_in(root, &["show-ref", "--head"]),
         index: fs::read(dir.join("index")).unwrap(),

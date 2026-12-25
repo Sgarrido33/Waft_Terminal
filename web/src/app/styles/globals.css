@@ -231,7 +231,7 @@
  * gutter is horizontal and anything cast downward would be clipped anyway
  * (the resizable view clips content at the panel box). Separation
  * comes from the border plus the frame/pane tone step. */
-.terax-pane {
+.waft-pane {
   border-radius: var(--pane-radius);
   border: 1px solid var(--border);
   background: var(--background);
@@ -260,7 +260,7 @@ html[data-vibrancy="on"] {
 html[data-chrome="borderless"] {
   --window-radius: 12px;
 }
-html[data-chrome="borderless"] .terax-bg-surface {
+html[data-chrome="borderless"] .waft-bg-surface {
   border-radius: var(--window-radius);
 }
 /* Window drag (macOS WebKit): while `data-live-resize` is set (see
@@ -402,28 +402,28 @@ html *::-webkit-scrollbar {
   display: none;
 }
 
-.terax-code-editor .cm-scroller {
+.waft-code-editor .cm-scroller {
   margin-right: -4px;
   scrollbar-width: thin !important;
   scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent)
     transparent !important;
 }
-.terax-code-editor .cm-scroller::-webkit-scrollbar {
+.waft-code-editor .cm-scroller::-webkit-scrollbar {
   width: 7px !important;
   height: 7px !important;
   display: block !important;
 }
-.terax-code-editor .cm-scroller::-webkit-scrollbar-track,
-.terax-code-editor .cm-scroller::-webkit-scrollbar-corner {
+.waft-code-editor .cm-scroller::-webkit-scrollbar-track,
+.waft-code-editor .cm-scroller::-webkit-scrollbar-corner {
   background: transparent;
 }
-.terax-code-editor .cm-scroller::-webkit-scrollbar-thumb {
+.waft-code-editor .cm-scroller::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
   background: color-mix(in srgb, var(--foreground) 18%, transparent);
   background-clip: padding-box;
 }
-.terax-code-editor .cm-scroller::-webkit-scrollbar-thumb:hover {
+.waft-code-editor .cm-scroller::-webkit-scrollbar-thumb:hover {
   background-color: color-mix(
     in srgb,
     var(--foreground) 30%,
@@ -440,7 +440,7 @@ html *::-webkit-scrollbar {
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes terax-collapsible-down {
+@keyframes waft-collapsible-down {
   from {
     height: 0;
     opacity: 0;
@@ -451,7 +451,7 @@ html *::-webkit-scrollbar {
   }
 }
 
-@keyframes terax-collapsible-up {
+@keyframes waft-collapsible-up {
   from {
     height: var(--radix-collapsible-content-height);
     opacity: 1;
@@ -462,20 +462,20 @@ html *::-webkit-scrollbar {
   }
 }
 
-.terax-collapsible-content {
+.waft-collapsible-content {
   overflow: hidden;
 }
-.terax-collapsible-content[data-state="open"] {
-  animation: terax-collapsible-down var(--dur-base) var(--ease-soft);
+.waft-collapsible-content[data-state="open"] {
+  animation: waft-collapsible-down var(--dur-base) var(--ease-soft);
 }
-.terax-collapsible-content[data-state="closed"] {
-  animation: terax-collapsible-up var(--dur-base) var(--ease-soft);
+.waft-collapsible-content[data-state="closed"] {
+  animation: waft-collapsible-up var(--dur-base) var(--ease-soft);
 }
 
 /* Height auto<->0 reveal without JS measuring: animate the grid track from 0fr
  * to 1fr. The inner child must be the sole grid row with min-height:0. Used by
  * the docked AI input bar and the composer voice-status row. */
-.terax-reveal {
+.waft-reveal {
   display: grid;
   grid-template-rows: 0fr;
   transition:
@@ -483,16 +483,16 @@ html *::-webkit-scrollbar {
     opacity var(--dur-base) var(--ease-premium);
   opacity: 0;
 }
-.terax-reveal[data-state="open"] {
+.waft-reveal[data-state="open"] {
   grid-template-rows: 1fr;
   opacity: 1;
 }
-.terax-reveal > * {
+.waft-reveal > * {
   min-height: 0;
   overflow: hidden;
 }
 
-@keyframes terax-panel-in {
+@keyframes waft-panel-in {
   from {
     opacity: 0;
     transform: translateX(-40px);
@@ -502,11 +502,11 @@ html *::-webkit-scrollbar {
     transform: translateX(0);
   }
 }
-.terax-panel-in {
-  animation: terax-panel-in var(--dur-slow) var(--ease-premium);
+.waft-panel-in {
+  animation: waft-panel-in var(--dur-slow) var(--ease-premium);
 }
 
-@keyframes terax-tab-in {
+@keyframes waft-tab-in {
   from {
     opacity: 0;
     transform: scale(0.86);
@@ -516,26 +516,26 @@ html *::-webkit-scrollbar {
     transform: scale(1);
   }
 }
-.terax-tab-in {
-  animation: terax-tab-in var(--dur-base) var(--ease-premium);
+.waft-tab-in {
+  animation: waft-tab-in var(--dur-base) var(--ease-premium);
 }
 
 /* File icons load lazily; a slot that was blank at mount fades its icon in. */
-@keyframes terax-icon-in {
+@keyframes waft-icon-in {
   from {
     opacity: 0;
   }
 }
-.terax-icon-in {
-  animation: terax-icon-in var(--dur-fast) var(--ease-soft);
+.waft-icon-in {
+  animation: waft-icon-in var(--dur-fast) var(--ease-soft);
 }
 
 /* The icon set is drawn for dark backgrounds. */
-html:not(.dark) .terax-file-icon {
+html:not(.dark) .waft-file-icon {
   filter: brightness(0.58) saturate(1.3);
 }
 
-@keyframes terax-pill-in {
+@keyframes waft-pill-in {
   from {
     opacity: 0;
     transform: translateY(2px) scale(0.96);
@@ -545,13 +545,13 @@ html:not(.dark) .terax-file-icon {
     transform: translateY(0) scale(1);
   }
 }
-.terax-pill-in {
-  animation: terax-pill-in var(--dur-base) var(--ease-premium);
+.waft-pill-in {
+  animation: waft-pill-in var(--dur-base) var(--ease-premium);
 }
 
 /* Text shimmer loop (replaces motion background-position animation). Driven by
  * --shimmer-duration / --shimmer-spread set inline per instance. */
-@keyframes terax-shimmer {
+@keyframes waft-shimmer {
   from {
     background-position: 100% center;
   }
@@ -559,7 +559,7 @@ html:not(.dark) .terax-file-icon {
     background-position: 0% center;
   }
 }
-.terax-shimmer {
+.waft-shimmer {
   background-repeat: no-repeat, padding-box;
   background-size:
     250% 100%,
@@ -576,28 +576,28 @@ html:not(.dark) .terax-file-icon {
       var(--color-muted-foreground)
     );
   /* 40 ticks per sweep (20 fps at the 2s default) rather than 60+ repaints/s. */
-  animation: terax-shimmer var(--shimmer-duration, 2s) steps(40, end) infinite;
+  animation: waft-shimmer var(--shimmer-duration, 2s) steps(40, end) infinite;
 }
 
 /* Recording indicator: a hard on/off blink, two repaints per cycle. */
-@keyframes terax-blink {
+@keyframes waft-blink {
   50% {
     opacity: 0.2;
   }
 }
-.terax-blink {
-  animation: terax-blink 1.2s steps(1, end) infinite;
+.waft-blink {
+  animation: waft-blink 1.2s steps(1, end) infinite;
 }
 
 /* Draws the eye to a pending prompt for a few beats, then settles to a static
  * dot: a waiting approval must not animate for as long as it sits there. */
-@keyframes terax-attention {
+@keyframes waft-attention {
   50% {
     opacity: 0.3;
   }
 }
-.terax-attention-pulse {
-  animation: terax-attention 1.6s steps(8, end) 3;
+.waft-attention-pulse {
+  animation: waft-attention 1.6s steps(8, end) 3;
 }
 
 /* A window that is unfocused, hidden or occluded shows nothing the user is
@@ -617,15 +617,15 @@ html[data-window-inactive] *::after {
     --dur-base: 0.01ms;
     --dur-slow: 0.01ms;
   }
-  .terax-reveal {
+  .waft-reveal {
     transition: none;
   }
-  .terax-shimmer {
+  .waft-shimmer {
     animation: none;
     background-position: 0% center;
   }
-  .terax-blink,
-  .terax-attention-pulse {
+  .waft-blink,
+  .waft-attention-pulse {
     animation: none;
   }
 }

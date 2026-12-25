@@ -35,7 +35,7 @@ it("waits for workspace readiness, routes commands to their caller space, and cl
     setReady(true);
     flush();
     expect(mocks.listen).toHaveBeenCalledWith(
-      "terax:control-request",
+      "waft:control-request",
       expect.any(Function),
     );
     expect(mocks.controlFrontendReady).not.toHaveBeenCalled();

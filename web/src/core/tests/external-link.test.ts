@@ -61,7 +61,7 @@ describe("openExternalUrl", () => {
 
     expect(settled).toHaveBeenCalledExactlyOnceWith(false);
     expect(log).toHaveBeenCalledExactlyOnceWith(
-      "[terax] failed to open external link:",
+      "[waft] failed to open external link:",
       error,
     );
   });

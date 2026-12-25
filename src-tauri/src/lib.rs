@@ -12,7 +12,7 @@ use tauri::{Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 #[cfg(target_os = "macos")]
 use tauri::{PhysicalPosition, WindowEvent};
 use tauri_plugin_window_state::StateFlags;
-use terax_state::settings_store::{self, SettingsStore};
+use waft_state::settings_store::{self, SettingsStore};
 
 #[derive(Default)]
 struct LaunchInbox {
@@ -151,7 +151,7 @@ async fn open_settings_window(app: tauri::AppHandle, tab: Option<String>) -> Res
         if let Some(t) = tab.as_deref().filter(|s| !s.is_empty()) {
             // emit() serializes via JSON — no string-escape footgun, unlike
             // eval() with format!(). Frontend listens via Tauri event API.
-            let _ = window.emit("terax:settings-tab", t);
+            let _ = window.emit("waft:settings-tab", t);
         }
         return Ok(());
     }
@@ -164,10 +164,10 @@ async fn open_settings_window(app: tauri::AppHandle, tab: Option<String>) -> Res
         .resizable(true)
         .visible(false);
 
-    // The owner keeps Settings above Warp_Alt at the normal window level.
+    // The owner keeps Settings above Waft at the normal window level.
     let main = app
         .get_webview_window("main")
-        .ok_or("Warp_Alt window closed")?;
+        .ok_or("Waft window closed")?;
     let builder = builder.parent(&main).map_err(|e| e.to_string())?;
 
     #[cfg(windows)]
@@ -479,7 +479,7 @@ pub fn run() {
     #[cfg(windows)]
     {
         let mut args = std::env::args_os().skip(1);
-        if args.next().as_deref() == Some(std::ffi::OsStr::new("__terax_notify")) {
+        if args.next().as_deref() == Some(std::ffi::OsStr::new("__waft_notify")) {
             if let (Some(agent), Some(event)) = (args.next(), args.next()) {
                 if let (Some(agent), Some(event)) = (agent.to_str(), event.to_str()) {
                     agent::emit_conout_marker(agent, event);
@@ -571,8 +571,8 @@ pub fn run() {
         )
         .plugin(tauri_plugin_opener::init())
         // One async scheme multiplexes every terminal's output; see pty/hub.rs.
-        .register_asynchronous_uri_scheme_protocol("terax-pty", pty::stream_protocol)
-        .register_asynchronous_uri_scheme_protocol("terax-state", modules::state_stream::protocol)
+        .register_asynchronous_uri_scheme_protocol("waft-pty", pty::stream_protocol)
+        .register_asynchronous_uri_scheme_protocol("waft-state", modules::state_stream::protocol)
         .register_asynchronous_uri_scheme_protocol("asset", fs::assets::serve)
         .on_page_load(|webview, payload| {
             if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
@@ -644,7 +644,7 @@ pub fn run() {
                 .start(_app.handle().clone());
             modules::agent_state::initialize(&_app.state::<modules::state_stream::StateStream>());
             if let Err(error) = control::start(_app.handle().clone(), control_for_setup.clone()) {
-                log::warn!("could not start Warp_Alt control server: {error}");
+                log::warn!("could not start Waft control server: {error}");
             }
             modules::awake::start(_app.handle().clone());
             #[cfg(target_os = "macos")]
@@ -797,7 +797,7 @@ pub fn run() {
                             }
                         });
                     }
-                    let _ = app.emit("terax:open-file", target.files);
+                    let _ = app.emit("waft:open-file", target.files);
                 }
                 _ => {}
             }

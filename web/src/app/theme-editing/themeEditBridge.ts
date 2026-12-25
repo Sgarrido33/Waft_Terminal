@@ -10,7 +10,7 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { onSettled } from "solid-js";
 
 const themeIdPattern = /^[a-z0-9][a-z0-9-]{1,63}$/;
-const themeFileNamePattern = /^([a-z0-9][a-z0-9-]{1,63})\.terax-theme$/;
+const themeFileNamePattern = /^([a-z0-9][a-z0-9-]{1,63})\.waft-theme$/;
 
 function themeEditRequest(value: unknown): ThemeEditRequest | undefined {
   if (value === null || typeof value !== "object" || !("action" in value))

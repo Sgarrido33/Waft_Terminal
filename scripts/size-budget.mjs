@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { analyzeDist, traceStartup } from "./dist-graph.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const dist = resolve(process.env.TERAX_SIZE_DIST ?? join(root, "dist"));
+const dist = resolve(process.env.WAFT_SIZE_DIST ?? join(root, "dist"));
 const budgets = JSON.parse(readFileSync(join(root, ".size-limit.json"), "utf8"));
 const windows = analyzeDist(dist);
 const assets = readdirSync(join(dist, "assets")).map((name) => "assets/" + name);

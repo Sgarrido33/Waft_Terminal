@@ -32,7 +32,7 @@ export function Hello() {
   return (
     <div class="wl-intro">
       <Mark />
-      <h2>Welcome to Warp_Alt</h2>
+      <h2>Welcome to Waft</h2>
       <p>The terminal for working with agents</p>
       <div class="wl-looks" role="radiogroup" aria-label="Appearance">
         <For each={LOOKS}>
@@ -66,9 +66,9 @@ export function Hello() {
 const LINKS = [
   [
     "Source code",
-    "Sgarrido33/Warp_Alt",
+    "Sgarrido33/waft_terminal",
     GithubIcon,
-    "https://github.com/Sgarrido33/Warp_Alt",
+    "https://github.com/Sgarrido33/waft_terminal",
   ],
   [
     "Based on Terax",

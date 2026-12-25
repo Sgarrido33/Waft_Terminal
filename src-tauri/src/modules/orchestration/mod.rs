@@ -13,8 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
-use terax_orchestrator::{journal::Journal, OrchErrorCode as Code, *};
-use terax_state::{Change, Entities};
+use waft_orchestrator::{journal::Journal, OrchErrorCode as Code, *};
+use waft_state::{Change, Entities};
 
 #[cfg(unix)]
 fn supported_version(
@@ -233,7 +233,7 @@ impl Runtime {
             .map_err(|e| error(Code::Internal, e.to_string()))?;
         #[cfg(debug_assertions)]
         let fake =
-            (std::env::var("TERAX_ORCH_FAKE").as_deref() == Ok("1")).then(fake::Fake::default);
+            (std::env::var("WAFT_ORCH_FAKE").as_deref() == Ok("1")).then(fake::Fake::default);
         let path = dir.join("orchestration.json");
         #[cfg(debug_assertions)]
         let path = if fake.is_some() {
@@ -467,7 +467,7 @@ pub(super) fn unsaved(app: &AppHandle) -> bool {
     peek(app, |rt| rt.engine.unsaved())
 }
 
-/// None when Warp_Alt cannot tell. The caller must then offer nothing.
+/// None when Waft cannot tell. The caller must then offer nothing.
 pub(super) fn is_worker(app: &AppHandle, key: &str) -> Option<bool> {
     run(app, |rt| {
         Ok(rt.engine.state.worker_sessions().contains(key, now()))
@@ -504,7 +504,7 @@ pub(crate) async fn orch_continue(
     webview: tauri::Webview,
     agent: String,
 ) -> std::result::Result<u32, String> {
-    const GONE: &str = "Warp_Alt cannot find this session any more.";
+    const GONE: &str = "Waft cannot find this session any more.";
     if webview.label() != "main" {
         return Err(GONE.into());
     }

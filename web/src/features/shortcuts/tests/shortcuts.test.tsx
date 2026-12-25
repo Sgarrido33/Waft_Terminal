@@ -36,7 +36,7 @@ it("uses macOS Command defaults and respects the focused terminal collision", ()
     });
     return (
       <div>
-        <span data-terax-terminal-surface="">Terminal</span>
+        <span data-waft-terminal-surface="">Terminal</span>
         <button type="button">Toolbar</button>
       </div>
     );
@@ -135,7 +135,7 @@ it("gates editor, Blocks, pane swapping, and sidebar in their existing contexts"
     tree: { kind: "leaf", id: 1 },
   };
   const target = document.createElement("div");
-  target.setAttribute("data-terax-terminal-surface", "");
+  target.setAttribute("data-waft-terminal-surface", "");
   const event = key(target, { key: "b", metaKey: true });
   const disabled = (id: ShortcutId, activeTab: Tab | null = tab) =>
     shellShortcutDisabled(id, event, {

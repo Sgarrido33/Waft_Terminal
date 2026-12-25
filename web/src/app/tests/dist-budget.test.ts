@@ -183,7 +183,7 @@ describe("built startup graph", () => {
 
   beforeAll(() => {
     // Size Limit must treat the full build path literally, including glob characters.
-    outDir = mkdtempSync(join(tmpdir(), "terax [dist] (équipe)-"));
+    outDir = mkdtempSync(join(tmpdir(), "waft [dist] (équipe)-"));
     // Sourcemaps list every module inside each chunk, so the package check does
     // not depend on how a chunk happens to be named. Built into a temp dir:
     // the real dist/ is untouched.
@@ -202,8 +202,8 @@ describe("built startup graph", () => {
       ],
       {
         cwd: join(root, "web"),
-        // TERAX_BENCH is explicitly off: a shipped build must not contain the app-lab driver.
-        env: { ...process.env, NODE_ENV: "production", TERAX_BENCH: "" },
+        // WAFT_BENCH is explicitly off: a shipped build must not contain the app-lab driver.
+        env: { ...process.env, NODE_ENV: "production", WAFT_BENCH: "" },
         stdio: "pipe",
         timeout: 240_000,
       },
@@ -381,7 +381,7 @@ describe("built startup graph", () => {
       ],
       {
         cwd: root,
-        env: { ...process.env, TERAX_SIZE_DIST: outDir },
+        env: { ...process.env, WAFT_SIZE_DIST: outDir },
         encoding: "utf8",
         stdio: "pipe",
       },
@@ -422,8 +422,8 @@ describe("built startup graph", () => {
   });
 
   it.each([
-    ["missing", "", "TERAX_BENCH_IDENTIFIER"],
-    ["product", "io.github.sgarrido33.warpalt", "TERAX_BENCH_IDENTIFIER"],
+    ["missing", "", "WAFT_BENCH_IDENTIFIER"],
+    ["product", "io.github.sgarrido33.waft", "WAFT_BENCH_IDENTIFIER"],
   ])(
     "refuses an app-lab build with the %s identifier",
     (label, identifier, expected) => {
@@ -446,8 +446,8 @@ describe("built startup graph", () => {
             env: {
               ...process.env,
               NODE_ENV: "production",
-              TERAX_BENCH: "1",
-              TERAX_BENCH_IDENTIFIER: identifier,
+              WAFT_BENCH: "1",
+              WAFT_BENCH_IDENTIFIER: identifier,
             },
             stdio: "pipe",
             timeout: 30_000,
@@ -462,21 +462,21 @@ describe("built startup graph", () => {
     35_000,
   );
 
-  it("contains none of the app-lab benchmark driver (TERAX_BENCH is off)", () => {
+  it("contains none of the app-lab benchmark driver (WAFT_BENCH is off)", () => {
     // The driver (src/bench) and its Tauri commands exist only in builds made with
-    // TERAX_BENCH=1: `__TERAX_BENCH__` is the literal `false` otherwise, so its lazy import, the
+    // WAFT_BENCH=1: `__WAFT_BENCH__` is the literal `false` otherwise, so its lazy import, the
     // chunks behind it and every bench-only string are removed before bundling.
     const markers = [
       "bench_config",
       "bench_window",
       "bench_exit",
-      "__teraxBenchConfig",
+      "__waftBenchConfig",
       // The smoothness probe's seam (src/bench/smoothHooks.ts): product code reports to it
-      // only behind __TERAX_BENCH__, and the lookup itself is gated too.
-      "__teraxSmooth",
-      "terax:bench:",
-      "TERAX_BENCH",
-      "__TERAX_BENCH__",
+      // only behind __WAFT_BENCH__, and the lookup itself is gated too.
+      "__waftSmooth",
+      "waft:bench:",
+      "WAFT_BENCH",
+      "__WAFT_BENCH__",
     ];
     const files = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>

@@ -543,7 +543,7 @@ describe("found sessions", () => {
     const titleMatch = {
       alsoIn: null,
       key: "codex:thread",
-      name: "Read Warp_Alt project guidance",
+      name: "Read Waft project guidance",
       startedAt: 12,
       lastActiveAt: 36,
     };
@@ -625,7 +625,7 @@ describe("found sessions", () => {
     expect(keys(arrange({ ...all, terminals: { 3: first } }))).toEqual(["3"]);
   });
 
-  it("shows a session once, and Warp_Alt wins", () => {
+  it("shows a session once, and Waft wins", () => {
     const found = { "claude:s1": session("claude:s1") };
     const all = from([], { 4: terminal(4, { sessionId: "s1" }) }, { found });
     expect(keys(arrange(all))).toEqual(["4"]);

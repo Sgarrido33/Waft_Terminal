@@ -311,7 +311,7 @@ it("renders the stateless primitives with native attributes, slots and class ove
         <Badge as="a" href="/workspace" variant="outline">
           Details
         </Badge>
-        <Input aria-label="Name" name="name" type="search" value="Warp_Alt" />
+        <Input aria-label="Name" name="name" type="search" value="Waft" />
         <Textarea aria-label="Notes" rows={3} placeholder="Add a note" />
         <Progress aria-label="Progress" value={2} max={4} />
         <ScrollArea viewportProps={{ "aria-label": "Files" }}>
@@ -356,7 +356,7 @@ it("renders the stateless primitives with native attributes, slots and class ove
     "/workspace",
   );
   expect(getByRole<HTMLInputElement>("searchbox", { name: "Name" }).value).toBe(
-    "Warp_Alt",
+    "Waft",
   );
   expect(getByRole("textbox", { name: "Notes" }).getAttribute("rows")).toBe(
     "3",

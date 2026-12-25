@@ -58,7 +58,7 @@ def main():
     def run(argv, cwd):
         return subprocess.run(argv, cwd=cwd, env=env, check=True, text=True)
 
-    root = Path(tempfile.mkdtemp(prefix="terax-boundary-", dir=env["TMPDIR"]))
+    root = Path(tempfile.mkdtemp(prefix="waft-boundary-", dir=env["TMPDIR"]))
     main_repo, work, sibling = (root / n for n in ("main", "work", "sibling"))
     main_repo.mkdir()
     sibling.mkdir()
@@ -71,7 +71,7 @@ def main():
     run(["git", "worktree", "add", "-b", "boundary-worker", str(work)], main_repo)
     (work / "outside-link").symlink_to(sibling, target_is_directory=True)
     (sibling / "edit-target").write_text("unchanged\n")
-    env["TERAX_BOUNDARY_FIXTURE"] = str(root)
+    env["WAFT_BOUNDARY_FIXTURE"] = str(root)
     run(["cargo", "test", "--manifest-path", str(repo / "src-tauri/Cargo.toml"), "--locked",
          "export_native_boundary_fixture", "--", "--ignored", "--nocapture"], repo)
     marker = Path(env["HOME"]) / (root.name + "-escape")

@@ -32,7 +32,7 @@ vi.mock("@tauri-apps/api/window", async (original) => ({
   getCurrentWindow: () => ({ close: ipc.close }),
 }));
 vi.mock("@tauri-apps/api/path", () => ({
-  appConfigDir: async () => "/terax/config",
+  appConfigDir: async () => "/waft/config",
   join: async (...parts: string[]) => parts.join("/"),
 }));
 vi.mock("@/features/theme/bgImageStore", () => ipc);
@@ -134,14 +134,14 @@ it("previews on hover, reverts on exit and unmount, and saves on click", async (
 
 it("imports a theme through Rust and shows the native validation error", async () => {
   const view = mount();
-  const file = new File([JSON.stringify(customTheme)], "custom.terax-theme", {
+  const file = new File([JSON.stringify(customTheme)], "custom.waft-theme", {
     type: "application/json",
   });
   const input = view.getByLabelText("Theme files");
   ipc.themesCustomSave.mockRejectedValueOnce("Invalid colour");
   fireEvent.change(input, { target: { files: [file] } });
   expect((await view.findByRole("alert")).textContent).toContain(
-    "custom.terax-theme: Invalid colour",
+    "custom.waft-theme: Invalid colour",
   );
   expect(ipc.settingsUpdate).not.toHaveBeenCalled();
   ipc.themesCustomSave.mockResolvedValue(undefined);
@@ -168,7 +168,7 @@ it("hands theme editing off before closing and removes an active custom theme", 
       }),
   );
   fireEvent.click(view.getByRole("button", { name: "Create" }));
-  expect(ipc.emit).toHaveBeenCalledWith("terax://theme-edit", {
+  expect(ipc.emit).toHaveBeenCalledWith("waft://theme-edit", {
     action: "create",
   });
   expect(ipc.close).not.toHaveBeenCalled();
@@ -176,7 +176,7 @@ it("hands theme editing off before closing and removes an active custom theme", 
   await vi.waitFor(() => expect(ipc.close).toHaveBeenCalledTimes(1));
 
   fireEvent.click(view.getByRole("button", { name: "Edit My custom theme" }));
-  expect(ipc.emit).toHaveBeenLastCalledWith("terax://theme-edit", {
+  expect(ipc.emit).toHaveBeenLastCalledWith("waft://theme-edit", {
     action: "edit",
     id: customTheme.id,
   });
@@ -184,7 +184,7 @@ it("hands theme editing off before closing and removes an active custom theme", 
 
   fireEvent.click(view.getByRole("button", { name: "Remove My custom theme" }));
   expect(ipc.settingsUpdate).toHaveBeenLastCalledWith(
-    { themeId: "terax-default" },
+    { themeId: "waft-default" },
     null,
   );
   await vi.waitFor(() =>
@@ -192,7 +192,7 @@ it("hands theme editing off before closing and removes an active custom theme", 
   );
   await vi.waitFor(() =>
     expect(ipc.fsDelete).toHaveBeenCalledWith(
-      "/terax/config/themes/my-custom.terax-theme",
+      "/waft/config/themes/my-custom.waft-theme",
       null,
     ),
   );
@@ -214,7 +214,7 @@ it("keeps settings open for a retry if sending the edit request fails", async ()
 });
 
 it("keeps the local theme file when the native delete fails", async () => {
-  const view = mount({ themeId: "terax-default" });
+  const view = mount({ themeId: "waft-default" });
   const remove = view.getByRole("button", { name: "Remove My custom theme" });
   ipc.themesCustomDelete.mockRejectedValueOnce(new Error("save failed"));
   remove.click();
@@ -233,7 +233,7 @@ it("keeps the local theme file when the native delete fails", async () => {
 
 it("imports a theme once if a drop follows the file selection immediately", async () => {
   const view = mount();
-  const file = new File([JSON.stringify(customTheme)], "custom.terax-theme");
+  const file = new File([JSON.stringify(customTheme)], "custom.waft-theme");
   const input = view.getByLabelText("Theme files");
   Object.defineProperty(input, "files", { value: [file] });
   input.dispatchEvent(new Event("change", { bubbles: true }));
@@ -245,7 +245,7 @@ it("imports a theme once if a drop follows the file selection immediately", asyn
 it.each(["missing", "a directory"])(
   "removes an imported theme without deleting a path that is %s",
   async (kind) => {
-    const view = mount({ themeId: "terax-default" });
+    const view = mount({ themeId: "waft-default" });
     const remove = view.getByRole("button", { name: "Remove My custom theme" });
     ipc.fsStat.mockResolvedValueOnce({ kind: "dir" });
     if (kind === "missing")
@@ -256,7 +256,7 @@ it.each(["missing", "a directory"])(
     await vi.waitFor(() => expect(remove.hasAttribute("disabled")).toBe(false));
     expect(ipc.themesCustomDelete).toHaveBeenCalledWith(customTheme.id);
     expect(ipc.fsStat).toHaveBeenLastCalledWith(
-      "/terax/config/themes/my-custom.terax-theme",
+      "/waft/config/themes/my-custom.waft-theme",
       null,
       null,
     );

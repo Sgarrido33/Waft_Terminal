@@ -57,7 +57,7 @@ pub struct PtyState {
     // sometimes treats as "unset". Increments monotonically; never reused.
     next_id: AtomicU32,
     hub: Hub,
-    /// Resolved from the app's config on the first `terax-pty` request.
+    /// Resolved from the app's config on the first `waft-pty` request.
     origins: OnceLock<gate::AllowedOrigins>,
 }
 
@@ -233,11 +233,11 @@ impl PtyState {
     #[cfg(unix)]
     pub(crate) fn paste_agent(
         &self,
-        surface: &terax_orchestrator::Surface,
+        surface: &waft_orchestrator::Surface,
         pid: u32,
         text: &str,
     ) -> bool {
-        let terax_orchestrator::Surface::Pane {
+        let waft_orchestrator::Surface::Pane {
             window,
             leaf_id,
             pty_id,
@@ -264,8 +264,8 @@ impl PtyState {
     }
 
     #[cfg(unix)]
-    pub(crate) fn agent_prompt_visible(&self, surface: &terax_orchestrator::Surface) -> bool {
-        let terax_orchestrator::Surface::Pane {
+    pub(crate) fn agent_prompt_visible(&self, surface: &waft_orchestrator::Surface) -> bool {
+        let waft_orchestrator::Surface::Pane {
             window,
             leaf_id,
             pty_id,
@@ -436,7 +436,7 @@ fn reap(id: u32, session: Arc<Session>, reason: &str) {
         log::debug!("pty {reason}: kill id={id} returned {e}");
     }
     thread::Builder::new()
-        .name(format!("terax-pty-drop-{id}"))
+        .name(format!("waft-pty-drop-{id}"))
         .spawn(move || {
             let t0 = std::time::Instant::now();
             session::drop_session(session);
@@ -851,7 +851,7 @@ pub fn pty_close_all(
 }
 
 /// Opens (or reopens) this webview's output stream and returns the secret
-/// that authorizes its `terax-pty` requests. Only the page's own frame can
+/// that authorizes its `waft-pty` requests. Only the page's own frame can
 /// invoke commands, so other frames and origins cannot read terminal output
 /// even though the custom protocol is reachable from any frame. Reopening
 /// supersedes the previous stream and detaches its terminals.

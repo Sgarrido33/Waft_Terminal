@@ -82,7 +82,7 @@ it("moves a lead with its workers, and back when one of them needs somebody", ()
   expect(list({ phase: "needsApproval" })).toEqual([]);
   expect(list({ phase: "working" })).toEqual([]);
   expect(list({ phaseSince: 1001 })).toEqual([]);
-  // Quitting Warp_Alt ends sessions, which is nothing they did.
+  // Quitting Waft ends sessions, which is nothing they did.
   const quit = { phase: "stopped" as const, phaseSince: 5000 };
   expect(list(quit, quit)).toEqual(["boss"]);
   // A worker is never put away on its own.

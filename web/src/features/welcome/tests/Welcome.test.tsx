@@ -68,9 +68,7 @@ const tour = async (name: string | RegExp) => {
 
 it("greets a new person and lets them choose the look", async () => {
   await show("new");
-  expect(
-    screen.getByRole("dialog", { name: "Welcome to Warp_Alt" }),
-  ).toBeTruthy();
+  expect(screen.getByRole("dialog", { name: "Welcome to Waft" })).toBeTruthy();
   fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
   flush();
   expect(
@@ -97,7 +95,7 @@ it("goes through the steps, back too, and is answered only at the end", async ()
   press("Later");
   expect(screen.getByRole("dialog", { name: "You are all set" })).toBeTruthy();
   expect(commands.settingsUpdate).not.toHaveBeenCalled();
-  press("Open Warp_Alt");
+  press("Open Waft");
   expect(commands.settingsUpdate).toHaveBeenCalledWith(
     { welcome: "seen" },
     true,
@@ -224,13 +222,13 @@ it("gives every link of the last page a column, and no more", async () => {
   );
 });
 
-it("ends with the places to find Warp_Alt", async () => {
+it("ends with the places to find Waft", async () => {
   await show("new");
   press("Ready");
   press(/Source code/);
   press(/Based on Terax/);
   expect(vi.mocked(openUrl).mock.calls.flat()).toEqual([
-    "https://github.com/Sgarrido33/Warp_Alt",
+    "https://github.com/Sgarrido33/waft_terminal",
     "https://github.com/crynta/terax-ai",
   ]);
 });

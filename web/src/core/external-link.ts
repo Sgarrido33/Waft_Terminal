@@ -14,7 +14,7 @@ export async function openExternalUrl(
     await openUrl(href);
     opened = true;
   } catch (error) {
-    console.error("[terax] failed to open external link:", error);
+    console.error("[waft] failed to open external link:", error);
   } finally {
     onSettled?.(opened);
   }

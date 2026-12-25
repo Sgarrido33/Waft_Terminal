@@ -177,14 +177,8 @@ pub fn spawn(
     });
 
     for (name, pipe) in [
-        (
-            "terax-bg-out",
-            Box::new(stdout_pipe) as Box<dyn Read + Send>,
-        ),
-        (
-            "terax-bg-err",
-            Box::new(stderr_pipe) as Box<dyn Read + Send>,
-        ),
+        ("waft-bg-out", Box::new(stdout_pipe) as Box<dyn Read + Send>),
+        ("waft-bg-err", Box::new(stderr_pipe) as Box<dyn Read + Send>),
     ] {
         let buffer = proc.buffer.clone();
         let events = events.clone();
@@ -198,7 +192,7 @@ pub fn spawn(
 
     let weak = Arc::downgrade(&proc);
     let waiter_group = Arc::clone(&group);
-    spawn_thread("terax-bg-wait", move || {
+    spawn_thread("waft-bg-wait", move || {
         #[cfg(unix)]
         let root_exited = waiter_group.has_exited(true).map(|_| ());
         #[cfg(windows)]

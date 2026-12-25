@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 
 use portable_pty::{native_pty_system, ChildKiller, CommandBuilder, MasterPty, PtySize};
 use tauri::{AppHandle, Emitter, Manager};
-use terax_state::agents::reducer::SignalKind;
 use tokio::sync::{mpsc, oneshot, watch};
+use waft_state::agents::reducer::SignalKind;
 
 use super::agent_detect::{
     AgentDetector, AgentLink, Signal, TerminalNotificationEvent, Transition,
@@ -27,8 +27,8 @@ use crate::modules::workspace::WorkspaceEnv;
 
 pub(super) const NATIVE_INIT_FAILURE: &str = "native terminal initialization failed:";
 
-const AGENT_EVENT: &str = "terax:agent-signal";
-const NOTIFICATION_EVENT: &str = "terax:terminal-notification";
+const AGENT_EVENT: &str = "waft:agent-signal";
+const NOTIFICATION_EVENT: &str = "waft:terminal-notification";
 
 const READ_BUF: usize = 16 * 1024;
 const EXIT_ACK_TIMEOUT: Duration = Duration::from_secs(30);
@@ -862,7 +862,7 @@ pub(super) fn spawn_with(
     #[cfg(feature = "native-vt")]
     let native_writer = native.clone();
     thread::Builder::new()
-        .name("terax-pty-writer".into())
+        .name("waft-pty-writer".into())
         .stack_size(WRITER_STACK)
         .spawn(move || {
             while let Some(message) = input_rx.blocking_recv() {
@@ -885,7 +885,7 @@ pub(super) fn spawn_with(
     agent_detect.foreground_codex = Box::new(move || codex.upgrade()?.foreground_codex());
     let (start_reader, reader_start) = std::sync::mpsc::channel();
     let reader_thread = thread::Builder::new()
-        .name("terax-pty-reader".into())
+        .name("waft-pty-reader".into())
         .stack_size(READER_STACK)
         .spawn(move || {
             if reader_start.recv().is_err() {
@@ -1005,7 +1005,7 @@ pub(super) fn spawn_with(
     #[cfg(windows)]
     let master_e = session.master.clone();
     thread::Builder::new()
-        .name("terax-pty-waiter".into())
+        .name("waft-pty-waiter".into())
         .stack_size(WAITER_STACK)
         .spawn(move || {
             let code = match child.wait() {

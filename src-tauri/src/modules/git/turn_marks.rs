@@ -1,7 +1,7 @@
 //! Turn marks: what the working tree looked like when an agent's turn began and
 //! ended, when the person last reviewed, and before every undo.
 //!
-//! One ref per worktree, `refs/terax/turns/<worktree id>`, holds them all. It
+//! One ref per worktree, `refs/waft/turns/<worktree id>`, holds them all. It
 //! names a tree, not a commit, so no log, branch list or normal push ever shows
 //! it. The tree contains one JSON file and the snapshots it speaks of, which
 //! keeps them out of reach of `git gc` for exactly as long as they are listed.
@@ -23,7 +23,7 @@ use super::process::{ensure_success, run_git_with, RunOptions};
 use super::types::DEFAULT_TIMEOUT_SECS;
 use super::utils::ResolvedGitDirectory;
 
-const PREFIX: &str = "refs/terax/turns/";
+const PREFIX: &str = "refs/waft/turns/";
 const BOOK_FILE: &str = "marks.json";
 const WRITE_ATTEMPTS: usize = 5;
 
@@ -335,7 +335,7 @@ pub fn read(repo: &ResolvedGitDirectory) -> Result<Book> {
     }
 }
 
-/// Changes the marks in one step. A second Warp_Alt may write too, so the change
+/// Changes the marks in one step. A second Waft may write too, so the change
 /// is applied to what is there now and only stored if nothing came between.
 pub fn update<T>(
     repo: &ResolvedGitDirectory,

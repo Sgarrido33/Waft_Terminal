@@ -596,7 +596,7 @@ impl Worker {
                     }) {
                         return Err(down());
                     }
-                    params["config"]["mcp_servers"] = json!({"terax":{"command":cli,"args":["mcp"],"env":{"TERAX_WORKER_FILE":file},"default_tools_approval_mode":"approve"}});
+                    params["config"]["mcp_servers"] = json!({"waft":{"command":cli,"args":["mcp"],"env":{"WAFT_WORKER_FILE":file},"default_tools_approval_mode":"approve"}});
                 }
                 let result = conn.rpc("thread/start", params).await?;
                 let id = result["thread"]["id"]
@@ -712,7 +712,7 @@ impl Worker {
 
 fn witness(p: &Value, project: &str, agent: &str) {
     let item = &p["item"];
-    if item["type"] != "mcpToolCall" || item["server"] != "terax" {
+    if item["type"] != "mcpToolCall" || item["server"] != "waft" {
         return;
     }
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
@@ -777,7 +777,7 @@ fn active_call(v: &Value, c: &join::Call, cwd: &str) -> Result<VerifiedLead> {
         || v["cwd"] != cwd
         || turn["id"] != c.turn
         || turn["status"] != "inProgress"
-        || c.server != "terax"
+        || c.server != "waft"
         || c.key.endpoint != ENDPOINT
     {
         return Err(door::unknown());

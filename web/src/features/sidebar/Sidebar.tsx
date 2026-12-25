@@ -15,9 +15,9 @@ import { createSignal, For, onCleanup, Show } from "solid-js";
 
 type SidebarView = "explorer" | "source-control" | "agents";
 
-const widthKey = "terax.sidebar.width";
-const viewKey = "terax.sidebar.view";
-const collapsedKey = "terax.sidebar.collapsed";
+const widthKey = "waft.sidebar.width";
+const viewKey = "waft.sidebar.view";
+const collapsedKey = "waft.sidebar.collapsed";
 
 function read(key: string) {
   try {
@@ -188,7 +188,7 @@ export function Sidebar(props: {
           {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape leaves whatever is inside. */}
           <div
             ref={sidebar.content}
-            class="terax-pane flex h-full min-h-0 flex-col"
+            class="waft-pane flex h-full min-h-0 flex-col"
             onKeyDown={(event) => {
               // What floats over the page sends its keys here as well.
               if (
@@ -203,7 +203,7 @@ export function Sidebar(props: {
           >
             <Show when={sidebar.view()} keyed>
               {(view) => (
-                <div class="terax-panel-in min-h-0 flex-1">
+                <div class="waft-panel-in min-h-0 flex-1">
                   {props.renderView(view)}
                 </div>
               )}

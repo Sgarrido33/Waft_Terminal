@@ -291,8 +291,8 @@ it("routes command history, paste, shortcuts, interrupt and live presentation se
   expect(mocks.commands.historyRecord).not.toHaveBeenCalled();
   expect(handle.options.commandNames?.()).toEqual([]);
 
-  expect(handle.options.onSubmit("rg terax")).toBe(true);
-  expect(mocks.submit).toHaveBeenLastCalledWith(3, "rg terax");
+  expect(handle.options.onSubmit("rg waft")).toBe(true);
+  expect(mocks.submit).toHaveBeenLastCalledWith(3, "rg waft");
   // Loading the initial names must preserve the command we just submitted.
   await Promise.resolve();
   expect(handle.options.commandNames?.()).toEqual(["rg", "git"]);
@@ -300,7 +300,7 @@ it("routes command history, paste, shortcuts, interrupt and live presentation se
   expect(await handle.options.historyList?.("git", 50)).toEqual(["git status"]);
   expect(mocks.commands.historyList).toHaveBeenCalledWith("git", 50, "bash");
   expect(mocks.commands.historyRecord).toHaveBeenCalledExactlyOnceWith(
-    "rg terax",
+    "rg waft",
     "bash",
   );
 

@@ -1,4 +1,4 @@
-import { Key } from "@terax/ghostty-core/protocol";
+import { Key } from "@waft/ghostty-core/protocol";
 import { describe, expect, it } from "vitest";
 import {
   baseTextForCode,

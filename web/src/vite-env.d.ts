@@ -1,2 +1,2 @@
 /** True only in app-lab builds. */
-declare const __TERAX_BENCH__: boolean;
+declare const __WAFT_BENCH__: boolean;

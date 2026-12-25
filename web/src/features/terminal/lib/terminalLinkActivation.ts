@@ -51,7 +51,7 @@ export async function activateTerminalLink(
   try {
     await runPlan(plan, context, deps, hit.alternatives);
   } catch (error) {
-    console.error("[terax] terminal link failed:", error);
+    console.error("[waft] terminal link failed:", error);
     if (context.isCurrent()) {
       deps.inform("Could not open link");
       context.focus();

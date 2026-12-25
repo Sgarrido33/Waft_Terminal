@@ -4,7 +4,7 @@
  */
 
 import { extendedSymbolsPending } from "@/core/fonts";
-import { CellFlags } from "@terax/ghostty-core/protocol";
+import { CellFlags } from "@waft/ghostty-core/protocol";
 import {
   BuiltinGlyphRenderer,
   builtinGlyphPending,

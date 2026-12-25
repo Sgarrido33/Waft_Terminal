@@ -4,10 +4,10 @@ export {
   ADAPTED_GHOSTTY_SCALAR_WASM_SHA256,
   supportsWasmSimd,
   ADAPTED_RESTTY_COMMIT,
-  TeraxGhostty,
-  TeraxGhosttyInstance,
-  TeraxGhosttyTerminal,
-} from "./TeraxGhostty";
+  WaftGhostty,
+  WaftGhosttyInstance,
+  WaftGhosttyTerminal,
+} from "./WaftGhostty";
 export {
   GPU_ATTR_BLINK,
   GPU_ATTR_OVERLINE,
@@ -22,24 +22,24 @@ export {
   GPU_GLYPH_ITALIC,
   decodeGpuCell,
 } from "./gpuCells";
-export type { TeraxGhosttyGpuCell } from "./gpuCells";
+export type { WaftGhosttyGpuCell } from "./gpuCells";
 export { GpuGlyphBatch } from "./gpuGlyphs";
 export type {
-  TeraxGhosttyCursor,
-  TeraxGhosttyGpuGlyph,
-  TeraxGhosttyGpuGlyphBatch,
-  TeraxGhosttyGpuRenderState,
-  TeraxGhosttyLine,
-  TeraxGhosttyRenderBase,
-  TeraxGhosttyRenderFormat,
-  TeraxGhosttyInstantiate,
-  TeraxGhosttyLoadOptions,
-  TeraxGhosttyMemoryStats,
-  TeraxGhosttyKeyEvent,
-  TeraxGhosttyRenderState,
-  TeraxGhosttySearchStatus,
-  TeraxGhosttySearchViewportSpan,
-  TeraxGhosttySelection,
-  TeraxGhosttyTerminalOptions,
-  TeraxGhosttyTerminalResourceStats,
+  WaftGhosttyCursor,
+  WaftGhosttyGpuGlyph,
+  WaftGhosttyGpuGlyphBatch,
+  WaftGhosttyGpuRenderState,
+  WaftGhosttyLine,
+  WaftGhosttyRenderBase,
+  WaftGhosttyRenderFormat,
+  WaftGhosttyInstantiate,
+  WaftGhosttyLoadOptions,
+  WaftGhosttyMemoryStats,
+  WaftGhosttyKeyEvent,
+  WaftGhosttyRenderState,
+  WaftGhosttySearchStatus,
+  WaftGhosttySearchViewportSpan,
+  WaftGhosttySelection,
+  WaftGhosttyTerminalOptions,
+  WaftGhosttyTerminalResourceStats,
 } from "./types";

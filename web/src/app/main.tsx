@@ -13,7 +13,7 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 async function start(root: HTMLElement) {
-  if (__TERAX_BENCH__) {
+  if (__WAFT_BENCH__) {
     const { installBenchEarly } = await import("@/features/bench");
     await installBenchEarly();
   }

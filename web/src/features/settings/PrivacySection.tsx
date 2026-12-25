@@ -18,7 +18,7 @@ export function PrivacySection() {
       <SettingGroup title="Network">
         <FactRow
           setting="privacy.network"
-          description="Warp_Alt itself sends nothing. Agents talk to their own services."
+          description="Waft itself sends nothing. Agents talk to their own services."
         />
       </SettingGroup>
     </div>

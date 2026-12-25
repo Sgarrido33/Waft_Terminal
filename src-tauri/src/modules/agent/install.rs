@@ -125,7 +125,7 @@ fn reason(output: &[u8]) -> String {
 fn verdict(found: status::Availability, said: &str) -> Result<(), String> {
     let still = match found {
         status::Availability::Missing => {
-            "The command finished, but the agent is not found yet. Open Warp_Alt again."
+            "The command finished, but the agent is not found yet. Open Waft again."
         }
         status::Availability::Old => {
             "The command finished, but the version is still too old. Update it the way it was installed."
@@ -154,7 +154,7 @@ pub async fn settings_agent_install(
         let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
         let done = run(line, &home, TIMEOUT);
         status::forget();
-        let _ = app.emit("terax:agent-setup-changed", &agent);
+        let _ = app.emit("waft:agent-setup-changed", &agent);
         verdict(status::availability(&agent), &done?)
     })
     .await

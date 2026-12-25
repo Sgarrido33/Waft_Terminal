@@ -1,6 +1,6 @@
 import { ghosttyWasmPath } from "../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GhosttySemanticEventRouter } from "../../ghostty/core/GhosttySemanticEventRouter";
 import {
@@ -11,11 +11,11 @@ import {
 
 vi.mock("@/core/platform", () => ({ IS_WINDOWS: true }));
 
-let ghostty: TeraxGhostty;
+let ghostty: WaftGhostty;
 
 beforeAll(async () => {
   const file = await readFile(ghosttyWasmPath("ghostty-vt.wasm"));
-  ghostty = await TeraxGhostty.loadBytes(Uint8Array.from(file).buffer);
+  ghostty = await WaftGhostty.loadBytes(Uint8Array.from(file).buffer);
 });
 
 afterEach(() => vi.useRealTimers());

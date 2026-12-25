@@ -673,7 +673,7 @@ export function TabBar(props: {
                         ? "text-foreground"
                         : "text-muted-foreground hover:text-foreground/80",
                       drop()?.id === tab().id && "opacity-50",
-                      entered() && !entered()?.has(tab().id) && "terax-tab-in",
+                      entered() && !entered()?.has(tab().id) && "waft-tab-in",
                     ]}
                   >
                     <Show

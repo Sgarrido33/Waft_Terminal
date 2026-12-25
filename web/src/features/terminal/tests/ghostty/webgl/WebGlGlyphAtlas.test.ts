@@ -1,4 +1,4 @@
-import { CellFlags } from "@terax/ghostty-core/protocol";
+import { CellFlags } from "@waft/ghostty-core/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   hasIntrinsicColor,

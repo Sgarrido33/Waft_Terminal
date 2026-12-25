@@ -1,0 +1,29 @@
+[package]
+name = "waft-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "waft_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "waft-cli"
+path = "src/main.rs"
+
+[dependencies]
+tempfile = "3"
+dirs = "7"
+serde_json = "1"
+waft-control-protocol = { path = "../waft-control-protocol" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+] }

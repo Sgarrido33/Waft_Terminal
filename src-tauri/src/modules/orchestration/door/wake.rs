@@ -2,7 +2,7 @@ use super::*;
 use crate::modules::{agent_events, workspace_state};
 use std::io::{pipe, PipeReader, PipeWriter};
 use std::time::Instant;
-use terax_control_protocol::hook::{REWAKE_PREFIX, REWAKE_SECS};
+use waft_control_protocol::hook::{REWAKE_PREFIX, REWAKE_SECS};
 
 struct Slot {
     agent: String,
@@ -202,7 +202,7 @@ pub(super) fn hold(
                 },
                 now(),
             )?;
-            Ok(Some(format!("[Warp_Alt {message}] {text}")))
+            Ok(Some(format!("[Waft {message}] {text}")))
         })
         .ok()?;
         if result.is_some() {
@@ -224,17 +224,17 @@ pub(super) fn feedback(prompt: &str) -> &str {
 mod tests {
     use super::*;
     use std::os::unix::net::UnixStream;
-    use terax_control_protocol::channel::unix::Socket;
+    use waft_control_protocol::channel::unix::Socket;
 
     #[test]
     fn claude_escape_leaves_no_answer_failure_or_attention() {
         use crate::modules::state_stream::StateStream;
-        use terax_control_protocol::hook::{normalize, AgentEvent, AgentName};
-        use terax_state::agents::{
+        use waft_control_protocol::hook::{normalize, AgentEvent, AgentName};
+        use waft_state::agents::{
             reducer::{AgentState, ModelEvent},
             WindowAgents,
         };
-        use terax_state::workspace::{
+        use waft_state::workspace::{
             persistence::{boot_workspace, BootOptions},
             Workspace,
         };
@@ -379,7 +379,7 @@ mod tests {
     }
 
     #[test]
-    fn verified_terax_tool_continues_the_same_turn_and_cancels_the_stop_waiter() {
+    fn verified_waft_tool_continues_the_same_turn_and_cancels_the_stop_waiter() {
         let dir = tempfile::tempdir().unwrap();
         let host = Host {
             worker: None,
@@ -461,8 +461,8 @@ mod tests {
         )
         .unwrap();
         assert_eq!(core.state.agent(&id).unwrap().phase, AgentPhase::Idle);
-        let tool = json!({"session_id":"fixture", "tool_name":"mcp__terax__agent_list",
-            "mcp_server":{"name":"terax","source":"user"}});
+        let tool = json!({"session_id":"fixture", "tool_name":"mcp__waft__agent_list",
+            "mcp_server":{"name":"waft","source":"user"}});
         let mut first_call = pane.clone();
         first_call.id = None;
         first_call
@@ -474,20 +474,20 @@ mod tests {
             (43, tool.clone()),
             (
                 42,
-                json!({"session_id":"other","tool_name":"mcp__terax__agent_list"}),
+                json!({"session_id":"other","tool_name":"mcp__waft__agent_list"}),
             ),
             (
                 42,
-                json!({"session_id":"fixture","tool_name":"mcp__terax__agent_list","agent_id":"sub"}),
+                json!({"session_id":"fixture","tool_name":"mcp__waft__agent_list","agent_id":"sub"}),
             ),
             (42, json!({"session_id":"fixture","tool_name":"Bash"})),
             (
                 42,
-                json!({"session_id":"fixture","tool_name":"mcp__terax__agent_unknown"}),
+                json!({"session_id":"fixture","tool_name":"mcp__waft__agent_unknown"}),
             ),
             (
                 42,
-                json!({"session_id":"fixture","tool_name":"mcp__terax__agent_list","mcp_server":{"name":"terax","source":"project"}}),
+                json!({"session_id":"fixture","tool_name":"mcp__waft__agent_list","mcp_server":{"name":"waft","source":"project"}}),
             ),
         ] {
             assert!(pane
@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn only_the_recorded_feedback_envelope_is_unwrapped() {
-        let body = "[Warp_Alt msg_1] a\nb";
+        let body = "[Waft msg_1] a\nb";
         assert_eq!(
             feedback(&format!("{REWAKE_PREFIX}{body}\n</system-reminder>")),
             body

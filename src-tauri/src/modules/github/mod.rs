@@ -1,4 +1,4 @@
-//! Pull requests and issues through the person's own `gh`. Warp_Alt keeps no
+//! Pull requests and issues through the person's own `gh`. Waft keeps no
 //! token and never talks to GitHub itself. Everything that comes back is
 //! untrusted text, and nothing of a pull request is checked out or run.
 

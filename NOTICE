@@ -1,4 +1,4 @@
-Warp_Alt
+Waft
 Copyright 2026 Sgarrido33
 
 This product is based on Terax 1.0.1 (https://github.com/crynta/terax-ai,
@@ -14,7 +14,7 @@ Changes made to the original work:
 - Replaced the build workflows with one for Windows.
 Later changes are recorded in the Git history of this repository.
 
-Warp_Alt is not affiliated with, or endorsed by, Crynta, Terax or Warp.
+Waft is not affiliated with, or endorsed by, Crynta, Terax or Warp.
 
 Third-party terminal code (Ghostty, ghostty-web, restty and xterm.js) keeps its
 own licenses, which are installed in the "licenses" folder.

@@ -89,7 +89,7 @@ export function StatusBar(props: {
 function DiagnosticsBadge(props: { counts: Diagnostics }) {
   return (
     <Show when={props.counts.errors || props.counts.warnings}>
-      <span class="terax-pill-in flex shrink-0 cursor-default items-center gap-2 text-[10.5px] font-medium tabular-nums">
+      <span class="waft-pill-in flex shrink-0 cursor-default items-center gap-2 text-[10.5px] font-medium tabular-nums">
         <Show when={props.counts.errors > 0}>
           <span class="flex items-center gap-0.5 text-destructive">
             <Icon icon={CancelCircleIcon} size={11} strokeWidth={2} />

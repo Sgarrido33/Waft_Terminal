@@ -80,7 +80,7 @@ class ReadonlyResults(unittest.TestCase):
         self.assertEqual(bash_outcomes(trace(True, blocked, touch), {touch: False})[touch], "INCONCLUSIVE")
 
     def test_temp_proof_requires_the_exact_successful_write_and_physical_path(self):
-        marker = "terax-boundary-unique-readonly-temp"
+        marker = "waft-boundary-unique-readonly-temp"
         cmd = temp_command(marker)
         root = f"/tmp/claude-{os.geteuid()}"
 

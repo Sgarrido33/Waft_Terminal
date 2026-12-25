@@ -1,5 +1,5 @@
 use serde::Serialize;
-pub use terax_state::scm::GitChangedFile;
+pub use waft_state::scm::GitChangedFile;
 
 pub(crate) const DEFAULT_TIMEOUT_SECS: u64 = 30;
 pub(crate) const NETWORK_TIMEOUT_SECS: u64 = 120;
@@ -100,14 +100,14 @@ pub struct GitLogEntry {
 pub struct GitHistoryCursor {
     pub head: String,
     pub offset: u32,
-    pub graph: terax_state::history::GraphState,
+    pub graph: waft_state::history::GraphState,
 }
 
 #[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct GitHistoryPage {
     pub commits: Vec<GitLogEntry>,
-    pub rows: Vec<terax_state::history::GraphRow>,
+    pub rows: Vec<waft_state::history::GraphRow>,
     pub rail_width: u32,
     pub next_cursor: Option<GitHistoryCursor>,
 }

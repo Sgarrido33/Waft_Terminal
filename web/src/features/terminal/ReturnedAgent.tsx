@@ -14,13 +14,13 @@ const AGENT_START_MS = 10_000;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const states: Record<Returned_Serialize["state"], (agent: string) => string> = {
-  ended: (agent) => `${agent} ended when Warp_Alt closed.`,
+  ended: (agent) => `${agent} ended when Waft closed.`,
   running: (agent) => `${agent} is still running in the background.`,
   elsewhere: (agent) => `${agent} is still running outside this terminal.`,
   folderGone: (agent) => `${agent} cannot continue. Its folder is gone.`,
-  missing: (agent) => `Warp_Alt cannot find this ${agent} session any more.`,
+  missing: (agent) => `Waft cannot find this ${agent} session any more.`,
   notVerified: (agent) =>
-    `Warp_Alt cannot tell right now if ${agent} is still running.`,
+    `Waft cannot tell right now if ${agent} is still running.`,
 };
 
 async function commandLine(
@@ -45,7 +45,7 @@ async function commandLine(
   return `${clearLineKeys(dialect)}${line}\r`;
 }
 
-/** One line about the agent that ran in this pane when Warp_Alt closed. */
+/** One line about the agent that ran in this pane when Waft closed. */
 export default function ReturnedAgent(props: {
   leafId: number;
   session: string;

@@ -3,8 +3,8 @@ use super::*;
 use crate::modules::git::{operations, testutil::TestRepo};
 use crate::modules::scm::{reconcile_status, summary_from_info};
 use crate::modules::state_stream::StateStream;
-use terax_state::scm::{RefreshMode, RefreshQueue, ScmModel};
-use terax_state::{Change, Response};
+use waft_state::scm::{RefreshMode, RefreshQueue, ScmModel};
+use waft_state::{Change, Response};
 
 const TOPIC: &str = "git:r1:files";
 

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import defaults from "../../../../../src-tauri/crates/terax-state/src/settings/tests/fixtures/defaults.json";
+import defaults from "../../../../../src-tauri/crates/waft-state/src/settings/tests/fixtures/defaults.json";
 import { PAGES, SETTINGS, type SettingEntry } from "../catalog";
 import { searchSettings } from "../search";
 
@@ -79,7 +79,7 @@ it("finds every row by its own name", () => {
 
 it("shows the worker limits the engine really has", () => {
   const policy = readFileSync(
-    "src-tauri/crates/terax-orchestrator/src/policy.rs",
+    "src-tauri/crates/waft-orchestrator/src/policy.rs",
     "utf8",
   );
   for (const line of [

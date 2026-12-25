@@ -1,4 +1,4 @@
-//! What Warp_Alt could not read or save. The main window shows each until it is
+//! What Waft could not read or save. The main window shows each until it is
 //! dismissed or no longer true.
 
 use std::collections::BTreeSet;
@@ -7,8 +7,8 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use serde::Serialize;
 use specta::Type;
-use terax_orchestrator::journal::{Journal, SetAside, Store};
-use terax_state::Change;
+use waft_orchestrator::journal::{Journal, SetAside, Store};
+use waft_state::Change;
 
 const TOPIC: &str = "notices";
 
@@ -66,9 +66,9 @@ fn describe(what: &'static str, kept: &SetAside) -> Notice {
         .unwrap_or_default()
         .to_string_lossy();
     let reason = if kept.newer {
-        "A newer Warp_Alt saved this file, so this version started without it."
+        "A newer Waft saved this file, so this version started without it."
     } else {
-        "The saved file is damaged, so Warp_Alt started without it."
+        "The saved file is damaged, so Waft started without it."
     };
     Notice {
         id: format!("kept:{what}"),
@@ -96,7 +96,7 @@ pub(crate) fn unreadable(what: &'static str, reason: &str) {
         id: format!("unreadable:{what}"),
         title: format!("Could not open your {what}"),
         text: format!(
-            "Warp_Alt may not read the saved file ({reason}). It is unchanged, and Warp_Alt saves nothing new there until you open it again."
+            "Waft may not read the saved file ({reason}). It is unchanged, and Waft saves nothing new there until you open it again."
         ),
         path: None,
     });
@@ -132,8 +132,8 @@ pub(crate) fn unsaved(part: &'static str, failed: bool) {
     match (before, notices.unsaved.is_empty()) {
         (true, false) => notices.set(Notice {
             id: "unsaved".into(),
-            title: "Warp_Alt cannot save right now".into(),
-            text: "Free some space on your disk before you quit. Warp_Alt keeps trying and holds new results until then.".into(),
+            title: "Waft cannot save right now".into(),
+            text: "Free some space on your disk before you quit. Waft keeps trying and holds new results until then.".into(),
             path: None,
         }),
         (false, true) => {
@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn a_file_that_cannot_be_used_is_named_and_kept() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("terax-spaces.json");
+        let file = dir.path().join("waft-spaces.json");
         for newer in [false, true] {
             std::fs::write(&file, b"old").unwrap();
             let kept = SetAside {
@@ -163,8 +163,8 @@ mod tests {
             assert!(!file.exists());
             assert_eq!(std::fs::read(&kept.path).unwrap(), b"old");
             let notice = describe("tabs", &kept);
-            assert!(notice.text.contains("terax-spaces."), "{}", notice.text);
-            assert_eq!(notice.text.contains("newer Warp_Alt"), newer);
+            assert!(notice.text.contains("waft-spaces."), "{}", notice.text);
+            assert_eq!(notice.text.contains("newer Waft"), newer);
         }
     }
 

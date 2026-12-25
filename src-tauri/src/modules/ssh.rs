@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use terax_state::settings::ssh_word;
+use waft_state::settings::ssh_word;
 
 use super::fs;
 

@@ -240,7 +240,7 @@ fn spawned_wsl_session_stores_the_login_shell_instead_of_the_launcher() {
         let session = spawn_with(host, PtySize::default(), || {
             let mut command = CommandBuilder::new("wsl.exe");
             command.env("PATH", directory.path());
-            command.env("TERAX_WSL_LOGIN_SHELL", shell);
+            command.env("WAFT_WSL_LOGIN_SHELL", shell);
             Ok(command)
         })
         .unwrap();

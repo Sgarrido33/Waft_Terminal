@@ -27,7 +27,7 @@ function Sample([string]$when) {
 
 $dir = Join-Path $env:APPDATA $Identifier
 Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-@{ welcome = 'seen'; terminalShell = "$env:WINDIR\System32\cmd.exe" } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
+@{ welcome = 'seen'; terminalShell = "$env:WINDIR\System32\cmd.exe" } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'waft-settings.json')
 $app = Start-Process $Exe -PassThru
 try {
   if (!(Until 40 { (Window) -ne [IntPtr]::Zero })) { throw 'no window' }

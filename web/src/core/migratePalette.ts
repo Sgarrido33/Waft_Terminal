@@ -1,9 +1,9 @@
 import { commands } from "@/core/commands";
 
 const keys = {
-  mru: "terax-palette-mru",
-  recentFiles: "terax-palette-recent-files",
-  lastCheck: "terax:updater:last-check",
+  mru: "waft-palette-mru",
+  recentFiles: "waft-palette-recent-files",
+  lastCheck: "waft:updater:last-check",
 } as const;
 
 // The main window owns the handoff. A failed native save leaves the source

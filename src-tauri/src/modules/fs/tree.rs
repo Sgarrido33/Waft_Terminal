@@ -4,8 +4,8 @@ use std::time::UNIX_EPOCH;
 
 use ignore::WalkBuilder;
 use serde::Serialize;
-use terax_state::explorer::natural_cmp;
-pub use terax_state::explorer::EntryKind;
+use waft_state::explorer::natural_cmp;
+pub use waft_state::explorer::EntryKind;
 
 use super::blocking;
 use crate::modules::workspace::{resolve_path, WorkspaceEnv};

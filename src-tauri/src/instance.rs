@@ -7,15 +7,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{Emitter, Manager};
-use terax_control_protocol::{
+use waft_control_protocol::{
     ControlDescriptor, ControlRequest, ControlResponse, MAX_MESSAGE_BYTES, PROTOCOL_VERSION,
 };
 
-const RELEASE: &str = "io.github.sgarrido33.warpalt";
-const LOCK: &str = ".terax.lock";
+const RELEASE: &str = "io.github.sgarrido33.waft";
+const LOCK: &str = ".waft.lock";
 pub(crate) const ENDPOINT: &str = "credentials.launch.json";
 pub(crate) const METHOD: &str = "app_launch";
-const BUSY: &str = "Warp_Alt is already open. Quit it first, then start this version.";
+const BUSY: &str = "Waft is already open. Quit it first, then start this version.";
 
 static OWNER: AtomicBool = AtomicBool::new(false);
 
@@ -27,7 +27,7 @@ pub(crate) fn owns_folder() -> bool {
 
 enum Decision {
     // None where the folder cannot be locked, such as on some network homes.
-    // The guard must never be the reason Warp_Alt does not start.
+    // The guard must never be the reason Waft does not start.
     Owner(Option<File>),
     Forwarded,
     Busy,
@@ -73,7 +73,7 @@ fn decide(dir: &Path, timeout: Duration, mut handoff: impl FnMut() -> bool) -> D
             // Without a lock an answer is the only sign of another copy.
             Err(_) if handoff() => return Decision::Forwarded,
             Err(e) => {
-                eprintln!("Warp_Alt could not lock its data folder: {e}");
+                eprintln!("Waft could not lock its data folder: {e}");
                 return Decision::Owner(None);
             }
         }
@@ -199,7 +199,7 @@ fn send(dir: &Path, target: &LaunchTarget) -> io::Result<bool> {
 }
 
 pub(crate) fn receive(
-    stream: &mut dyn terax_control_protocol::channel::Channel,
+    stream: &mut dyn waft_control_protocol::channel::Channel,
     proof: &[u8],
 ) -> io::Result<LaunchTarget> {
     stream.write_all(proof)?;
@@ -280,7 +280,7 @@ pub(crate) fn activate(app: &tauri::AppHandle, target: LaunchTarget) -> bool {
             return false;
         }
     } else if let Some(files) = legacy {
-        let _ = app.emit("terax:open-file", files);
+        let _ = app.emit("waft:open-file", files);
     }
     true
 }
@@ -334,7 +334,7 @@ fn message(text: &str) {
         MessageBoxW(
             std::ptr::null_mut(),
             text.as_ptr(),
-            windows_sys::w!("Warp_Alt"),
+            windows_sys::w!("Waft"),
             MB_OK,
         );
     }

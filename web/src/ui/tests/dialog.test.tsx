@@ -1,6 +1,6 @@
 import {
-  AlertDialog as TeraxAlertDialog,
-  Dialog as TeraxDialog,
+  AlertDialog as WaftAlertDialog,
+  Dialog as WaftDialog,
 } from "@/ui/dialog";
 import { quietSolid } from "@/ui/tests/quietSolid";
 import * as AlertDialog from "@kobalte/core/alert-dialog";
@@ -100,8 +100,8 @@ it.each([
 );
 
 it.each([
-  ["dialog", TeraxDialog],
-  ["alertdialog", TeraxAlertDialog],
+  ["dialog", WaftDialog],
+  ["alertdialog", WaftAlertDialog],
 ] as const)(
   "animates a closed %s while releasing Escape and focus to the dialog below",
   async (role, UpperDialog) => {
@@ -119,11 +119,11 @@ it.each([
         const view = render(() => (
           <>
             <Show when={lower()}>
-              <TeraxDialog title="Lower" onDismiss={closeLower}>
+              <WaftDialog title="Lower" onDismiss={closeLower}>
                 <button type="button" onClick={() => setUpper(true)}>
                   Open upper
                 </button>
-              </TeraxDialog>
+              </WaftDialog>
             </Show>
             <Show when={upper()}>
               <UpperDialog
@@ -202,9 +202,9 @@ it("tears down a dialog immediately when reduced motion is enabled", async () =>
       const [open, setOpen] = createSignal(true);
       const view = render(() => (
         <Show when={open()}>
-          <TeraxDialog title="Reduced motion" onDismiss={() => setOpen(false)}>
+          <WaftDialog title="Reduced motion" onDismiss={() => setOpen(false)}>
             <button type="button">Dialog action</button>
-          </TeraxDialog>
+          </WaftDialog>
         </Show>
       ));
       try {

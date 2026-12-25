@@ -176,9 +176,9 @@ describe("checkReadable — normalization edge matrix", () => {
 
 describe("application credentials", () => {
   it.each([
-    "/Users/me/Library/Caches/terax/control.json",
-    "/home/me/.cache/terax/control.json",
-    "C:/Users/me/AppData/Local/terax/control.json",
+    "/Users/me/Library/Caches/waft/control.json",
+    "/home/me/.cache/waft/control.json",
+    "C:/Users/me/AppData/Local/waft/control.json",
   ])("refuses %s even inside a home grant", (path) => {
     expect(checkReadable(path).ok).toBe(false);
   });

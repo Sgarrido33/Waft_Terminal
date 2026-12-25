@@ -34,7 +34,7 @@ function Load([int]$seconds) {
 # It notes the keys it gets and can end without the keyboard.
 @'
 $esc = [char]27
-[Console]::Write("$esc]777;notify;Warp_Alt;claude;working$esc\")
+[Console]::Write("$esc]777;notify;Waft;claude;working$esc\")
 foreach ($n in 1..400) { Add-Content "$PSScriptRoot/beats.txt" $n; Write-Host "line $n"
   while ([Console]::KeyAvailable) { Add-Content "$PSScriptRoot/keys.txt" ([Console]::ReadKey($true).KeyChar) }
   if (Test-Path "$PSScriptRoot/end") { break }; Start-Sleep -Milliseconds 500 }
@@ -42,7 +42,7 @@ foreach ($n in 1..400) { Add-Content "$PSScriptRoot/beats.txt" $n; Write-Host "l
 
 $dir = Join-Path $env:APPDATA $Identifier
 Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-'{"welcome":"seen"}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
+'{"welcome":"seen"}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'waft-settings.json')
 $env:CHECK = $work
 $app = Start-Process $Exe -PassThru
 try {

@@ -10,7 +10,7 @@ import {
 } from "@/features/editor/lib/languageDefinitions";
 import { resolveDisplayName as legacyDisplayName } from "@/features/editor/lib/languageResolver";
 import { expect, it } from "vitest";
-import catalogue from "virtual:terax-editor-language-catalog";
+import catalogue from "virtual:waft-editor-language-catalog";
 
 it("extracts the complete legacy catalogue without parser loaders", () => {
   expect(catalogue).toEqual(

@@ -40,7 +40,7 @@ const UNTRACKED_COUNT_TOTAL_BYTES: u64 = 16 * 1024 * 1024;
 pub(crate) const MAX_DIFF_LINES: usize = 20_000;
 const MAX_SYNTH_LINES: usize = MAX_DIFF_LINES;
 
-pub use terax_state::review::{
+pub use waft_state::review::{
     ApplyMode, ApplySelection, CheckpointEndpoint, DiffSide, GitDiffScope, HunkSelection,
 };
 #[derive(Debug, Clone)]

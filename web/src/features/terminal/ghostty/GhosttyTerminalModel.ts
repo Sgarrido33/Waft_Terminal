@@ -4,12 +4,12 @@ import type {
   TerminalModel,
   TerminalRowRange,
 } from "@/features/terminal/backend/contracts";
-import type { TeraxGhosttyGpuGlyph } from "@terax/ghostty-core/adapted";
+import type { WaftGhosttyGpuGlyph } from "@waft/ghostty-core/adapted";
 import type {
   GhosttyTerminalConfig,
   GhosttyTerminalEvent,
   KeyEvent,
-} from "@terax/ghostty-core/protocol";
+} from "@waft/ghostty-core/protocol";
 import type { TerminalCellReader } from "@/features/terminal/ghostty/core/packedCells";
 import type { ViewportLinkSource } from "@/features/terminal/ghostty/core/ViewportLinkResolver";
 
@@ -54,7 +54,7 @@ export type GhosttySearchViewportSpan = {
 /** Per-cell representation the model is currently producing. */
 export type GhosttyRenderFormat = "soa" | "gpu";
 
-export type GhosttyGpuGlyph = TeraxGhosttyGpuGlyph;
+export type GhosttyGpuGlyph = WaftGhosttyGpuGlyph;
 
 export type GhosttyGpuFrameOptions = {
   /**
@@ -68,7 +68,7 @@ export type GhosttyGpuFrameOptions = {
 /**
  * Everything a GPU renderer needs for one frame, produced by
  * `GhosttyTerminalModelApi.consumeGpuFrame()`. Cell records are 16 bytes per
- * cell; see `@terax/ghostty-core/adapted` (`GPU_CELL_*`, `decodeGpuCell`) for
+ * cell; see `@waft/ghostty-core/adapted` (`GPU_CELL_*`, `decodeGpuCell`) for
  * the exact word layout. The cell bytes are borrowed. Use them
  * synchronously (for example `queue.writeBuffer`) before the next call into
  * the model. For the WASM model, an allocation can replace `memory.buffer`.

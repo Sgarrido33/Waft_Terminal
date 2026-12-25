@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { URL as FileURL } from "node:url";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { expect, it, vi } from "vitest";
 import { AdaptedGhosttyTerminalModel } from "../../AdaptedGhosttyTerminalModel";
 import { NativeTerminalModel } from "../NativeTerminalModel";
@@ -81,7 +81,7 @@ it("bounds grid, packet and subscription lifetimes through 50 hide and show cycl
       import.meta.url,
     ),
   );
-  const core = await TeraxGhostty.loadBytes(Uint8Array.from(wasm).buffer);
+  const core = await WaftGhostty.loadBytes(Uint8Array.from(wasm).buffer);
   const adapted = new AdaptedGhosttyTerminalModel(core, options);
   const native = new NativeTerminalModel(
     options,
@@ -202,7 +202,7 @@ it("bounds grid, packet and subscription lifetimes through 50 hide and show cycl
       receiver.reset();
       native.resetPresentation();
     }
-    if (process.env.TERAX_VT_RECEIVER_METRICS)
+    if (process.env.WAFT_VT_RECEIVER_METRICS)
       console.log({
         nativeGridBytes,
         adaptedMemoryBytes,
@@ -285,7 +285,7 @@ it("reuses separate grids while alternating full-width and split panes", () => {
       splitLeft.hide();
       splitRight.hide();
     }
-    if (process.env.TERAX_VT_RECEIVER_METRICS)
+    if (process.env.WAFT_VT_RECEIVER_METRICS)
       console.log({ alternatingGridBytes: bytes });
     expect(bytes).toBe(cols * rows * 40 + rows * 6);
   } finally {

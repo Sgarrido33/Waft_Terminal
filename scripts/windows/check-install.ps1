@@ -17,7 +17,7 @@ function Left { @(Get-ChildItem $folder -Recurse -File -ErrorAction SilentlyCont
 
 $dir = Join-Path $env:APPDATA $Identifier
 Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-@{ welcome = 'seen' } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'terax-settings.json')
+@{ welcome = 'seen' } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'waft-settings.json')
 try {
   $app = Start-Process $Exe -PassThru
   Expect 'the terminal uses the console of the installer' (Until 40 { Console $app })
@@ -30,7 +30,7 @@ try {
   Expect 'no old file is left' (!($files -like '*.old.*'))
   $result.consoleCreated = "$before, then $((Get-Item "$folder\OpenConsole.exe").CreationTimeUtc)"
 
-  Get-Process warp_alt -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+  Get-Process waft -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
   $app = Start-Process $Exe -PassThru
   Expect 'the terminal works after that' (Until 40 { Console $app })
 
@@ -41,7 +41,7 @@ try {
 }
 catch { $failed += "$_"; $_ | Out-String | Write-Host }
 finally {
-  Get-Process warp_alt -ErrorAction SilentlyContinue | Stop-Process -Force
+  Get-Process waft -ErrorAction SilentlyContinue | Stop-Process -Force
   $result.failed = $failed
   $result | ConvertTo-Json -Depth 5 | Tee-Object "$Out/install.json"
 }

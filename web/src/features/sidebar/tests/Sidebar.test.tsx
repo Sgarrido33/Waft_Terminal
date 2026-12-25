@@ -23,9 +23,9 @@ afterEach(() => {
 
 it("restores persisted view, collapse and width; saves only user width changes", async () => {
   vi.useFakeTimers();
-  localStorage.setItem("terax.sidebar.width", "310");
-  localStorage.setItem("terax.sidebar.collapsed", "1");
-  localStorage.setItem("terax.sidebar.view", "source-control");
+  localStorage.setItem("waft.sidebar.width", "310");
+  localStorage.setItem("waft.sidebar.collapsed", "1");
+  localStorage.setItem("waft.sidebar.view", "source-control");
   let controller!: ReturnType<typeof createSidebar>;
   const ui = render(() => {
     controller = createSidebar();
@@ -53,24 +53,24 @@ it("restores persisted view, collapse and width; saves only user width changes",
   flush();
   expect(ui.getByTestId("view").textContent).toBe("source-control");
   expect(separator.getAttribute("aria-valuenow")).toBe("31");
-  expect(localStorage.getItem("terax.sidebar.collapsed")).toBe("0");
+  expect(localStorage.getItem("waft.sidebar.collapsed")).toBe("0");
 
   fireEvent.keyDown(separator, { key: "End" });
   flush();
   expect(separator.getAttribute("aria-valuenow")).toBe("48");
-  expect(localStorage.getItem("terax.sidebar.width")).toBe("310");
+  expect(localStorage.getItem("waft.sidebar.width")).toBe("310");
   await vi.advanceTimersByTimeAsync(200);
-  expect(localStorage.getItem("terax.sidebar.width")).toBe("480");
+  expect(localStorage.getItem("waft.sidebar.width")).toBe("480");
 
   fireEvent.click(ui.getByRole("button", { name: "Files" }));
   flush();
-  expect(localStorage.getItem("terax.sidebar.view")).toBe("explorer");
+  expect(localStorage.getItem("waft.sidebar.view")).toBe("explorer");
 
   controller.toggle();
   flush();
   await vi.advanceTimersByTimeAsync(200);
-  expect(localStorage.getItem("terax.sidebar.collapsed")).toBe("1");
-  expect(localStorage.getItem("terax.sidebar.width")).toBe("480");
+  expect(localStorage.getItem("waft.sidebar.collapsed")).toBe("1");
+  expect(localStorage.getItem("waft.sidebar.width")).toBe("480");
 });
 
 const frame = () =>
@@ -100,8 +100,8 @@ function panels(leave?: () => void) {
 }
 
 it("goes to the list of a view, and the second time everything is as before", async () => {
-  localStorage.setItem("terax.sidebar.collapsed", "1");
-  localStorage.setItem("terax.sidebar.view", "agents");
+  localStorage.setItem("waft.sidebar.collapsed", "1");
+  localStorage.setItem("waft.sidebar.view", "agents");
   const { controller, button } = panels();
   await Promise.resolve();
   flush();
@@ -182,7 +182,7 @@ it("gives the keyboard back on Escape and when it closes", async () => {
 });
 
 it("restores Agents, whose tab counts nothing because the bell does", async () => {
-  localStorage.setItem("terax.sidebar.view", "agents");
+  localStorage.setItem("waft.sidebar.view", "agents");
   const ui = render(() => (
     <Sidebar
       controller={createSidebar()}

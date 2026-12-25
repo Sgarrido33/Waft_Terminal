@@ -32,7 +32,7 @@ function run(command, args, options) {
 
 run("rustup", [
   "run", "1.98.1", "cargo", "build", "--locked", "--release",
-  "--manifest-path", "src-tauri/Cargo.toml", "-p", "terax-vt", "--example", "vt_spike",
+  "--manifest-path", "src-tauri/Cargo.toml", "-p", "waft-vt", "--example", "vt_spike",
 ], { stdio: "inherit" });
 
 if (equivalence) {
@@ -40,7 +40,7 @@ if (equivalence) {
     "node_modules/vitest/vitest.mjs", "run", "--root", "web", "--configLoader", "runner",
     "web/src/features/terminal/ghostty/tests/NativeVtEquivalence.test.ts",
   ], {
-    env: { ...process.env, TERAX_VT_SPIKE_BIN: native },
+    env: { ...process.env, WAFT_VT_SPIKE_BIN: native },
     stdio: "inherit",
   });
   process.exit(0);

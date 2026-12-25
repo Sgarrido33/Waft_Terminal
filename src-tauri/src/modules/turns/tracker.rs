@@ -2,8 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use terax_control_protocol::orchestration::{AgentPhase, Observed, OrchAgent, Surface};
-use terax_state::agents::reducer::{Agent, AgentState};
+use waft_control_protocol::orchestration::{AgentPhase, Observed, OrchAgent, Surface};
+use waft_state::agents::reducer::{Agent, AgentState};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Doing {

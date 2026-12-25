@@ -2,7 +2,7 @@ import type { Settings_Serialize } from "@/core/commands";
 
 export const PAGE_GROUPS = [
   {
-    label: "Warp_Alt",
+    label: "Waft",
     pages: [
       "general",
       "terminal",
@@ -142,13 +142,13 @@ export const SETTINGS = {
   },
   showExternalSessions: {
     page: "privacy",
-    label: "Show sessions from outside Warp_Alt",
+    label: "Show sessions from outside Waft",
     text: "Claude and Codex sessions from other apps and terminals.",
     words: "external sessions read history claude app codex app found hide",
   },
   "privacy.reads": {
     page: "privacy",
-    label: "What Warp_Alt reads for this",
+    label: "What Waft reads for this",
     words: "transcript data files access private telemetry",
   },
   "privacy.network": {
@@ -362,7 +362,7 @@ export const SETTINGS = {
   keepRunning: {
     page: "general",
     label: "Keep working after closing the window",
-    text: "While an agent or a command runs, closing only hides Warp_Alt. Its icon next to the clock brings it back or quits it.",
+    text: "While an agent or a command runs, closing only hides Waft. Its icon next to the clock brings it back or quits it.",
     words:
       "background tray close hide quit persist detach agents running minimize",
   },
@@ -374,7 +374,7 @@ export const SETTINGS = {
   },
   about: {
     page: "general",
-    label: "About Warp_Alt",
+    label: "About Waft",
     words: "version build license source github website report issue bug help",
   },
 } as const satisfies Record<string, SettingEntry>;

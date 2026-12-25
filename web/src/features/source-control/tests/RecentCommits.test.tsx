@@ -143,7 +143,7 @@ it("takes its height from a drag or the keys and remembers it", async () => {
   show();
   const edge = await screen.findByRole("separator");
   const now = () => Number(edge.getAttribute("aria-valuenow"));
-  const saved = () => localStorage.getItem("terax.git.commits-height");
+  const saved = () => localStorage.getItem("waft.git.commits-height");
   expect(now()).toBe(NORMAL);
 
   fireEvent.pointerDown(edge, { button: 0, pointerId: 1, clientY: 500 });
@@ -172,7 +172,7 @@ it("takes its height from a drag or the keys and remembers it", async () => {
   fireEvent.keyDown(edge, { key: "Enter" });
   flush();
   expect(now()).toBe(0);
-  expect(localStorage.getItem("terax.git.commits-closed")).toBe("1");
+  expect(localStorage.getItem("waft.git.commits-closed")).toBe("1");
   fireEvent.keyDown(edge, { key: "Enter" });
   flush();
   expect(now()).toBe(NORMAL + 350);

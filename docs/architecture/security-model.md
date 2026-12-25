@@ -1,8 +1,8 @@
 # Security model
 
-This guide elaborates on `TERAX.md`. If anything here conflicts with `TERAX.md`, `TERAX.md` wins.
+This guide elaborates on `WAFT.md`. If anything here conflicts with `WAFT.md`, `WAFT.md` wins.
 
-Terax runs shells, reads and writes files, and sends data to AI providers. The security model is defense-in-depth: no single guard is enough, so every boundary validates input before acting on it.
+Waft runs shells, reads and writes files, and sends data to AI providers. The security model is defense-in-depth: no single guard is enough, so every boundary validates input before acting on it.
 
 ## Boundaries
 
@@ -60,7 +60,7 @@ The Rust turn loop requests approval before executing tools that mutate files or
 3. Block cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`, AWS IPv6 metadata, etc.).
 4. Pin reqwest to the resolved IPs so a second DNS lookup cannot return a different address (DNS rebinding).
 
-Local LLM endpoints are explicitly allowed because the user opted in by pointing Terax at them, but they are still classified and logged.
+Local LLM endpoints are explicitly allowed because the user opted in by pointing Waft at them, but they are still classified and logged.
 
 ## Secret storage
 
@@ -74,7 +74,7 @@ Provider and voice keys use the service `terax-ai`. On macOS and Windows, `app.c
 
 Dictation uses the microphone only between the person's start and stop. Recordings stay in memory until they are written or thrown away. Without a key for the chosen service a Mac recognizes speech itself, and `requiresOnDeviceRecognition` keeps that audio on the Mac.
 
-In a terminal with Claude in front, Terax opens no microphone. It reads Claude's voice settings and key without writing them, and repeats that key into the terminal, so Claude records and sends the audio under the person's Claude account. The key is let go before any other input is queued, and when a permission or question opens, Claude leaves the foreground, the terminal closes or ten minutes pass.
+In a terminal with Claude in front, Waft opens no microphone. It reads Claude's voice settings and key without writing them, and repeats that key into the terminal, so Claude records and sends the audio under the person's Claude account. The key is let go before any other input is queued, and when a permission or question opens, Claude leaves the foreground, the terminal closes or ten minutes pass.
 
 ## OSC trust gating
 
@@ -84,7 +84,7 @@ The terminal parses OSC sequences from the PTY byte stream:
 - **OSC 133 A/B/C/D** marks prompt/command boundaries.
 - **OSC 777** is used by the agent detector to signal coding-agent state transitions.
 
-The agent detector (`src-tauri/src/modules/pty/agent_detect.rs`) is armed by `OSC 133;C;<cmd>` or by a self-armed marker and emits `terax:agent-signal` events. It is driven **only by OSC sequences**, never by raw output, so a repainting TUI never flaps.
+The agent detector (`src-tauri/src/modules/pty/agent_detect.rs`) is armed by `OSC 133;C;<cmd>` or by a self-armed marker and emits `waft:agent-signal` events. It is driven **only by OSC sequences**, never by raw output, so a repainting TUI never flaps.
 
 ## Invariants
 
@@ -96,7 +96,7 @@ The agent detector (`src-tauri/src/modules/pty/agent_detect.rs`) is armed by `OS
 
 ## See also
 
-- [`TERAX.md`](../../TERAX.md) - the architecture source of truth
+- [`WAFT.md`](../../WAFT.md) - the architecture source of truth
 - [`docs/README.md`](../README.md) - index of contributor guides
 - [Two-process model](two-process-model.md) - IPC boundary and command catalog
 - [AI subsystem](ai-subsystem.md) - tools, approval flow, and provider handling

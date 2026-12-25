@@ -295,7 +295,7 @@ async fn list() -> Option<Vec<Live>> {
         .env("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1")
         .kill_on_drop(true);
     for key in std::env::vars_os().map(|(key, _)| key) {
-        if key.to_string_lossy().starts_with("TERAX_") {
+        if key.to_string_lossy().starts_with("WAFT_") {
             cmd.env_remove(key);
         }
     }
@@ -949,7 +949,7 @@ mod tests {
     }
 
     #[test]
-    fn idle_in_claude_app_keeps_the_clock_without_opening_a_terax_tab() {
+    fn idle_in_claude_app_keeps_the_clock_without_opening_a_waft_tab() {
         let dir = tempfile::tempdir().unwrap();
         let project = Project::new(dir.path()).unwrap();
         let mut row = project

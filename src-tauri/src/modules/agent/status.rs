@@ -176,7 +176,7 @@ pub(super) fn classify(
         Availability::Unknown => (SetupState::Unavailable,"The agent did not report its version. Make sure its command runs, then retry.","Retry",false),
         Availability::Ready if signed_in == Some(false) => (SetupState::NotSignedIn,"Sign in using the agent CLI, then retry setup.","Retry",false),
         Availability::Ready if edits && (older > 0 || installed) => {
-            if older > 0 { (SetupState::NeedsUpdate,"Replace older Warp_Alt integration entries in one review.","Review update",true) }
+            if older > 0 { (SetupState::NeedsUpdate,"Replace older Waft integration entries in one review.","Review update",true) }
             else { (SetupState::Changed,"The installation differs from the last setup. Review the proposed repair; custom entries are preserved.","Review changes",true) }
         },
         Availability::Ready if !installed => (SetupState::Ready,"Set up alerts and the seven coordination tools together.","Set up",true),
@@ -195,7 +195,7 @@ pub(super) fn classify(
 pub(super) fn sessions(app: &tauri::AppHandle, provider: &str, since: u64) -> Vec<OpenSession> {
     let mut rows = crate::modules::agent_state::update_window(app, "main", |model| {
         let rows = session_rows(model.session_panes(), provider, since);
-        (terax_state::agents::Update::default(), rows)
+        (waft_state::agents::Update::default(), rows)
     });
     if provider == "claude" {
         if let Ok(path) = config_path(provider) {
@@ -218,7 +218,7 @@ pub(super) fn sessions(app: &tauri::AppHandle, provider: &str, since: u64) -> Ve
 fn session_rows<'a>(
     panes: impl IntoIterator<
         Item = (
-            &'a terax_state::agents::reducer::Agent,
+            &'a waft_state::agents::reducer::Agent,
             Option<u32>,
             Option<&'a str>,
         ),
@@ -235,7 +235,7 @@ fn session_rows<'a>(
             let id = agent
                 .session_id
                 .as_deref()
-                .filter(|s| terax_orchestrator::valid_thread_id(s));
+                .filter(|s| waft_orchestrator::valid_thread_id(s));
             let base = if provider == "claude" {
                 "claude --resume"
             } else {
@@ -332,7 +332,7 @@ mod tests {
     }
     #[test]
     fn sessions_filter_provider_and_start_time_and_never_guess_ids() {
-        use terax_state::agents::reducer::{reduce_agent, ModelEvent, SignalKind};
+        use waft_state::agents::reducer::{reduce_agent, ModelEvent, SignalKind};
         let make = |name, at| {
             let mut agent = None;
             reduce_agent(

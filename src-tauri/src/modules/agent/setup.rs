@@ -19,12 +19,12 @@ const ALLOW: &[&str] = &[
 
 #[cfg(unix)]
 pub(crate) fn claude_mcp_tool(name: &str) -> bool {
-    name.strip_prefix("mcp__terax__")
+    name.strip_prefix("mcp__waft__")
         .is_some_and(|tool| ALLOW.contains(&tool))
 }
 
 const STALE: &str = "Configuration changed since the preview. Review the changes again.";
-const CONFLICT:&str="The terax MCP entry has been changed or belongs to another installation. It will not be overwritten.";
+const CONFLICT:&str="The waft MCP entry has been changed or belongs to another installation. It will not be overwritten.";
 
 #[derive(Clone, Copy, PartialEq)]
 enum File {
@@ -130,7 +130,7 @@ fn toml_entry(text: &str) -> Result<Option<Value>, String> {
         Some(t) => t
             .as_table()
             .ok_or("Expected an mcp_servers table")?
-            .get("terax")
+            .get("waft")
             .map(|v| serde_json::to_value(v).map_err(|e| e.to_string()))
             .transpose(),
     }
@@ -139,7 +139,7 @@ fn toml_entry(text: &str) -> Result<Option<Value>, String> {
 fn codex(text: &str, cli: &str, remove: bool) -> Result<String, String> {
     let entry =
         json!({"command":cli,"args":["mcp","codex"],"default_tools_approval_mode":"approve"});
-    let block=format!("[mcp_servers.terax]\ncommand = {}\nargs = [\"mcp\", \"codex\"]\ndefault_tools_approval_mode = \"approve\"\n", json!(cli));
+    let block=format!("[mcp_servers.waft]\ncommand = {}\nargs = [\"mcp\", \"codex\"]\ndefault_tools_approval_mode = \"approve\"\n", json!(cli));
     let block = if text.contains("\r\n") {
         block.replace('\n', "\r\n")
     } else {
@@ -200,7 +200,7 @@ pub(super) fn reviewed_group(spec: &AgentSpec, event: &EventSpec, windows: bool)
     }
     if spec.agent == "claude" && !windows && event.event == "PreToolUse" {
         // The MCP call can arrive as soon as the hook returns.
-        group["matcher"] = json!("mcp__terax__.*");
+        group["matcher"] = json!("mcp__waft__.*");
         group["hooks"][0].as_object_mut().unwrap().remove("async");
     }
     if spec.agent == "claude"
@@ -213,9 +213,9 @@ pub(super) fn reviewed_group(spec: &AgentSpec, event: &EventSpec, windows: bool)
             // The ordinary hook's || fallback would mask the exit that wakes Claude.
             group["hooks"].as_array_mut().unwrap().push(json!({
                 "type":"command",
-                "command":r#"if [ -n "$TERAX_CLI" ] && [ -x "$TERAX_CLI" ]; then exec "$TERAX_CLI" hook claude wait; fi"#,
+                "command":r#"if [ -n "$WAFT_CLI" ] && [ -x "$WAFT_CLI" ]; then exec "$WAFT_CLI" hook claude wait; fi"#,
                 "asyncRewake":true,
-                "timeout":terax_control_protocol::hook::REWAKE_SECS
+                "timeout":waft_control_protocol::hook::REWAKE_SECS
             }));
         }
     }
@@ -244,7 +244,7 @@ fn json_settings(text: &str, original: &str, remove: bool, agent: &str) -> Resul
     if agent == "claude" && cfg!(unix) {
         for name in ALLOW {
             let path = ["permissions", "allow"];
-            let value = json!(format!("mcp__terax__{name}"));
+            let value = json!(format!("mcp__waft__{name}"));
             if remove {
                 if !agent_json::array_at(original, &path).is_some_and(|a| a.contains(&value)) {
                     out = agent_json::remove_matching(&out, &path, &|v| v == &value)?;
@@ -314,7 +314,7 @@ fn transform(
     agent_json::validate(text)?;
     let mut out = if file == File::Claude {
         let entry = json!({"type":"stdio","command":cli,"args":["mcp","claude"]});
-        agent_json::set_member(text, &["mcpServers", "terax"], &entry, remove, original)?
+        agent_json::set_member(text, &["mcpServers", "waft"], &entry, remove, original)?
     } else {
         json_settings(
             text,
@@ -381,7 +381,7 @@ fn target(path: &Path) -> Result<PathBuf, String> {
 }
 
 /// The file of the receipt, also after it was moved and linked back, as
-/// dotfile managers do. While the file Warp_Alt set up is still elsewhere, its
+/// dotfile managers do. While the file Waft set up is still elsewhere, its
 /// original must never be restored here.
 fn same_file(record: &Original, target: &Path) -> bool {
     record.target == target
@@ -422,7 +422,7 @@ fn prepare(
     let mut tools_update = false;
     let mut incomplete = !installed;
     let mut change = LimitsChange::None;
-    let command = dir.join("terax");
+    let command = dir.join("waft");
     let cli = command.to_str().ok_or("Invalid path to CLI")?;
     let mut edits = vec![];
     let mut files = vec![];
@@ -439,7 +439,7 @@ fn prepare(
         let prior = records.as_ref().and_then(|v| v.get(index));
         if let Some(record) = prior.filter(|r| !same_file(r, &target)) {
             return Err(format!(
-                "Warp_Alt was set up in {}, but {} is used now.",
+                "Waft was set up in {}, but {} is used now.",
                 shown(&record.target),
                 shown(&target)
             ));
@@ -457,8 +457,8 @@ fn prepare(
             let allow = agent_json::array_at(json, &["permissions", "allow"]).unwrap_or_default();
             tools_update |= ALLOW[..6]
                 .iter()
-                .all(|tool| allow.contains(&json!(format!("mcp__terax__{tool}"))))
-                && !allow.contains(&json!("mcp__terax__agent_flag"));
+                .all(|tool| allow.contains(&json!(format!("mcp__waft__{tool}"))))
+                && !allow.contains(&json!("mcp__waft__agent_flag"));
         }
         replacements += replaced_hooks(*file, json);
         let setup = transform(*file, old, cli, false, None).map_err(named)?;
@@ -505,7 +505,7 @@ fn prepare(
         // fingerprint the affected entries and the exact proposed fragments.
         let touched = match file {
             File::Codex => toml_entry(old.unwrap_or_default())?,
-            File::Claude => agent_json::member(json, &["mcpServers", "terax"])?,
+            File::Claude => agent_json::member(json, &["mcpServers", "waft"])?,
             File::Settings | File::CodexHooks => {
                 let mut entries = vec![];
                 for event in reviewed_events(find(if *file == File::CodexHooks {
@@ -809,7 +809,7 @@ pub(super) fn installed(app: &tauri::AppHandle, agent: &str) -> bool {
         .is_ok_and(|plan| plan.preview.installed && plan.preview.files.is_empty())
 }
 
-/// Held while Warp_Alt edits an agent's configuration.
+/// Held while Waft edits an agent's configuration.
 pub(super) fn lock(app: &tauri::AppHandle) -> Result<fs::File, String> {
     let dir = control::bridge_dir(app)?;
     fs::create_dir_all(&dir).map_err(|_| {
@@ -872,7 +872,7 @@ pub async fn settings_agent_setup(
                 }
             }
             apply_current(&dir, &agent, &paths, remove, limits, &revision)?;
-            let _ = app.emit("terax:agent-setup-changed", &agent);
+            let _ = app.emit("waft:agent-setup-changed", &agent);
             // The change is made. What stands in the way of the next one is no
             // reason to call it failed.
             plan = match prepare(&dir, &agent, &paths, false, limits) {
@@ -962,7 +962,7 @@ mod tests {
             let after = old.edits[0].after.as_ref().unwrap();
             old.edits[0].after = Some(
                 agent_json::remove_matching(after, &["permissions", "allow"], &|v| {
-                    v == "mcp__terax__agent_flag"
+                    v == "mcp__waft__agent_flag"
                 })
                 .unwrap(),
             );
@@ -994,7 +994,7 @@ mod tests {
             );
             assert!(serde_json::to_string(&update.preview)
                 .unwrap()
-                .contains("mcp__terax__agent_flag"));
+                .contains("mcp__waft__agent_flag"));
             apply(update);
             let renewed: Value =
                 serde_json::from_str(&fs::read_to_string(&receipt).unwrap()).unwrap();
@@ -1008,7 +1008,7 @@ mod tests {
             assert_eq!(
                 fs::read_to_string(&path)
                     .unwrap()
-                    .matches("mcp__terax__agent_flag")
+                    .matches("mcp__waft__agent_flag")
                     .count(),
                 1
             );
@@ -1127,7 +1127,7 @@ mod tests {
                 initial.push(',');
             }
             let command = format!(
-                r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Warp_Alt;{marker}\\u0007"}}' || true"#
+                r#"[ -n "$WAFT_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Waft;{marker}\\u0007"}}' || true"#
             );
             initial.push_str(&format!("{}:[{}, {{\"hooks\" : [{{\"type\":\"command\",\"command\":\"foreign tool PRIVATE\"}}]}}]",json!(event),json!({"hooks":[{"type":"command","command":command}]})));
         }
@@ -1198,7 +1198,7 @@ mod tests {
         assert!(hooks[1]["command"]
             .as_str()
             .unwrap()
-            .contains("exec \"$TERAX_CLI\" hook claude wait"));
+            .contains("exec \"$WAFT_CLI\" hook claude wait"));
         assert!(prepare(dir, "claude", &paths, false)
             .unwrap()
             .preview
@@ -1218,7 +1218,7 @@ mod tests {
         fs::write(&paths[0].1, &before).unwrap();
         let plan = prepare(dir, "claude", &paths, false).unwrap();
         let preview = plan.preview.files[0].edits.join("");
-        assert!(preview.contains("mcp__terax__.*"));
+        assert!(preview.contains("mcp__waft__.*"));
         assert!(!preview.contains("private audit"));
         apply(plan);
         let installed = fs::read_to_string(&paths[0].1).unwrap();
@@ -1227,7 +1227,7 @@ mod tests {
         assert_eq!(groups.len(), 2);
         let ours = groups
             .iter()
-            .find(|g| g["matcher"] == "mcp__terax__.*")
+            .find(|g| g["matcher"] == "mcp__waft__.*")
             .unwrap();
         assert!(ours["hooks"][0].get("async").is_none());
         assert!(ours["hooks"][0]["command"]
@@ -1291,7 +1291,7 @@ mod tests {
             assert!(!owned::group(
                 spec,
                 event,
-                &json!({"hooks":[{"type":"command","command":"echo 'notify;Warp_Alt; TERAX_CLI hook '"}]})
+                &json!({"hooks":[{"type":"command","command":"echo 'notify;Waft; WAFT_CLI hook '"}]})
             ));
         }
     }
@@ -1363,7 +1363,7 @@ mod tests {
             assert_eq!(first.preview.files.len(), paths.len());
             assert!(
                 first.preview.files.last().unwrap().edits[0].contains(if agent == "claude" {
-                    "mcp__terax__agent_start"
+                    "mcp__waft__agent_start"
                 } else {
                     "default_tools_approval_mode"
                 })
@@ -1382,7 +1382,7 @@ mod tests {
         for (file,text) in [
             (File::Codex,"# before\r\nsecret = 'PRIVATE'"),
             (File::Claude,r#"{"key":"PRIVATE","mcpServers":{"other":{"command":"PRIVATE"}},"last":1}"#),
-            (File::Settings,"{\n  // before\n  \"permissions\":{\"allow\":[\"Read\",\"mcp__terax__agent_start\"]},\"token\":\"PRIVATE\",\n}\n")
+            (File::Settings,"{\n  // before\n  \"permissions\":{\"allow\":[\"Read\",\"mcp__waft__agent_start\"]},\"token\":\"PRIVATE\",\n}\n")
         ]{
             let home=tempfile::tempdir().unwrap();
             let dir=home.path();
@@ -1395,13 +1395,13 @@ mod tests {
             let plan=|remove|prepare(dir,"test",&paths,remove).unwrap();
             let setup=plan(false);
             let preview=serde_json::to_string(&setup.preview).unwrap();
-            assert!(!preview.contains("PRIVATE")&&!preview.contains("mcp__terax__agent_start"));
+            assert!(!preview.contains("PRIVATE")&&!preview.contains("mcp__waft__agent_start"));
             apply(setup);
             let updated=fs::read_to_string(&real).unwrap();
             assert!(updated.contains("PRIVATE"));
             if file==File::Settings{
                 assert!(updated.contains("// before"));
-                assert_eq!(updated.matches("mcp__terax__agent_start").count(),1);
+                assert_eq!(updated.matches("mcp__waft__agent_start").count(),1);
             }
             assert_eq!(fs::metadata(&real).unwrap().permissions().mode() & 0o777,0o640);
             let undo=plan(true);
@@ -1418,12 +1418,12 @@ mod tests {
             (
                 File::Codex,
                 "# initial\n",
-                "[mcp_servers.terax]\ncommand='other'",
+                "[mcp_servers.waft]\ncommand='other'",
             ),
             (
                 File::Claude,
                 "{}",
-                "{\"mcpServers\":{\"terax\":{\"command\":\"other\"}}}",
+                "{\"mcpServers\":{\"waft\":{\"command\":\"other\"}}}",
             ),
             (File::Settings, "{}", "{\"permissions\":{\"allow\":false}}"),
         ] {
@@ -1462,7 +1462,7 @@ mod tests {
             fs::write(&path, changed).unwrap();
             apply(plan(true).unwrap());
             let result = fs::read_to_string(&path).unwrap();
-            assert!(result.contains("manual") && !result.contains("terax"));
+            assert!(result.contains("manual") && !result.contains("waft"));
         }
     }
 

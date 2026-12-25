@@ -2,7 +2,7 @@ import type { LspCustomServer } from "@/core/commands";
 import { drivePathKey } from "@/core/desktopPaths";
 import type { Extension } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import type { TeraxLspClient } from "@/features/lsp/lib/client";
+import type { WaftLspClient } from "@/features/lsp/lib/client";
 import { type LspPreset, serverForLanguage } from "@/core/lspPresets";
 import { pathToFileUri } from "@/features/lsp/lib/uri";
 import type { Transport } from "codemirror-languageserver";
@@ -78,7 +78,7 @@ export function createLspSessionController(platform: Platform) {
     slot: number;
     preset: LspPreset;
     root: string;
-    client: TeraxLspClient;
+    client: WaftLspClient;
     transport: LspTransport;
     refs: Map<string, { tabId: number; count: number }>;
     idleTimer: ReturnType<typeof setTimeout> | null;
@@ -282,7 +282,7 @@ export function createLspSessionController(platform: Platform) {
     const store = platform.runtime;
     store.upsertSession({ key, presetId: preset.id, root, status: "starting" });
 
-    const [transport, { TeraxLspClient }] = await Promise.all([
+    const [transport, { WaftLspClient }] = await Promise.all([
       platform.transport(),
       import("@/features/lsp/lib/client"),
     ]).catch((error) => {
@@ -290,8 +290,8 @@ export function createLspSessionController(platform: Platform) {
       throw error;
     });
 
-    if (TeraxLspClient.hostPid === null) {
-      TeraxLspClient.hostPid = await platform.hostPid().catch(() => null);
+    if (WaftLspClient.hostPid === null) {
+      WaftLspClient.hostPid = await platform.hostPid().catch(() => null);
     }
 
     if (start.cancelled) {
@@ -318,7 +318,7 @@ export function createLspSessionController(platform: Platform) {
     }
 
     const rootUri = pathToFileUri(root);
-    const client = new TeraxLspClient({
+    const client = new WaftLspClient({
       transport,
       rootUri,
       workspaceFolders: [{ uri: rootUri, name: basename(root) }],

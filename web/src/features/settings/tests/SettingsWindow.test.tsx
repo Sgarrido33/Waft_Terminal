@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, within } from "@solidjs/testing-library";
 import { ThemeProvider } from "@/features/theme";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import defaults from "../../../../../src-tauri/crates/terax-state/src/settings/tests/fixtures/defaults.json";
+import defaults from "../../../../../src-tauri/crates/waft-state/src/settings/tests/fixtures/defaults.json";
 import { PAGES, type PageId, SETTINGS, type SettingEntry } from "../catalog";
 
 const bridge = vi.hoisted(() => ({
@@ -50,7 +50,7 @@ vi.mock("@tauri-apps/api/core", async (importOriginal) => ({
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 vi.mock("@tauri-apps/api/app", () => ({
   getVersion: async () => "1.0.0",
-  getName: async () => "Warp_Alt",
+  getName: async () => "Waft",
 }));
 vi.mock("@tauri-apps/plugin-os", () => ({
   platform: () => "macos",
@@ -62,7 +62,7 @@ vi.mock("@tauri-apps/plugin-autostart", () => ({
 vi.mock("@tauri-apps/api/webviewWindow", () => ({
   getCurrentWebviewWindow: () => ({
     listen: async (name: string, listener: typeof bridge.listener) => {
-      expect(name).toBe("terax:settings-tab");
+      expect(name).toBe("waft:settings-tab");
       bridge.listener = listener;
       return bridge.stop;
     },

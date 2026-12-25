@@ -16,7 +16,7 @@ fn change(path: &str, status: FileStatus) -> DiffFileSummary {
 
 #[test]
 fn parses_checkpoint_listing_in_turn_order() {
-    let listing = "refs/terax/checkpoints/t1/10\u{0}c10\u{0}tree10\u{0}p10\u{0}1700000010\nrefs/terax/checkpoints/t1/2\u{0}c2\u{0}tree2\u{0}\u{0}1700000002\nrefs/terax/checkpoints/t1/x\u{0}bad\u{0}\u{0}\u{0}0\n";
+    let listing = "refs/waft/checkpoints/t1/10\u{0}c10\u{0}tree10\u{0}p10\u{0}1700000010\nrefs/waft/checkpoints/t1/2\u{0}c2\u{0}tree2\u{0}\u{0}1700000002\nrefs/waft/checkpoints/t1/x\u{0}bad\u{0}\u{0}\u{0}0\n";
     let infos = parse_checkpoint_list(listing.as_bytes());
     assert_eq!(infos.len(), 2);
     assert_eq!(infos[0].turn, 2);
@@ -232,7 +232,7 @@ fn limits_serialize_as_explicit_flags() {
 #[test]
 fn checkpoint_info_serializes_the_ref_under_its_real_name() {
     let info = CheckpointInfo {
-        ref_name: "refs/terax/checkpoints/t/1".into(),
+        ref_name: "refs/waft/checkpoints/t/1".into(),
         task_id: "t".into(),
         turn: 1,
         commit: "c".into(),
@@ -242,7 +242,7 @@ fn checkpoint_info_serializes_the_ref_under_its_real_name() {
         worktree_id: Some("abc".into()),
     };
     let json = serde_json::to_value(&info).unwrap();
-    assert_eq!(json["ref"], "refs/terax/checkpoints/t/1");
+    assert_eq!(json["ref"], "refs/waft/checkpoints/t/1");
     assert_eq!(json["createdAtSecs"], 5);
     assert!(
         json.get("worktreeId").is_none(),

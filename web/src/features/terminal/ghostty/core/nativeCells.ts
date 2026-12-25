@@ -3,7 +3,7 @@ import type {
   Rgb,
   TerminalCellReader,
 } from "@/features/terminal/ghostty/core/packedCells";
-import { CellFlags } from "@terax/ghostty-core/protocol";
+import { CellFlags } from "@waft/ghostty-core/protocol";
 
 export class NativeCellView implements TerminalCellReader {
   private readonly codepoints: Uint32Array;

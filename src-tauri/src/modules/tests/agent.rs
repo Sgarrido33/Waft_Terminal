@@ -35,15 +35,15 @@ fn commands(root: &Value, event: &str) -> Vec<String> {
 fn commands_resolve_the_cli_through_the_environment_for_every_shell() {
     assert_eq!(
         hook_command(Dialect::Posix, "codex", "Stop"),
-        r#"[ -n "$TERAX_CLI" ] && "$TERAX_CLI" hook codex Stop || printf '{}'"#
+        r#"[ -n "$WAFT_CLI" ] && "$WAFT_CLI" hook codex Stop || printf '{}'"#
     );
     assert_eq!(
         hook_command(Dialect::Cmd, "gemini", "AfterAgent"),
-        r#"if defined TERAX_CLI ("%TERAX_CLI%" hook gemini AfterAgent) else (echo {})"#
+        r#"if defined WAFT_CLI ("%WAFT_CLI%" hook gemini AfterAgent) else (echo {})"#
     );
     assert_eq!(
         hook_command(Dialect::PowerShell, "claude", "Stop"),
-        r#"if ($env:TERAX_CLI) { & $env:TERAX_CLI hook claude Stop } else { '{}' }"#
+        r#"if ($env:WAFT_CLI) { & $env:WAFT_CLI hook claude Stop } else { '{}' }"#
     );
 }
 
@@ -54,7 +54,7 @@ fn no_command_embeds_a_path_or_interpolated_input() {
             for event in agent.events {
                 let group = hook_group(agent, event, windows);
                 let command = group["hooks"][0]["command"].as_str().unwrap();
-                assert!(command.contains("TERAX_CLI"), "{command}");
+                assert!(command.contains("WAFT_CLI"), "{command}");
                 assert!(
                     command
                         .chars()
@@ -105,7 +105,7 @@ fn claude_installs_only_the_lifecycle_events_with_platform_shells() {
     assert!(hook.get("async").is_none());
     assert!(hook.get("shell").is_none());
     assert_eq!(unix["hooks"]["SessionEnd"][0]["hooks"][0]["timeout"], 5);
-    assert!(commands(&unix, "Stop")[0].starts_with("[ -n \"$TERAX_CLI\" ]"));
+    assert!(commands(&unix, "Stop")[0].starts_with("[ -n \"$WAFT_CLI\" ]"));
 
     let windows = parsed(&install("claude", None, true));
     let hook = &windows["hooks"]["Stop"][0]["hooks"][0];
@@ -113,7 +113,7 @@ fn claude_installs_only_the_lifecycle_events_with_platform_shells() {
     assert!(hook["command"]
         .as_str()
         .unwrap()
-        .starts_with("if ($env:TERAX_CLI)"));
+        .starts_with("if ($env:WAFT_CLI)"));
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn codex_installs_the_lifecycle_events_with_a_windows_override() {
     assert!(hook["command"]
         .as_str()
         .unwrap()
-        .starts_with("if defined TERAX_CLI"));
+        .starts_with("if defined WAFT_CLI"));
 }
 
 #[test]
@@ -178,10 +178,10 @@ fn gemini_uses_matchers_names_and_cmd_on_windows() {
     let unix = parsed(&install("gemini", None, false));
     assert_eq!(unix["hooks"].as_object().unwrap().len(), 5);
     assert_eq!(unix["hooks"]["BeforeAgent"][0]["matcher"], "*");
-    assert_eq!(unix["hooks"]["AfterAgent"][0]["hooks"][0]["name"], "terax");
+    assert_eq!(unix["hooks"]["AfterAgent"][0]["hooks"][0]["name"], "waft");
     assert!(commands(&unix, "AfterAgent")[0].contains("hook gemini AfterAgent"));
     let windows = parsed(&install("gemini", None, true));
-    assert!(commands(&windows, "Notification")[0].starts_with("if defined TERAX_CLI"));
+    assert!(commands(&windows, "Notification")[0].starts_with("if defined WAFT_CLI"));
 }
 
 #[test]
@@ -234,7 +234,7 @@ fn install_reconciles_away_stale_groups_it_no_longer_wants() {
             for event in spec(agent).events {
                 let ours = commands(&value, event.event)
                     .iter()
-                    .filter(|command| command.contains("TERAX_CLI") || command.contains("hook "))
+                    .filter(|command| command.contains("WAFT_CLI") || command.contains("hook "))
                     .count();
                 assert_eq!(ours, usize::from(event.wanted), "{agent} {}", event.event);
                 if !event.wanted && !["PreToolUse", "BeforeTool"].contains(&event.event) {
@@ -276,10 +276,10 @@ fn installed_hook_definitions_are_byte_stable_across_versions() {
         hook_group(spec, event, windows)
     };
     let posix = |agent: &str, event: &str| {
-        format!(r#"[ -n "$TERAX_CLI" ] && "$TERAX_CLI" hook {agent} {event} || printf '{{}}'"#)
+        format!(r#"[ -n "$WAFT_CLI" ] && "$WAFT_CLI" hook {agent} {event} || printf '{{}}'"#)
     };
     let cmd = |agent: &str, event: &str| {
-        format!(r#"if defined TERAX_CLI ("%TERAX_CLI%" hook {agent} {event}) else (echo {{}})"#)
+        format!(r#"if defined WAFT_CLI ("%WAFT_CLI%" hook {agent} {event}) else (echo {{}})"#)
     };
 
     assert_eq!(
@@ -321,7 +321,7 @@ fn installed_hook_definitions_are_byte_stable_across_versions() {
         group("claude", "Stop", true),
         json!({ "hooks": [{
             "type": "command",
-            "command": r#"if ($env:TERAX_CLI) { & $env:TERAX_CLI hook claude Stop } else { '{}' }"#,
+            "command": r#"if ($env:WAFT_CLI) { & $env:WAFT_CLI hook claude Stop } else { '{}' }"#,
             "shell": "powershell"
         }] })
     );
@@ -329,7 +329,7 @@ fn installed_hook_definitions_are_byte_stable_across_versions() {
         group("gemini", "AfterAgent", false),
         json!({
             "matcher": "*",
-            "hooks": [{ "type": "command", "name": "terax", "command": posix("gemini", "AfterAgent") }]
+            "hooks": [{ "type": "command", "name": "waft", "command": posix("gemini", "AfterAgent") }]
         })
     );
 }
@@ -379,11 +379,11 @@ fn agent_json_strip(text: &str) -> String {
 
 #[test]
 fn legacy_hooks_are_migrated_not_duplicated() {
-    let command = r#"[ -n "$TERAX_TERMINAL" ] && printf '{"terminalSequence":"\\u001b]777;notify;Warp_Alt;attention\\u0007"}' || true"#;
+    let command = r#"[ -n "$WAFT_TERMINAL" ] && printf '{"terminalSequence":"\\u001b]777;notify;Waft;attention\\u0007"}' || true"#;
     let legacy = json!({"hooks":{"Notification":[{"hooks":[{"type":"command","command":command}]}],"Stop":[{"hooks":[{"type":"command","command":"mine"}]}]}});
     let out = parsed(&install("claude", Some(&legacy.to_string()), false));
     assert_eq!(commands(&out, "Notification").len(), 1);
-    assert!(commands(&out, "Notification")[0].contains("TERAX_CLI"));
+    assert!(commands(&out, "Notification")[0].contains("WAFT_CLI"));
     assert!(commands(&out, "Stop").contains(&"mine".to_string()));
 }
 
@@ -451,7 +451,7 @@ fn plans_describe_the_before_and_after_for_a_diff() {
     let fresh = plan_at("claude", Action::Install, &path, None, false).unwrap();
     assert!(fresh.changed);
     assert_eq!(fresh.before, None);
-    assert!(fresh.after.as_deref().unwrap().contains("TERAX_CLI"));
+    assert!(fresh.after.as_deref().unwrap().contains("WAFT_CLI"));
 
     let again = plan_at("claude", Action::Install, &path, fresh.after.clone(), false).unwrap();
     assert!(!again.changed);
@@ -531,7 +531,7 @@ fn temp_files_are_private_unique_and_never_leak_a_wider_mode() {
     let leftovers = std::fs::read_dir(dir.path())
         .unwrap()
         .filter_map(Result::ok)
-        .filter(|entry| entry.file_name().to_string_lossy().contains("terax-tmp"))
+        .filter(|entry| entry.file_name().to_string_lossy().contains("waft-tmp"))
         .count();
     assert_eq!(leftovers, 2, "only the two files created directly above");
 }
@@ -581,7 +581,7 @@ fn symlinked_and_private_configs_keep_their_identity() {
         .is_symlink());
     assert!(std::fs::read_to_string(&managed)
         .unwrap()
-        .contains("TERAX_CLI"));
+        .contains("WAFT_CLI"));
     let mode = std::fs::metadata(&managed).unwrap().permissions().mode() & 0o777;
     assert_eq!(mode, 0o600);
 }
@@ -589,10 +589,10 @@ fn symlinked_and_private_configs_keep_their_identity() {
 #[test]
 fn the_pi_extension_calls_the_cli_and_stays_inert_elsewhere() {
     let extension = pi_extension();
-    assert!(extension.contains("process.env.TERAX_CLI"));
-    assert!(extension.contains("process.env.TERAX_PANE_ID"));
+    assert!(extension.contains("process.env.WAFT_CLI"));
+    assert!(extension.contains("process.env.WAFT_PANE_ID"));
     assert!(extension.contains(r#"["hook", "pi", event]"#));
-    assert!(extension.starts_with("// terax-pi-notifications-v2"));
+    assert!(extension.starts_with("// waft-pi-notifications-v2"));
     assert!(extension.contains("windowsHide: true"));
     assert!(!extension.contains("777"));
     for event in ["SessionStart", "UserPromptSubmit", "Stop", "SessionEnd"] {
@@ -605,13 +605,13 @@ fn the_pi_extension_calls_the_cli_and_stays_inert_elsewhere() {
 }
 
 #[test]
-fn pi_install_replaces_only_terax_owned_files() {
-    let p = Path::new("/x/terax-notifications.ts");
+fn pi_install_replaces_only_waft_owned_files() {
+    let p = Path::new("/x/waft-notifications.ts");
     assert_eq!(
         pi_after(None, Action::Install, p).unwrap().as_deref(),
         Some(pi_extension().as_str())
     );
-    let v1 = "// terax-pi-notifications-v1\nexport default () => {}\n";
+    let v1 = "// waft-pi-notifications-v1\nexport default () => {}\n";
     assert_eq!(
         pi_after(Some(v1), Action::Install, p).unwrap().as_deref(),
         Some(pi_extension().as_str())
@@ -665,6 +665,6 @@ fn unknown_agents_and_actions_are_rejected() {
 fn conout_marker_matches_detector_format() {
     assert_eq!(
         conout_marker("gemini", "attention"),
-        "\u{1b}]777;notify;Warp_Alt;gemini;attention\u{7}"
+        "\u{1b}]777;notify;Waft;gemini;attention\u{7}"
     );
 }

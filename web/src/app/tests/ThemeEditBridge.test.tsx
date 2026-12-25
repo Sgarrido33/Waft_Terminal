@@ -37,7 +37,7 @@ vi.mock("@tauri-apps/api/event", () => ({
   },
 }));
 vi.mock("@tauri-apps/api/path", () => ({
-  appConfigDir: async () => "/terax/config",
+  appConfigDir: async () => "/waft/config",
   join: async (...parts: string[]) => parts.join("/"),
 }));
 vi.mock("@tauri-apps/api/window", () => ({
@@ -45,13 +45,13 @@ vi.mock("@tauri-apps/api/window", () => ({
 }));
 
 const { commands } = mocks;
-const dir = "/terax/config/themes";
+const dir = "/waft/config/themes";
 const custom = {
   id: "custom-1",
   name: "Custom",
   variants: { dark: { colors: { primary: "#123456" } } },
 };
-const path = `${dir}/${custom.id}.terax-theme`;
+const path = `${dir}/${custom.id}.waft-theme`;
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -133,7 +133,7 @@ it("deduplicates in-flight create requests and opens a pinned local theme tab", 
   );
   const id = commands.themesCustomSave.mock.calls[0][0].id as string;
   expect(commands.fsWriteFile).toHaveBeenCalledExactlyOnceWith(
-    `${dir}/${id}.terax-theme`,
+    `${dir}/${id}.waft-theme`,
     expect.stringContaining(id),
     null,
     "theme",
@@ -142,7 +142,7 @@ it("deduplicates in-flight create requests and opens a pinned local theme tab", 
     kind: "openTab",
     spaceId: "local-space",
     activate: true,
-    tab: { kind: "editor", path: `${dir}/${id}.terax-theme`, pin: true },
+    tab: { kind: "editor", path: `${dir}/${id}.waft-theme`, pin: true },
   });
   expect(commands.settingsUpdate).toHaveBeenCalledExactlyOnceWith(
     { themeId: id },
@@ -274,11 +274,11 @@ it("reingests only registered files from the themes folder after editor saves", 
   });
   emit("fs:file-written", {
     source: "editor",
-    path: "/elsewhere/custom-1.terax-theme",
+    path: "/elsewhere/custom-1.waft-theme",
   });
   emit("fs:file-written", {
     source: "editor",
-    path: `${dir}/unknown.terax-theme`,
+    path: `${dir}/unknown.waft-theme`,
   });
   emit("fs:file-written", { source: "theme", path });
   emit("fs:file-written", { source: "editor", path });
@@ -309,7 +309,7 @@ it("reingests only registered files from the themes folder after editor saves", 
   expect(commands.themesCustomSave).toHaveBeenCalledTimes(1);
 
   commands.fsCanonicalize.mockImplementation(async (file) =>
-    file === dir ? dir : "/outside/custom-1.terax-theme",
+    file === dir ? dir : "/outside/custom-1.waft-theme",
   );
   emit("fs:file-written", { source: "editor", path });
   await vi.waitFor(() =>

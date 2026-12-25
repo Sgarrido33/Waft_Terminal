@@ -102,7 +102,7 @@ export function ForYou(props: {
   onLand(tabId: number, leafId: number): Promise<unknown>;
   onOpenTab(tabId: number): void;
   onOpenFolder?(cwd: string): void;
-  /** Sessions outside Warp_Alt have been looked through. */
+  /** Sessions outside Waft have been looked through. */
   scanned?: boolean;
   onOpened?(): void;
 }) {
@@ -148,7 +148,7 @@ export function ForYou(props: {
   );
   const settled = () => performance.now() - movedAt() > GUARD_MS;
 
-  // Who waits outside Warp_Alt is only known while somebody looks.
+  // Who waits outside Waft is only known while somebody looks.
   void foundSessions.watch(true).catch(() => {});
   onCleanup(() => void foundSessions.watch(false).catch(() => {}));
 
@@ -665,9 +665,7 @@ export function ForYou(props: {
       <Show when={nothing()}>
         <EmptyState
           icon={Notification01Icon}
-          title={
-            props.scanned ? "All caught up" : "Nothing needs you in Warp_Alt"
-          }
+          title={props.scanned ? "All caught up" : "Nothing needs you in Waft"}
         />
       </Show>
       <Show when={list().needs.length}>

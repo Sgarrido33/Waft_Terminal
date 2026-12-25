@@ -3,7 +3,7 @@
 //! numbers are taken from the file and nothing about it is ever logged.
 use super::*;
 use std::io::Read;
-use terax_control_protocol::hook::{StatusLimit, StatusReport};
+use waft_control_protocol::hook::{StatusLimit, StatusReport};
 
 const MAX_BYTES: u64 = 32 * 1024 * 1024;
 

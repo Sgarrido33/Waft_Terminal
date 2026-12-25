@@ -105,29 +105,29 @@ fn ignores_bell_and_plain_output() {
 }
 
 #[test]
-fn terax_marker_drives_status() {
+fn waft_marker_drives_status() {
     let mut d = AgentDetector::new();
     run(&mut d, &osc("133;C;claude"));
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;attention")),
+        run(&mut d, &osc("777;notify;Waft;attention")),
         vec![Transition::Attention]
     );
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;working")),
+        run(&mut d, &osc("777;notify;Waft;working")),
         vec![Transition::Working]
     );
-    assert!(run(&mut d, &osc("777;notify;Warp_Alt;working")).is_empty());
+    assert!(run(&mut d, &osc("777;notify;Waft;working")).is_empty());
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;finished")),
+        run(&mut d, &osc("777;notify;Waft;finished")),
         vec![Transition::Finished]
     );
 }
 
 #[test]
-fn terax_marker_auto_arms_without_preexec() {
+fn waft_marker_auto_arms_without_preexec() {
     let mut d = AgentDetector::new();
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;attention")),
+        run(&mut d, &osc("777;notify;Waft;attention")),
         vec![started("claude"), Transition::Attention]
     );
 }
@@ -136,12 +136,12 @@ fn terax_marker_auto_arms_without_preexec() {
 fn four_field_marker_self_arms_named_agent() {
     let mut d = AgentDetector::new();
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;codex;working")),
+        run(&mut d, &osc("777;notify;Waft;codex;working")),
         vec![started("codex"), Transition::Working]
     );
     let mut g = AgentDetector::new();
     assert_eq!(
-        run(&mut g, &osc("777;notify;Warp_Alt;gemini;finished")),
+        run(&mut g, &osc("777;notify;Waft;gemini;finished")),
         vec![started("gemini"), Transition::Finished]
     );
 }
@@ -150,11 +150,11 @@ fn four_field_marker_self_arms_named_agent() {
 fn pi_marker_self_arms_and_drives_status() {
     let mut d = AgentDetector::new();
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;pi;working")),
+        run(&mut d, &osc("777;notify;Waft;pi;working")),
         vec![started("pi"), Transition::Working]
     );
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;pi;finished")),
+        run(&mut d, &osc("777;notify;Waft;pi;finished")),
         vec![Transition::Finished]
     );
 }
@@ -162,10 +162,10 @@ fn pi_marker_self_arms_and_drives_status() {
 #[test]
 fn four_field_marker_ignores_unknown_agent() {
     let mut d = AgentDetector::new();
-    assert!(run(&mut d, &osc("777;notify;Warp_Alt;evil;attention")).is_empty());
+    assert!(run(&mut d, &osc("777;notify;Waft;evil;attention")).is_empty());
     // A known agent in the same chunk still works.
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;codex;attention")),
+        run(&mut d, &osc("777;notify;Waft;codex;attention")),
         vec![started("codex"), Transition::Attention]
     );
 }
@@ -175,15 +175,15 @@ fn four_field_marker_drives_status_after_preexec() {
     let mut d = AgentDetector::new();
     run(&mut d, &osc("133;C;gemini"));
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;gemini;attention")),
+        run(&mut d, &osc("777;notify;Waft;gemini;attention")),
         vec![Transition::Attention]
     );
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;gemini;working")),
+        run(&mut d, &osc("777;notify;Waft;gemini;working")),
         vec![Transition::Working]
     );
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;gemini;finished")),
+        run(&mut d, &osc("777;notify;Waft;gemini;finished")),
         vec![Transition::Finished]
     );
 }
@@ -257,7 +257,7 @@ fn a_new_turn_after_working_is_a_fresh_transition() {
     run(&mut d, &osc("133;C;claude"));
     assert_eq!(run(&mut d, &osc("9;done")), vec![Transition::Attention]);
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;working")),
+        run(&mut d, &osc("777;notify;Waft;working")),
         vec![Transition::Working]
     );
     assert_eq!(
@@ -271,7 +271,7 @@ fn a_hook_marker_and_its_generic_twin_are_one_attention() {
     let mut d = timed();
     run(&mut d, &osc("133;C;codex"));
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;codex;finished")),
+        run(&mut d, &osc("777;notify;Waft;codex;finished")),
         vec![Transition::Finished]
     );
     assert!(run(&mut d, &osc("9;Agent turn complete")).is_empty());
@@ -298,7 +298,7 @@ fn plain_output_is_skipped_without_scanning_state_and_escapes_still_split_anywhe
     run(&mut d, &osc("133;C;claude"));
     let big = vec![b'a'; 1024 * 1024];
     assert!(run(&mut d, &big).is_empty());
-    let marker = osc("777;notify;Warp_Alt;attention");
+    let marker = osc("777;notify;Waft;attention");
     // Every split point of the marker, embedded in plain text.
     for split in 1..marker.len() {
         let mut d = AgentDetector::new();
@@ -320,7 +320,7 @@ fn a_body_that_ends_exactly_at_the_limit_still_terminates() {
     assert!(run(&mut d, &osc(&too_long)).is_empty());
     // The decoder resynchronises on the next sequence.
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;attention")),
+        run(&mut d, &osc("777;notify;Waft;attention")),
         vec![Transition::Attention]
     );
 }
@@ -495,7 +495,7 @@ fn oversized_osc_does_not_panic() {
     seq.extend_from_slice(&[ESC, ST_FINAL]);
     assert!(run(&mut d, &seq).is_empty());
     assert_eq!(
-        run(&mut d, &osc("777;notify;Warp_Alt;attention")),
+        run(&mut d, &osc("777;notify;Waft;attention")),
         vec![Transition::Attention]
     );
 }
@@ -676,7 +676,7 @@ fn osc777_notify_splits_title_and_body() {
     );
     advance(NOTIFY_DUPLICATE);
     assert!(notifications(&mut d, &osc("777;precmd")).is_empty());
-    assert!(notifications(&mut d, &osc("777;notify;Warp_Alt;codex;finished")).is_empty());
+    assert!(notifications(&mut d, &osc("777;notify;Waft;codex;finished")).is_empty());
 }
 
 #[test]
@@ -831,7 +831,7 @@ fn osc_state_hints_are_ignored_for_a_hooked_agent() {
     run(&mut d, &osc("133;C;codex"));
     hooked(&link, HookIntent::Working);
     assert!(run_all(&mut d, &osc("9;Agent turn complete")).is_empty());
-    assert!(run_all(&mut d, &osc("777;notify;Warp_Alt;codex;finished")).is_empty());
+    assert!(run_all(&mut d, &osc("777;notify;Waft;codex;finished")).is_empty());
     assert!(run_all(&mut d, b"\x07").is_empty());
     // Process lifecycle still comes from OSC 133.
     assert_eq!(run(&mut d, &osc("133;D;0")), vec![Transition::Exited]);
@@ -924,7 +924,7 @@ fn codex_native_status_outranks_generic_terminal_notifications() {
             "9;Done",
             "99;;Done",
             "777;notify;app;Done",
-            "777;notify;Warp_Alt;codex;attention",
+            "777;notify;Waft;codex;attention",
         ] {
             let mut d = AgentDetector::new();
             run(&mut d, &osc("7501;state=working:app=codex"));
@@ -969,7 +969,7 @@ fn codex_native_state_is_pane_local_and_never_uses_an_osc_id() {
 
 #[test]
 fn typed_agents_name_their_own_tab_without_discovery() {
-    use terax_state::agents::{
+    use waft_state::agents::{
         reducer::{ModelEvent, SignalKind},
         WindowAgents,
     };
@@ -1081,7 +1081,7 @@ fn a_direct_launch_arms_without_shell_or_hooks_and_native_titles_survive_self_ar
 fn codex_display_name_needs_the_foreground_tui_and_an_uncut_title() {
     let mut d = AgentDetector::new();
     d.set_cwd("/fixture/project");
-    let name = osc("0;Read Warp_Alt project guidance | project");
+    let name = osc("0;Read Waft project guidance | project");
     let evidence = |d: &AgentDetector| d.link.display.lock().unwrap().codex_title.clone();
     d.foreground_codex = Box::new(|| Some(18));
     run(&mut d, b"\x1b[?2004h");
@@ -1094,13 +1094,13 @@ fn codex_display_name_needs_the_foreground_tui_and_an_uncut_title() {
     assert_eq!(evidence(&d), None, "other foreground executable");
     d.foreground_codex = Box::new(|| Some(18));
     for rejected in [
-        "⣿ Read Warp_Alt project guidance | project",
-        "Read Warp_Alt project guidance | other",
-        "Read Warp_Alt project guidance | project | project",
-        "Read Warp_Alt project guidance... | project",
-        "Read Warp_Alt project guidance…",
-        "Read Warp_Alt project guidance\u{202e}",
-        "  Read Warp_Alt project guidance",
+        "⣿ Read Waft project guidance | project",
+        "Read Waft project guidance | other",
+        "Read Waft project guidance | project | project",
+        "Read Waft project guidance... | project",
+        "Read Waft project guidance…",
+        "Read Waft project guidance\u{202e}",
+        "  Read Waft project guidance",
         "codex",
         "",
         &"a".repeat(49),
@@ -1109,7 +1109,7 @@ fn codex_display_name_needs_the_foreground_tui_and_an_uncut_title() {
         run(&mut d, &name);
         assert_eq!(
             evidence(&d),
-            Some((18, "Read Warp_Alt project guidance".into()))
+            Some((18, "Read Waft project guidance".into()))
         );
         run(&mut d, &osc(&format!("2;{rejected}")));
         assert_eq!(evidence(&d), None, "{rejected}");
@@ -1133,7 +1133,7 @@ fn native_codex_title_can_precede_status_only_in_the_same_foreground_process() {
         let mut d = AgentDetector::new();
         d.set_cwd("/fixture/project");
         d.foreground_codex = Box::new(|| Some(18));
-        for b in b"\x1b[?2004h\x1b[?1004h\x1b]0;project\x07\x1b]0;Read Warp_Alt project guidance | project\x07" {
+        for b in b"\x1b[?2004h\x1b[?1004h\x1b]0;project\x07\x1b]0;Read Waft project guidance | project\x07" {
             assert!(run_all(&mut d,&[*b]).is_empty());
         }
         d.foreground_codex = Box::new(move || foreground);
@@ -1142,7 +1142,7 @@ fn native_codex_title_can_precede_status_only_in_the_same_foreground_process() {
         assert_eq!(hints.key, None);
         assert_eq!(hints.codex_title.is_some(), foreground == Some(18));
         assert_eq!(
-            events.contains(&Signal::Title("Read Warp_Alt project guidance".into())),
+            events.contains(&Signal::Title("Read Waft project guidance".into())),
             foreground == Some(18)
         );
     }

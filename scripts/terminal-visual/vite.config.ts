@@ -5,13 +5,13 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const source = process.env.TERAX_VISUAL_SOURCE_ROOT ?? path.resolve(root, "../..");
-const outDir = process.env.TERAX_VISUAL_OUT;
+const source = process.env.WAFT_VISUAL_SOURCE_ROOT ?? path.resolve(root, "../..");
+const outDir = process.env.WAFT_VISUAL_OUT;
 
 // Receives raw RGBA readbacks from the page so they can be compared offline.
 function saveEndpoint(): Plugin {
   return {
-    name: "terax-visual-save",
+    name: "waft-visual-save",
     configureServer(server) {
       server.middlewares.use("/__save", (request, response) => {
         if (!outDir || request.method !== "POST") {
@@ -36,11 +36,11 @@ export default defineConfig({
   root,
   cacheDir: path.join(
     os.tmpdir(),
-    `terax-visual-vite-${process.env.TERAX_VISUAL_PORT ?? 5199}`,
+    `waft-visual-vite-${process.env.WAFT_VISUAL_PORT ?? 5199}`,
   ),
   plugins: [saveEndpoint()],
   server: {
-    port: Number(process.env.TERAX_VISUAL_PORT ?? 5199),
+    port: Number(process.env.WAFT_VISUAL_PORT ?? 5199),
     strictPort: true,
     fs: { allow: [root, source, path.resolve(root, "../..")] },
   },
@@ -57,16 +57,16 @@ export default defineConfig({
             { find: "@", replacement: path.join(source, "src") },
           ]),
       {
-        find: "@terax/ghostty-core/adapted",
+        find: "@waft/ghostty-core/adapted",
         replacement: path.join(source, "packages/ghostty-core/lib/adapted/index.ts"),
       },
       {
-        find: "@terax/ghostty-core/protocol",
+        find: "@waft/ghostty-core/protocol",
         replacement: path.join(source, "packages/ghostty-core/lib/protocol.ts"),
       },
     ],
   },
   // Product code gates app-lab hooks on this build-time constant (see the app's vite.config.ts).
-  define: { __TERAX_BENCH__: "false" },
+  define: { __WAFT_BENCH__: "false" },
   build: { target: "es2022" },
 });

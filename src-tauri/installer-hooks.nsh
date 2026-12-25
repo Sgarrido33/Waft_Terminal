@@ -1,4 +1,4 @@
-; "Open in Warp_Alt" shell verbs for folders, folder backgrounds, and drives.
+; "Open in Waft" shell verbs for folders, folder backgrounds, and drives.
 ; HKCU matches installer currentUser scope. %V = clicked path.
 ; NoWorkingDirectory keeps Explorer from overriding %V (System32 on Drive).
 
@@ -15,26 +15,26 @@
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$INSTDIR\OpenConsole.old.exe"
   Delete "$INSTDIR\conpty.old.dll"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWarpAlt" "" "Open in Warp_Alt"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWarpAlt" "Icon" '"$INSTDIR\warp_alt.exe",0'
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWarpAlt" "NoWorkingDirectory" ""
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWarpAlt\command" "" '"$INSTDIR\warp_alt.exe" "%V"'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWaft" "" "Open in Waft"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWaft" "Icon" '"$INSTDIR\waft.exe",0'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWaft" "NoWorkingDirectory" ""
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenInWaft\command" "" '"$INSTDIR\waft.exe" "%V"'
 
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWarpAlt" "" "Open in Warp_Alt"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWarpAlt" "Icon" '"$INSTDIR\warp_alt.exe",0'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWarpAlt" "NoWorkingDirectory" ""
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWarpAlt\command" "" '"$INSTDIR\warp_alt.exe" "%V"'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWaft" "" "Open in Waft"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWaft" "Icon" '"$INSTDIR\waft.exe",0'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWaft" "NoWorkingDirectory" ""
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenInWaft\command" "" '"$INSTDIR\waft.exe" "%V"'
 
-  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWarpAlt" "" "Open in Warp_Alt"
-  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWarpAlt" "Icon" '"$INSTDIR\warp_alt.exe",0'
-  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWarpAlt" "NoWorkingDirectory" ""
-  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWarpAlt\command" "" '"$INSTDIR\warp_alt.exe" "%V"'
+  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWaft" "" "Open in Waft"
+  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWaft" "Icon" '"$INSTDIR\waft.exe",0'
+  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWaft" "NoWorkingDirectory" ""
+  WriteRegStr HKCU "Software\Classes\Drive\shell\OpenInWaft\command" "" '"$INSTDIR\waft.exe" "%V"'
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenInWarpAlt"
-  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenInWarpAlt"
-  DeleteRegKey HKCU "Software\Classes\Drive\shell\OpenInWarpAlt"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenInWaft"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenInWaft"
+  DeleteRegKey HKCU "Software\Classes\Drive\shell\OpenInWaft"
   ${If} ${FileExists} "$INSTDIR\OpenConsole.exe"
     Sleep 2000
     Delete "$INSTDIR\OpenConsole.exe"

@@ -1,8 +1,8 @@
 use super::*;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
-use terax_orchestrator::journal::{Journal, Store};
-use terax_state::Change;
+use waft_orchestrator::journal::{Journal, Store};
+use waft_state::Change;
 
 #[derive(Default)]
 struct Inner {
@@ -63,7 +63,7 @@ impl Service {
         result
     }
     pub fn open(&self, dir: PathBuf) {
-        let fake = cfg!(debug_assertions) && std::env::var("TERAX_ORCH_FAKE").as_deref() == Ok("1");
+        let fake = cfg!(debug_assertions) && std::env::var("WAFT_ORCH_FAKE").as_deref() == Ok("1");
         let store = Journal(dir.join(if fake {
             "attention-fake.json"
         } else {

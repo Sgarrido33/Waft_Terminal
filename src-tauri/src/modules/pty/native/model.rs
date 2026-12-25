@@ -5,7 +5,7 @@ use std::{
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use terax_vt::{render::Cursor, Cell, RenderBridge, Search, Terminal, TerminalEvent};
+use waft_vt::{render::Cursor, Cell, RenderBridge, Search, Terminal, TerminalEvent};
 
 use super::{NativeFailure, NativeIntent, SearchDirection};
 use crate::modules::pty::{

@@ -17,7 +17,7 @@ export async function removeThemeFile(id: string) {
   try {
     const dir = await join(await appConfigDir(), "themes");
     if ((await commands.fsStat(dir, null, null)).kind !== "dir") return;
-    const path = await join(dir, `${id}.terax-theme`);
+    const path = await join(dir, `${id}.waft-theme`);
     if ((await commands.fsStat(path, null, null)).kind !== "file") return;
     await commands.fsDelete(path, null);
   } catch {

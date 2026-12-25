@@ -138,8 +138,7 @@ export function RestoreDialog(props: {
                   </p>
                 </Show>
                 <p class="text-muted-foreground">
-                  Warp_Alt keeps what is here now first, so you can bring it
-                  back.
+                  Waft keeps what is here now first, so you can bring it back.
                 </p>
               </>
             )}

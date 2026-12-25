@@ -1,5 +1,5 @@
 use super::*;
-use terax_state::workspace::TabKind;
+use waft_state::workspace::TabKind;
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 impl WorkspaceService {

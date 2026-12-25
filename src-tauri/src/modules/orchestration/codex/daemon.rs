@@ -37,7 +37,7 @@ fn start_with(binary: &Path, limit: Duration) -> Result<()> {
     for name in std::env::vars_os()
         .map(|(name, _)| name)
         .chain(overlay.keys().map(Into::into))
-        .filter(|name| name.to_string_lossy().starts_with("TERAX_"))
+        .filter(|name| name.to_string_lossy().starts_with("WAFT_"))
     {
         cmd.env_remove(name);
     }

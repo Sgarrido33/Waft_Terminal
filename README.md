@@ -1,4 +1,4 @@
-# Warp_Alt
+# Waft
 
 Terminal ligera para Windows, pensada para trabajar con agentes de código como Claude Code y Codex. No tiene IA propia, ni cuenta, ni telemetría, ni funciones de pago.
 
@@ -17,7 +17,7 @@ Terminal ligera para Windows, pensada para trabajar con agentes de código como 
 
 ## Descargar
 
-Cada compilación deja el instalador en la pestaña **Actions** del repositorio, en el artefacto `Warp_Alt-windows`. El instalador no está firmado, así que Windows puede mostrar un aviso la primera vez.
+Cada compilación deja el instalador en la pestaña **Actions** del repositorio, en el artefacto `Waft-windows`. El instalador no está firmado, así que Windows puede mostrar un aviso la primera vez.
 
 ## Desarrollo
 
@@ -33,4 +33,4 @@ Pruebas: `pnpm check-types`, `pnpm lint`, `pnpm test` y, dentro de `src-tauri`, 
 
 ## Origen y licencia
 
-Warp_Alt parte de [Terax](https://github.com/crynta/terax-ai) 1.0.1, con licencia Apache 2.0. Los cambios están en [NOTICE](NOTICE) y la licencia en [LICENSE](LICENSE). No tiene relación con Warp, Terax ni Crynta.
+Waft parte de [Terax](https://github.com/crynta/terax-ai) 1.0.1, con licencia Apache 2.0. Los cambios están en [NOTICE](NOTICE) y la licencia en [LICENSE](LICENSE). No tiene relación con Warp, Terax ni Crynta.

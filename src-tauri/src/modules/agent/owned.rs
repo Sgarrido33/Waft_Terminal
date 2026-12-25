@@ -1,4 +1,4 @@
-//! Exact configurations emitted by Warp_Alt; never infer ownership from a substring.
+//! Exact configurations emitted by Waft; never infer ownership from a substring.
 //! Historical generators: b021c071, 89e399a4, 1b877c39, 73fda1ae, 1bfe961c.
 use super::*;
 
@@ -33,11 +33,11 @@ pub(super) fn group(spec: &AgentSpec, event: &EventSpec, value: &Value) -> bool 
     };
     let command = if spec.agent == "claude" {
         format!(
-            r#"[ -n "$TERAX_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Warp_Alt;{marker}\\u0007"}}' || true"#
+            r#"[ -n "$WAFT_TERMINAL" ] && printf '{{"terminalSequence":"\\u001b]777;notify;Waft;{marker}\\u0007"}}' || true"#
         )
     } else {
         format!(
-            r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;notify;Warp_Alt;{};{marker}\007' > /dev/tty; printf '{{}}'"#,
+            r#"[ -n "$WAFT_TERMINAL" ] && printf '\033]777;notify;Waft;{};{marker}\007' > /dev/tty; printf '{{}}'"#,
             spec.agent
         )
     };
@@ -53,20 +53,20 @@ pub(super) fn group(spec: &AgentSpec, event: &EventSpec, value: &Value) -> bool 
     }
     // Pre-terminalSequence Claude form retained in b021c071's migration fixture.
     if spec.agent == "claude" && event.event == "Notification" && value == &wrap(
-        r#"[ -n "$TERAX_TERMINAL" ] && printf '\033]777;terax;notify\033\\' > /dev/tty || true"#.into()) {
+        r#"[ -n "$WAFT_TERMINAL" ] && printf '\033]777;waft;notify\033\\' > /dev/tty || true"#.into()) {
         return true;
     }
     // Windows OSC helper used a variable installation path. Accept the exact
     // generated grammar, including the executable basename, with no suffix code.
     if spec.agent != "claude" {
         if let Some(command) = value.pointer("/hooks/0/command").and_then(Value::as_str) {
-            let suffix = format!("\" __terax_notify {} {marker}", spec.agent);
+            let suffix = format!("\" __waft_notify {} {marker}", spec.agent);
             if let Some(path) = command
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix(&suffix))
             {
                 let base = path.rsplit(['/', '\\']).next();
-                if base == Some("terax.exe")
+                if base == Some("waft.exe")
                     && !path.contains(['"', '\r', '\n'])
                     && value == &wrap(command.into())
                 {

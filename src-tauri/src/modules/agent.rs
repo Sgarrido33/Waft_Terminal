@@ -28,7 +28,7 @@ struct EventSpec {
     timeout: Option<u32>,
     /// Observe-only events that never need to delay the agent.
     background: bool,
-    /// Installed when true; a Warp_Alt group for an unwanted event is removed.
+    /// Installed when true; a Waft group for an unwanted event is removed.
     wanted: bool,
 }
 
@@ -76,8 +76,8 @@ struct AgentSpec {
 }
 
 /// Longer than the longest decision wait the CLI accepts plus its socket
-/// slack, so Warp_Alt always answers before the agent gives up on the hook.
-const DECISION_HOOK_TIMEOUT: u32 = terax_control_protocol::hook::MAX_DECISION_SECS + 60;
+/// slack, so Waft always answers before the agent gives up on the hook.
+const DECISION_HOOK_TIMEOUT: u32 = waft_control_protocol::hook::MAX_DECISION_SECS + 60;
 
 const AGENTS: &[AgentSpec] = &[
     AgentSpec {
@@ -132,8 +132,8 @@ const AGENTS: &[AgentSpec] = &[
 ];
 
 const PI_EXTENSION_DIR: &str = ".pi/agent/extensions";
-const PI_EXTENSION_FILE: &str = "terax-notifications.ts";
-const PI_EXTENSION_FAMILY: &str = "terax-pi-notifications-v";
+const PI_EXTENSION_FILE: &str = "waft-notifications.ts";
+const PI_EXTENSION_FAMILY: &str = "waft-pi-notifications-v";
 struct PiHook {
     pi_event: &'static str,
     hook: &'static str,
@@ -181,13 +181,13 @@ const PI_HOOKS: &[PiHook] = &[
     },
 ];
 
-const PI_HEAD: &str = r#"// terax-pi-notifications-v2
+const PI_HEAD: &str = r#"// waft-pi-notifications-v2
 import { spawn } from "node:child_process";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 export default function (pi: ExtensionAPI) {
-  const cli = process.env.TERAX_CLI;
-  if (!cli || !process.env.TERAX_PANE_ID) return;
+  const cli = process.env.WAFT_CLI;
+  if (!cli || !process.env.WAFT_PANE_ID) return;
 
   const attempt = <T>(read: () => T): T | undefined => {
     try {
@@ -271,19 +271,19 @@ fn shell_for(style: Style, windows: bool) -> Dialect {
     }
 }
 
-/// Runs the CLI Warp_Alt exposes through `TERAX_CLI`, and prints an empty JSON
-/// object where there is none (outside Warp_Alt, or a stale path) because some
+/// Runs the CLI Waft exposes through `WAFT_CLI`, and prints an empty JSON
+/// object where there is none (outside Waft, or a stale path) because some
 /// agents reject an empty stdout. No user data is interpolated.
 fn hook_command(dialect: Dialect, agent: &str, event: &str) -> String {
     match dialect {
         Dialect::Posix => {
-            format!(r#"[ -n "$TERAX_CLI" ] && "$TERAX_CLI" hook {agent} {event} || printf '{{}}'"#)
+            format!(r#"[ -n "$WAFT_CLI" ] && "$WAFT_CLI" hook {agent} {event} || printf '{{}}'"#)
         }
         Dialect::Cmd => {
-            format!(r#"if defined TERAX_CLI ("%TERAX_CLI%" hook {agent} {event}) else (echo {{}})"#)
+            format!(r#"if defined WAFT_CLI ("%WAFT_CLI%" hook {agent} {event}) else (echo {{}})"#)
         }
         Dialect::PowerShell => format!(
-            r#"if ($env:TERAX_CLI) {{ & $env:TERAX_CLI hook {agent} {event} }} else {{ '{{}}' }}"#
+            r#"if ($env:WAFT_CLI) {{ & $env:WAFT_CLI hook {agent} {event} }} else {{ '{{}}' }}"#
         ),
     }
 }
@@ -317,7 +317,7 @@ fn hook_group(spec: &AgentSpec, event: &EventSpec, windows: bool) -> Value {
             }
         }
         Style::Gemini => {
-            hook["name"] = json!("terax");
+            hook["name"] = json!("waft");
             if let Some(timeout) = event.timeout {
                 hook["timeout"] = json!(u64::from(timeout) * 1000);
             }
@@ -425,7 +425,7 @@ fn pi_after(existing: Option<&str>, action: Action, path: &Path) -> Result<Optio
         existing.is_some_and(|text| !text.trim().is_empty() && !text.contains(PI_EXTENSION_FAMILY));
     match action {
         Action::Install if foreign => Err(format!(
-            "{} is not managed by Warp_Alt; refusing to overwrite",
+            "{} is not managed by Waft; refusing to overwrite",
             path.display()
         )),
         Action::Install => Ok(Some(pi_extension())),
@@ -580,7 +580,7 @@ fn write_checked(
 fn create_temp(dir: &Path, name: &str) -> Result<(std::fs::File, PathBuf), String> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let tmp = dir.join(format!(
-        ".{name}.terax-tmp-{}-{}",
+        ".{name}.waft-tmp-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -683,16 +683,16 @@ pub async fn agent_hooks_status(app: tauri::AppHandle, agent: String) -> bool {
     .unwrap_or(false)
 }
 
-/// True when every hook Warp_Alt installs is present and current.
+/// True when every hook Waft installs is present and current.
 fn hooks_status(agent: &str) -> bool {
     plan(agent, Action::Install).is_ok_and(|plan| !plan.changed)
 }
 
 // The raw OSC 777 bytes older hooks emitted. Kept so an old Windows hook
-// config still pointing at `__terax_notify` keeps working until it is migrated.
+// config still pointing at `__waft_notify` keeps working until it is migrated.
 #[cfg(any(windows, test))]
 fn conout_marker(agent: &str, event: &str) -> String {
-    format!("\x1b]777;notify;Warp_Alt;{agent};{event}\x07")
+    format!("\x1b]777;notify;Waft;{agent};{event}\x07")
 }
 
 #[cfg(windows)]
@@ -700,7 +700,7 @@ pub fn emit_conout_marker(agent: &str, event: &str) {
     use std::io::Write;
     use windows_sys::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
 
-    if std::env::var_os("TERAX_TERMINAL").is_none() {
+    if std::env::var_os("WAFT_TERMINAL").is_none() {
         return;
     }
     unsafe {

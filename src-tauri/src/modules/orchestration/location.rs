@@ -40,7 +40,7 @@ pub(super) fn resolve(app: &AppHandle, workspace: &Workspace) -> Result<Location
 pub(super) fn reader_root(cwd: &std::path::Path) -> Result<()> {
     let blocked = || {
         error(Code::OutOfProject,
-        "Open a project folder in Warp_Alt and start Codex there. A file reader cannot work from Home, a protected folder or an agent profile.")
+        "Open a project folder in Waft and start Codex there. A file reader cannot work from Home, a protected folder or an agent profile.")
     };
     crate::modules::fs::check_readable(cwd).map_err(|_| blocked())?;
     let home = dirs::home_dir()
@@ -232,7 +232,7 @@ fn task_from_linked_lead_uses_its_commit_and_reopens_without_copying_dirty_files
     std::fs::write(lead.join("tracked"), "dirty").unwrap();
     let loc = authorized(&r.registry, &to_canon(&lead), None).unwrap();
     let (created, info) = task(&r.registry, &home, &loc, "parallel").unwrap();
-    assert!(info.contains("uncommitted") && info.contains("terax/parallel"));
+    assert!(info.contains("uncommitted") && info.contains("waft/parallel"));
     assert_eq!(
         std::fs::read_to_string(std::path::Path::new(&created.cwd).join("tracked")).unwrap(),
         "one"

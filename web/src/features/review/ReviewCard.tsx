@@ -130,7 +130,7 @@ type Props = {
   onError(error: unknown): void;
 };
 
-const WIDTH = "terax.review.width";
+const WIDTH = "waft.review.width";
 const MIN = 360;
 const MIN_BESIDE = 420;
 
@@ -217,7 +217,7 @@ export default function ReviewCard(props: Props) {
   return (
     <aside
       ref={card}
-      class="rv-card terax-pane"
+      class="rv-card waft-pane"
       data-narrow={narrow() ? "" : undefined}
       style={narrow() ? undefined : { width: `${width()}px` }}
       aria-label="Follow and review"
@@ -742,7 +742,7 @@ function Review(props: Props & { root: string; narrow: boolean }) {
     const working = folder()?.working ?? [];
     const shared =
       at.kind !== "turn" && working.length > 1
-        ? ` ${new Intl.ListFormat("en").format(working)} work here now, and Warp_Alt cannot tell whose change is whose.`
+        ? ` ${new Intl.ListFormat("en").format(working)} work here now, and Waft cannot tell whose change is whose.`
         : "";
     return (
       scopeSentence(

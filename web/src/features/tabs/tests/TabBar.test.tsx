@@ -630,7 +630,7 @@ it("reveals the selected tab after layout changes and keeps New tab outside the 
 it("keeps the active workspace and add control reachable after a member switch", async () => {
   const tabs = [
     { ...terminal(1, "Shell"), cwd: "/work/Harbor" },
-    { ...terminal(2, "Shell"), cwd: "/work/terax" },
+    { ...terminal(2, "Shell"), cwd: "/work/waft" },
     terminal(3, "Checks"),
   ];
   const [last, select] = createSignal(3);

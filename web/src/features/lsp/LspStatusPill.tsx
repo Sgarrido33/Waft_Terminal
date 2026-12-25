@@ -24,10 +24,10 @@ import {
   Switch,
 } from "solid-js";
 import { useLspRuntime } from "./editorLsp";
-import catalogue from "virtual:terax-editor-language-catalog";
+import catalogue from "virtual:waft-editor-language-catalog";
 
 const PILL_CLASS =
-  "terax-pill-in ml-1.5 flex h-6 shrink-0 cursor-pointer [&_button]:cursor-pointer items-center gap-1 rounded-full border border-border/50 bg-accent/50 px-2 text-[10.5px] font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground";
+  "waft-pill-in ml-1.5 flex h-6 shrink-0 cursor-pointer [&_button]:cursor-pointer items-center gap-1 rounded-full border border-border/50 bg-accent/50 px-2 text-[10.5px] font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground";
 const ACTION_CLASS =
   "flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground";
 
@@ -134,7 +134,7 @@ function InstallPill(props: {
             {props.preset.name} language server
           </div>
           <p class="mb-2 text-muted-foreground">
-            Warp_Alt found no{" "}
+            Waft found no{" "}
             <code class="text-foreground">{props.preset.command}</code> on your
             PATH. Install it, then check again:
           </p>

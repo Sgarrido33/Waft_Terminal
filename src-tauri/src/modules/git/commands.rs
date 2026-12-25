@@ -1,5 +1,5 @@
 use tauri::{AppHandle, Manager};
-use terax_state::scm::RemoteAction;
+use waft_state::scm::RemoteAction;
 
 use crate::modules::git::operations;
 use crate::modules::git::types::{
@@ -401,13 +401,11 @@ pub async fn git_history_remote_web(
     repo_root: String,
     workspace: Option<WorkspaceEnv>,
     app: AppHandle,
-) -> Result<Option<terax_state::history::RemoteWebInfo>, String> {
+) -> Result<Option<waft_state::history::RemoteWebInfo>, String> {
     let workspace = WorkspaceEnv::from_option(workspace);
     blocking(app, move |r| {
         let remote = operations::remote_url(r, &repo_root, "origin", &workspace)?;
-        Ok(terax_state::history::parse_remote_web_url(
-            remote.as_deref(),
-        ))
+        Ok(waft_state::history::parse_remote_web_url(remote.as_deref()))
     })
     .await
 }

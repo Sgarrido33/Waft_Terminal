@@ -174,7 +174,7 @@ export function SettingsWindow() {
   onSettled(() => {
     if (!isTauri()) return () => looking?.abort();
     const stop = getCurrentWebviewWindow().listen<string>(
-      "terax:settings-tab",
+      "waft:settings-tab",
       ({ payload }) => {
         const page = findPage(payload);
         if (page) open(page);

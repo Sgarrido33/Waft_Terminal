@@ -93,13 +93,13 @@ fn new_id() -> Result<String> {
 
 pub fn environment(task: &TaskRecord) -> BTreeMap<String, String> {
     let mut env = BTreeMap::from([
-        ("TERAX_TASK".into(), task.name.clone()),
-        ("TERAX_WORKSPACE_PATH".into(), task.path.clone()),
-        ("TERAX_ROOT_PATH".into(), task.root.clone()),
-        ("TERAX_PORT".into(), task.port.to_string()),
+        ("WAFT_TASK".into(), task.name.clone()),
+        ("WAFT_WORKSPACE_PATH".into(), task.path.clone()),
+        ("WAFT_ROOT_PATH".into(), task.root.clone()),
+        ("WAFT_PORT".into(), task.port.to_string()),
     ]);
     for n in 1..=9 {
-        env.insert(format!("TERAX_PORT_{n}"), (task.port + n).to_string());
+        env.insert(format!("WAFT_PORT_{n}"), (task.port + n).to_string());
     }
     env
 }
@@ -360,7 +360,7 @@ fn materialize(
         let target = std::fs::canonicalize(&task.path)?;
         if let Some(snapshot) = snapshot {
             let restored = open_worktree(registry, &task.path, &repo.workspace)?;
-            let hooks = super::plumbing::git_dir(&restored)?.join("terax-empty-hooks");
+            let hooks = super::plumbing::git_dir(&restored)?.join("waft-empty-hooks");
             std::fs::create_dir_all(&hooks)?;
             let mut args = checkpoint::plumbing_config(&hooks);
             args.extend(os_args([
@@ -827,7 +827,7 @@ pub fn restore(
         ));
     }
     if let Some(reference) = reference {
-        let prefix = format!("refs/terax/tasks/{id}/archive/");
+        let prefix = format!("refs/waft/tasks/{id}/archive/");
         let suffix = reference
             .strip_prefix(&prefix)
             .ok_or_else(|| GitError::InvalidRef(reference.into()))?;

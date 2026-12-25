@@ -278,7 +278,7 @@ export const nativeStateTransport: StateTransport = {
   unsubscribe: (topic, token) =>
     setSubscription(commands.stateUnsubscribe, topic, token),
   async poll(token, since) {
-    const response = await fetch(convertFileSrc("poll", "terax-state"), {
+    const response = await fetch(convertFileSrc("poll", "waft-state"), {
       method: "POST",
       body: JSON.stringify({ token, since }),
     });

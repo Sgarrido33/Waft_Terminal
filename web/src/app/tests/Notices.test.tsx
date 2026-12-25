@@ -16,7 +16,7 @@ vi.mock("@tauri-apps/plugin-opener", () => ({
 
 const full: Notice_Serialize = {
   id: "unsaved",
-  title: "Warp_Alt cannot save right now",
+  title: "Waft cannot save right now",
   text: "Free some space.",
   path: null,
 };
@@ -24,7 +24,7 @@ const kept: Notice_Serialize = {
   id: "kept:tabs",
   title: "Could not open your tabs",
   text: "The file is kept.",
-  path: "/data/terax-spaces.damaged.x.json",
+  path: "/data/waft-spaces.damaged.x.json",
 };
 const open = () => {
   flush();

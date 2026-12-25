@@ -274,7 +274,7 @@ test("updates font size without rebuilding the editor", () => {
     />
   ));
   flush();
-  const host = container.querySelector<HTMLElement>(".terax-code-editor");
+  const host = container.querySelector<HTMLElement>(".waft-code-editor");
   expect(host?.style.getPropertyValue("--editor-font-size")).toBe("13px");
 
   setFontSize(19);

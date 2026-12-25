@@ -126,7 +126,7 @@ function TerminalLeaf(props: { leaf: PaneLeaf; terminal: TerminalProps }) {
       ref={element}
       data-pane-leaf={props.leaf.id}
       data-pane-focused={focused() ? "true" : undefined}
-      data-terax-terminal-surface=""
+      data-waft-terminal-surface=""
       class="group/pane relative h-full w-full outline-none"
       tabindex={-1}
     >

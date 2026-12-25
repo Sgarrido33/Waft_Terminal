@@ -1,8 +1,8 @@
 import { ghosttyWasmPath } from "../../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
 import type { GhosttyTerminalModelApi } from "@/features/terminal/ghostty/GhosttyTerminalModel";
-import { Key, Mods } from "@terax/ghostty-core";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { Key, Mods } from "@waft/ghostty-core";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeElement, FakeTextArea } from "../../../ghostty/input/fakeTextArea";
 import { GhosttyInputController } from "../../../ghostty/input/GhosttyInputController";
@@ -308,7 +308,7 @@ describe("GhosttyInputController", () => {
     "encodes both Option-arrow directions with the shipped core (%s)",
     async (artifact) => {
       const bytes = await readFile(ghosttyWasmPath(`${artifact}`));
-      const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+      const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
       const terminal = core.createTerminal(80, 24);
       const input = new FakeTextArea();
       const onData = vi.fn();
@@ -476,7 +476,7 @@ describe("GhosttyInputController", () => {
     "leaves macOS Command shortcuts to the application in legacy and Kitty modes (%s)",
     async (artifact) => {
       const bytes = await readFile(ghosttyWasmPath(`${artifact}`));
-      const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+      const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
       const terminal = core.createTerminal(80, 24);
       const input = new FakeTextArea();
       const onData = vi.fn();
@@ -576,7 +576,7 @@ describe("GhosttyInputController", () => {
     "preserves Control through Fish's Kitty keyboard mode (%s)",
     async (artifact) => {
       const bytes = await readFile(ghosttyWasmPath(`${artifact}`));
-      const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+      const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
       const terminal = core.createTerminal(80, 24);
       const input = new FakeTextArea();
       const onData = vi.fn();
@@ -636,7 +636,7 @@ describe("GhosttyInputController", () => {
     "types the shifted character under Kitty flags 3 (%s)",
     async (artifact) => {
       const bytes = await readFile(ghosttyWasmPath(`${artifact}`));
-      const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+      const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
       const terminal = core.createTerminal(80, 24);
       const input = new FakeTextArea();
       const onData = vi.fn();

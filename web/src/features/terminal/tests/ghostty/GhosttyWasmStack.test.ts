@@ -1,6 +1,6 @@
 import { ghosttyWasmPath } from "../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { describe, expect, it } from "vitest";
 import {
   adversarialInputs,
@@ -23,7 +23,7 @@ describe.each([
     const bytes = Uint8Array.from(file);
     return {
       layout: readWasmLayout(bytes),
-      core: await TeraxGhostty.loadBytes(bytes.buffer),
+      core: await WaftGhostty.loadBytes(bytes.buffer),
     };
   }
 

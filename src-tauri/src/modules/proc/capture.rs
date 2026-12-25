@@ -122,7 +122,7 @@ fn feed_stdin(child: &SharedChild, input: Vec<u8>) -> io::Result<()> {
         return Err(io::Error::other("no stdin pipe"));
     };
     thread::Builder::new()
-        .name("terax-cap-in".into())
+        .name("waft-cap-in".into())
         .stack_size(READER_STACK)
         .spawn(move || {
             let _ = stdin.write_all(&input);
@@ -195,8 +195,8 @@ pub(crate) fn run_with_cancellation(
         }) as Box<dyn FnOnce() + Send>
     });
     let stdout_reader =
-        spawn_reader("terax-cap-out", stdout, limits.stdout, on_cap).map_err(fail)?;
-    let stderr_reader = spawn_reader("terax-cap-err", stderr, limits.stderr, None).map_err(fail)?;
+        spawn_reader("waft-cap-out", stdout, limits.stdout, on_cap).map_err(fail)?;
+    let stderr_reader = spawn_reader("waft-cap-err", stderr, limits.stderr, None).map_err(fail)?;
     if let Some(input) = input {
         feed_stdin(&child, input).map_err(fail)?;
     }

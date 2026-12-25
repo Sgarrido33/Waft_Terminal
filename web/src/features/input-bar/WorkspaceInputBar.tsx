@@ -136,7 +136,7 @@ export function WorkspaceInputBar(props: {
         onMouseDown={onMouseDown}
         data-input-bar=""
         data-state={props.block ? "open" : "closed"}
-        class="terax-reveal"
+        class="waft-reveal"
         aria-hidden={props.block ? "false" : "true"}
         inert={!props.block}
       >

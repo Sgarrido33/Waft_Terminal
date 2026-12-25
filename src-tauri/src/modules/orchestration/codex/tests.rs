@@ -331,9 +331,9 @@ async fn disconnect_recovers_finished_turn_without_listing_threads() {
 #[tokio::test]
 #[ignore = "requires a private test server and isolated working directory"]
 async fn owned_smoke() {
-    let cwd = std::env::var("TERAX_TEST_CWD").unwrap();
+    let cwd = std::env::var("WAFT_TEST_CWD").unwrap();
     let mut h = Harness::new(Endpoint::Owned(
-        std::env::var_os("TERAX_TEST_SOCKET").unwrap().into(),
+        std::env::var_os("WAFT_TEST_SOCKET").unwrap().into(),
     ));
     println!("version {}", h.reports.recv().await.unwrap().unwrap());
     let mut launch = agent("owned", &cwd);
@@ -503,12 +503,12 @@ fn granular_without_command_prompts_allows_a_verified_list_and_read_only_haiku()
             },
             turn: "turn".into(),
             project: "/project".into(),
-            server: "terax".into(),
+            server: "waft".into(),
             tool: tool.into(),
             arguments,
         };
         reply["thread"]["turns"] = json!([{"id":"turn","status":"inProgress","items":[{
-            "type":"mcpToolCall","id":"launch","server":"terax","tool":tool,
+            "type":"mcpToolCall","id":"launch","server":"waft","tool":tool,
             "status":"inProgress","arguments":call.arguments
         }]}]);
         let verified = active_call(&reply, &call, "/project").unwrap();
@@ -568,13 +568,13 @@ fn verified_granular_codex_leads_keep_their_sandbox_and_reviewer() {
         },
         turn: "turn".into(),
         project: "/project".into(),
-        server: "terax".into(),
+        server: "waft".into(),
         tool: "agent_start".into(),
         arguments: json!({"kind":"claude","name":"Rate check","task":"Check rates","read_only":true}),
     };
     let mut reply = session(A, "active");
     reply["thread"]["turns"] = json!([{"id":"turn","status":"inProgress","items":[{
-        "type":"mcpToolCall","id":"launch","server":"terax","tool":"agent_start",
+        "type":"mcpToolCall","id":"launch","server":"waft","tool":"agent_start",
         "status":"inProgress","arguments":call.arguments
     }]}]);
     for reviewer in ["user", "auto_review", "guardian_subagent"] {
@@ -687,12 +687,12 @@ fn only_live_exact_calls_can_be_adopted() {
         },
         turn: "turn".into(),
         project: "/project".into(),
-        server: "terax".into(),
+        server: "waft".into(),
         tool: "agent_list".into(),
         arguments: json!({}),
     };
     let mut v = session(A, "active");
-    v["thread"]["turns"] = json!([{"id":"turn","status":"inProgress","items":[{"type":"mcpToolCall","id":"call","server":"terax","tool":"agent_list","status":"inProgress","arguments":{}}]}]);
+    v["thread"]["turns"] = json!([{"id":"turn","status":"inProgress","items":[{"type":"mcpToolCall","id":"call","server":"waft","tool":"agent_list","status":"inProgress","arguments":{}}]}]);
     assert!(active_call(&v, &call, "/project").is_ok());
     assert!(active_call(&v, &call, "/other").is_err());
     for key in ["id", "server", "tool", "arguments", "status", "type"] {

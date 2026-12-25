@@ -1,9 +1,9 @@
 use tauri::{AppHandle, Emitter, EventTarget, Manager};
 use tauri_plugin_notification::NotificationExt;
-use terax_state::agents::policy::{NotificationDelivery, NotificationEffect, NotificationSettings};
-use terax_state::settings_store::SettingsStore;
+use waft_state::agents::policy::{NotificationDelivery, NotificationEffect, NotificationSettings};
+use waft_state::settings_store::SettingsStore;
 
-const EFFECT_EVENT: &str = "terax:agent-notification-effect";
+const EFFECT_EVENT: &str = "waft:agent-notification-effect";
 
 pub(super) fn settings<R: tauri::Runtime>(app: &AppHandle<R>) -> NotificationSettings {
     app.state::<SettingsStore>()

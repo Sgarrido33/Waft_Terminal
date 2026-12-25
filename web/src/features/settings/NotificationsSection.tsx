@@ -17,8 +17,8 @@ const testText: Record<TestState, string> = {
   sending: "Sending.",
   requested: "Sent. If nothing appeared, a Focus mode may be hiding it.",
   denied: IS_MAC
-    ? "The system blocks Warp_Alt. Allow it in System Settings, Notifications, Warp_Alt."
-    : "The system blocks Warp_Alt. Allow it in the notification settings of your system.",
+    ? "The system blocks Waft. Allow it in System Settings, Notifications, Waft."
+    : "The system blocks Waft. Allow it in the notification settings of your system.",
   failed: "The system did not take the notification.",
 };
 

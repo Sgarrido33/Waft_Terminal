@@ -1,7 +1,7 @@
 use super::super::pty::{agent_detect::DisplayHints, PtyState};
 use super::*;
-use terax_orchestrator::Surface;
-use terax_state::agents::WindowAgents;
+use waft_orchestrator::Surface;
+use waft_state::agents::WindowAgents;
 
 struct Pane {
     view: FoundPane,
@@ -76,7 +76,7 @@ impl Scan {
                     });
                 let row = key.as_ref().and_then(|k| self.rows.get(k));
                 let live = key.as_ref().and_then(|_| {
-                    use terax_state::agents::reducer::{AgentState, WaitingReason};
+                    use waft_state::agents::reducer::{AgentState, WaitingReason};
                     let pid = *self.foreground.get(&agent.pty_id)?;
                     // A registry child's parent can identify its pane, but is
                     // not another session process.
@@ -144,7 +144,7 @@ impl Scan {
         model: &mut WindowAgents,
         hints: &std::collections::HashMap<u32, DisplayHints>,
         known: &mut BTreeSet<String>,
-    ) -> (terax_state::agents::Update, Vec<Pane>) {
+    ) -> (waft_state::agents::Update, Vec<Pane>) {
         let panes = self.panes(model, hints);
         let keys: BTreeMap<_, _> = panes
             .iter()
@@ -232,12 +232,12 @@ impl Scan {
         self.exclude_managed(&known, workers.as_ref(), millis(SystemTime::now()) as u64);
     }
 
-    /// Join rows with what Warp_Alt itself runs, without hiding any.
+    /// Join rows with what Waft itself runs, without hiding any.
     pub(super) fn link(
         &mut self,
         app: &AppHandle,
         project: Option<&Project>,
-    ) -> (BTreeSet<String>, Option<terax_orchestrator::WorkerSessions>) {
+    ) -> (BTreeSet<String>, Option<waft_orchestrator::WorkerSessions>) {
         // Snapshot PTYs before the registry. Never do filesystem work under
         // either the registry or the engine lock.
         let hints = app.state::<PtyState>().display_hints();
@@ -326,7 +326,7 @@ impl Scan {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use terax_state::agents::reducer::{ModelEvent, SignalKind};
+    use waft_state::agents::reducer::{ModelEvent, SignalKind};
 
     #[test]
     fn picker_match_is_disposable_and_the_unnamed_pane_does_not_flag_idle_neighbors() {
@@ -343,7 +343,7 @@ mod tests {
         db.execute_batch("CREATE TABLE threads(id TEXT, cwd TEXT, name TEXT, archived INTEGER)")
             .unwrap();
         let mut scan = Scan::default();
-        let name = "Read Warp_Alt project guidance";
+        let name = "Read Waft project guidance";
         let mut picked = String::new();
         for n in 0..13 {
             let cwd = if n < 7 { &repo } else { &other }.to_str().unwrap();

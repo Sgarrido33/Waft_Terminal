@@ -453,7 +453,7 @@ const seen = (patch: Fields = {}) => ({
   "agents:found": { scanning: false, sessions: [booking], ...patch },
 });
 
-it("never claims calm while a session waits outside Warp_Alt", async () => {
+it("never claims calm while a session waits outside Waft", async () => {
   const { root, onClose } = await show({}, seen());
   expect(root.textContent).toBe("Waiting elsewhereBooking flowClaude app");
   expect(native.agentSessionsWatch).toHaveBeenCalledWith(true);
@@ -465,9 +465,9 @@ it("never claims calm while a session waits outside Warp_Alt", async () => {
   await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
 });
 
-it("speaks only for Warp_Alt until it has looked outside", async () => {
+it("speaks only for Waft until it has looked outside", async () => {
   const { root } = await show({}, seen({ scanning: true, sessions: [] }));
-  expect(root.textContent).toBe("Nothing needs you in Warp_Alt");
+  expect(root.textContent).toBe("Nothing needs you in Waft");
 });
 
 it("names a waiting session once when the engine already lists it", async () => {

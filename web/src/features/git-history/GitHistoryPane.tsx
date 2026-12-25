@@ -214,7 +214,7 @@ export function GitHistoryPane(props: {
       };
       window.addEventListener("focus", onFocus);
       window.addEventListener("resize", loadNearBottom);
-      void listen<GitChange>("terax:git-changed", ({ payload }) => {
+      void listen<GitChange>("waft:git-changed", ({ payload }) => {
         if (
           payload.repo === watchKey &&
           payload.kinds.some((kind) => kind === "head" || kind === "refs")

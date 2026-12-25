@@ -8,9 +8,9 @@ use std::time::Duration;
 use serde::Serialize;
 use specta::Type;
 use tauri::{AppHandle, Manager};
-use terax_control_protocol::orchestration::OrchAgent;
-use terax_state::agents::reducer::Agent;
-use terax_state::Change;
+use waft_control_protocol::orchestration::OrchAgent;
+use waft_state::agents::reducer::Agent;
+use waft_state::Change;
 
 use super::git::turn_marks::{self, Book, Freeze, GaveUp, Snap, Turn, LIMITS};
 use super::git::utils::display_path;
@@ -258,7 +258,7 @@ impl Turns {
         cwd: &str,
         edges: Vec<Edge>,
     ) -> Option<Outcome> {
-        // A folder that is not in Git, or not open in Warp_Alt, has no marks.
+        // A folder that is not in Git, or not open in Waft, has no marks.
         let repo = open_worktree(registry, cwd, &WorkspaceEnv::Local).ok()?;
         let root = display_path(&repo.local_path);
         let tired = {

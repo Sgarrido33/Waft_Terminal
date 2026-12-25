@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, SyncSender};
 use std::time::{Duration, Instant};
-use terax_control_protocol::{ControlRequest, ControlResponse};
+use waft_control_protocol::{ControlRequest, ControlResponse};
 
 const ENDPOINT: &str = "claude:bg";
 type Core = Engine<Journal, Host>;
@@ -88,7 +88,7 @@ pub(super) fn live(a: &OrchAgent) -> bool {
 const RETRY: Duration = Duration::from_secs(60);
 
 /// Start Claude, and keep trying while workers wait for it. It can be missing
-/// or half updated right when Warp_Alt opens. None once Warp_Alt drops the bridge.
+/// or half updated right when Waft opens. None once Waft drops the bridge.
 fn connect<T>(
     driver: &Driver,
     rx: &mpsc::Receiver<Work>,
@@ -191,7 +191,7 @@ impl Bridge {
                     let binary = lsp::env::resolve_binary("claude").ok_or_else(|| {
                         error(
                             Code::NotInstalled,
-                            "Warp_Alt cannot find Claude on this computer.",
+                            "Waft cannot find Claude on this computer.",
                         )
                     })?;
                     let runner = launch::Runner {

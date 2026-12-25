@@ -46,7 +46,7 @@ export function turnSentence(turn: Turn) {
   if (turn.running)
     return `Changed since ${clock(turn.startedAt)}, while ${name} works.${others}`;
   if (turn.openEnded || !turn.endedAt)
-    return `Changed since ${clock(turn.startedAt)}, when ${name} started. Warp_Alt did not see this turn end, so later changes are in here too.`;
+    return `Changed since ${clock(turn.startedAt)}, when ${name} started. Waft did not see this turn end, so later changes are in here too.`;
   const [start, end] = [clock(turn.startedAt), clock(turn.endedAt)];
   return start === end
     ? `Changed at ${start}, while ${name} worked.${others}`
@@ -88,12 +88,12 @@ export function problemText(problem: PageProblem): {
     case "notGit":
       return {
         title: "This folder is not in Git",
-        text: "Warp_Alt compares files with Git, so there is nothing to follow or review here.",
+        text: "Waft compares files with Git, so there is nothing to follow or review here.",
       };
     case "wsl":
       return {
         title: "Not for WSL folders yet",
-        text: "Warp_Alt cannot keep turns or compare changes inside WSL. The Git panel works there.",
+        text: "Waft cannot keep turns or compare changes inside WSL. The Git panel works there.",
       };
     case "noGit":
       return { title: "Git is needed", text: problem.message, retry: true };
@@ -106,7 +106,7 @@ export function problemText(problem: PageProblem): {
     case "gone":
       return {
         title: "This turn is no longer kept",
-        text: "Warp_Alt keeps the last 30 turns of a folder, for up to two weeks.",
+        text: "Waft keeps the last 30 turns of a folder, for up to two weeks.",
       };
     case "noBase":
       return {

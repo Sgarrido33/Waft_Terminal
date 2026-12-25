@@ -14,18 +14,18 @@ def run(shell, extra, expected, custom=False, pipe=False):
     with tempfile.TemporaryDirectory() as home:
         stub = pathlib.Path(home) / "claude"
         stub.write_text("""#!/bin/sh
-test "$TERAX_PANE_ID" = 73 && test "$TERAX_CONTROL_TOKEN" = fixture-hook || exit 9
+test "$WAFT_PANE_ID" = 73 && test "$WAFT_CONTROL_TOKEN" = fixture-hook || exit 9
 test -z "$CLAUDE_CODE_IMAGE_THUMBNAILS" || exit 10
-printf 'switch=<%s> marker=%s arg=%s\\n' "${CLAUDE_CODE_FORCE_TERMINAL_IMAGES-unset}" "${TERAX_DIRECT_IMAGES-unset}" "$1"
+printf 'switch=<%s> marker=%s arg=%s\\n' "${CLAUDE_CODE_FORCE_TERMINAL_IMAGES-unset}" "${WAFT_DIRECT_IMAGES-unset}" "$1"
 """)
         stub.chmod(0o700)
-        env = dict(HOME=home, TERAX_PANE_ID="73", TERAX_CONTROL_TOKEN="fixture-hook", TERM="xterm-256color", PATH=home+":/bin:/usr/bin", **extra)
+        env = dict(HOME=home, WAFT_PANE_ID="73", WAFT_CONTROL_TOKEN="fixture-hook", TERM="xterm-256color", PATH=home+":/bin:/usr/bin", **extra)
         if shell == "fish":
             argv = ["fish", "--no-config", "-c"]
             code = "function claude; echo custom; end\n" if custom else ""
             code += (SCRIPTS / "claude-images.fish").read_text()
         else:
-            env["TERAX_DIRECT_IMAGES"] = "1"
+            env["WAFT_DIRECT_IMAGES"] = "1"
             argv = [shell, "-f", "-c"]
             code = "claude() { echo custom; }\n" if custom else ""
             code += (SCRIPTS / "claude-images.sh").read_text()
@@ -52,6 +52,6 @@ for shell in ("zsh","bash","fish"):
     run(shell, {}, "unset", custom=True)
     for value in ("0","","user"):
         run(shell, {SWITCH:value}, value)
-    for key in ("TERAX_MANAGED_WORKER","TMUX","STY","ZELLIJ","ZELLIJ_SESSION_NAME","SSH_TTY","SSH_CLIENT","SSH_CONNECTION"):
+    for key in ("WAFT_MANAGED_WORKER","TMUX","STY","ZELLIJ","ZELLIJ_SESSION_NAME","SSH_TTY","SSH_CLIENT","SSH_CONNECTION"):
         run(shell, {key:"fixture"}, "unset")
     print("ok",shell)

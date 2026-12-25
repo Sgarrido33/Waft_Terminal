@@ -441,7 +441,7 @@ fn compute_appimage_env_overrides(
     out
 }
 
-pub use terax_state::workspace::WorkspaceEnv;
+pub use waft_state::workspace::WorkspaceEnv;
 
 #[derive(Clone, Debug, Serialize, specta::Type)]
 pub struct WslDistro {
@@ -519,7 +519,7 @@ pub fn wsl_path_to_unc(distro: &str, path: &str) -> PathBuf {
     // and is normally trustworthy, but a locally-registered malicious distro
     // can name itself with traversal characters; this filter blocks that.
     if !is_safe_distro_name(distro) {
-        return PathBuf::from(r"\\wsl.localhost\__terax_invalid_distro__");
+        return PathBuf::from(r"\\wsl.localhost\__waft_invalid_distro__");
     }
     let normalized = path.replace('\\', "/");
     let trimmed = normalized.trim_start_matches('/');
@@ -809,7 +809,7 @@ mod tests {
         // never escape the WSL share root.
         let p = wsl_path_to_unc("..\\..\\..\\Windows", "/etc/passwd");
         let s = p.to_string_lossy();
-        assert!(s.contains("__terax_invalid_distro__"), "got: {s}");
+        assert!(s.contains("__waft_invalid_distro__"), "got: {s}");
         assert!(!s.contains("\\..\\"), "got: {s}");
     }
 
@@ -817,7 +817,7 @@ mod tests {
     fn wsl_path_to_unc_accepts_valid_distro() {
         let p = wsl_path_to_unc("Ubuntu", "/etc/hosts");
         let s = p.to_string_lossy();
-        assert!(!s.contains("__terax_invalid_distro__"), "got: {s}");
+        assert!(!s.contains("__waft_invalid_distro__"), "got: {s}");
     }
 
     #[test]
@@ -934,15 +934,15 @@ mod appimage_tests {
 
     #[test]
     fn strips_appdir_from_path_lists_and_unsets_when_empty() {
-        let appdir = Path::new("/tmp/.mount_Terax_X");
+        let appdir = Path::new("/tmp/.mount_Waft_X");
         let env = reader(&[
-            ("LD_LIBRARY_PATH", "/tmp/.mount_Terax_X/usr/lib:/usr/lib"),
-            ("PATH", "/tmp/.mount_Terax_X/usr/bin:/usr/bin:/bin"),
+            ("LD_LIBRARY_PATH", "/tmp/.mount_Waft_X/usr/lib:/usr/lib"),
+            ("PATH", "/tmp/.mount_Waft_X/usr/bin:/usr/bin:/bin"),
             (
                 "GST_PLUGIN_SYSTEM_PATH",
-                "/tmp/.mount_Terax_X/usr/lib/gstreamer-1.0",
+                "/tmp/.mount_Waft_X/usr/lib/gstreamer-1.0",
             ),
-            ("APPDIR", "/tmp/.mount_Terax_X"),
+            ("APPDIR", "/tmp/.mount_Waft_X"),
         ]);
         let out = compute_appimage_env_overrides(appdir, env);
 
@@ -961,7 +961,7 @@ mod appimage_tests {
 
     #[test]
     fn leaves_untouched_vars_alone() {
-        let appdir = Path::new("/tmp/.mount_Terax_X");
+        let appdir = Path::new("/tmp/.mount_Waft_X");
         let env = reader(&[
             ("LD_LIBRARY_PATH", "/usr/lib:/usr/local/lib"),
             ("LD_PRELOAD", "/home/u/my.so"),
@@ -975,8 +975,8 @@ mod appimage_tests {
 
     #[test]
     fn unsets_value_vars_only_when_pointing_into_appdir() {
-        let appdir = Path::new("/tmp/.mount_Terax_X");
-        let into = reader(&[("LD_PRELOAD", "/tmp/.mount_Terax_X/usr/lib/x.so")]);
+        let appdir = Path::new("/tmp/.mount_Waft_X");
+        let into = reader(&[("LD_PRELOAD", "/tmp/.mount_Waft_X/usr/lib/x.so")]);
         assert_eq!(
             find(&compute_appimage_env_overrides(appdir, into), "LD_PRELOAD"),
             Some(&None)

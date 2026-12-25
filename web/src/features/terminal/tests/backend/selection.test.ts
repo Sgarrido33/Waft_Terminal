@@ -9,7 +9,7 @@ import {
   terminalRendererReport,
 } from "../../backend/selection";
 
-const STORAGE_KEY = "terax.experimental.terminal-backend";
+const STORAGE_KEY = "waft.experimental.terminal-backend";
 
 describe("terminal backend selection", () => {
   afterEach(() => vi.unstubAllGlobals());

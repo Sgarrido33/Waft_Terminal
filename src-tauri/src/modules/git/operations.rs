@@ -691,7 +691,7 @@ pub fn history_page(
     // last commit's first parent loses other branches still pending at the cut.
     let limit = limit.clamp(1, MAX_LOG_LIMIT);
     let mut commits = read_log(&repo_root, limit + 1, head.as_deref(), offset, true)?;
-    let rows = terax_state::history::layout_graph(
+    let rows = waft_state::history::layout_graph(
         commits
             .iter()
             .take(limit as usize)

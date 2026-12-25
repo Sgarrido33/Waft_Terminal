@@ -32,10 +32,10 @@ import {
 import { SurfaceLayer } from "./SurfaceLayer";
 
 type Mode = ThemeMode | "system";
-const MODE_KEY = "terax-ui-theme-shadow";
-const THEME_KEY = "terax-ui-theme-id-shadow";
-const KIND_KEY = "terax-ui-bg-kind-shadow";
-const IMAGE_KEY = "terax-ui-bg-image-shadow";
+const MODE_KEY = "waft-ui-theme-shadow";
+const THEME_KEY = "waft-ui-theme-id-shadow";
+const KIND_KEY = "waft-ui-bg-kind-shadow";
+const IMAGE_KEY = "waft-ui-bg-image-shadow";
 
 function readShadow(key: string) {
   try {

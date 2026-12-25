@@ -142,7 +142,7 @@ it.each([
   },
   {
     target: { kind: "window" },
-    title: "Quit Warp_Alt?",
+    title: "Quit Waft?",
     dirty: [9],
     busy: [12],
     message: "Quitting now ends this",

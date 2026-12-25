@@ -1,6 +1,6 @@
-//! Server side of `terax hook`: validates a hook delivered over the control
-//! socket, turns it into a `terax:agent-event`, keeps the legacy
-//! `terax:agent-signal` stream in step, and brokers permission decisions.
+//! Server side of `waft hook`: validates a hook delivered over the control
+//! socket, turns it into a `waft:agent-event`, keeps the legacy
+//! `waft:agent-signal` stream in step, and brokers permission decisions.
 
 use std::collections::{HashMap, HashSet};
 #[cfg(test)]
@@ -8,22 +8,22 @@ use std::net::TcpStream;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use terax_control_protocol::channel::Channel;
+use waft_control_protocol::channel::Channel;
 
 use serde_json::json;
 use tauri::{Emitter, Manager};
-use terax_control_protocol::hook::{
+use waft_control_protocol::hook::{
     normalize, AgentEvent, AgentName, HookDecision, HookFacts, HookKind, HookParams, HookResult,
     NormalizeError, StatusReport, MAX_DECISION_SECS, STATUS_EVENT,
 };
-use terax_control_protocol::{ControlRequest, ControlResponse};
+use waft_control_protocol::{ControlRequest, ControlResponse};
 
 use crate::modules::agent_state;
 use crate::modules::pty::agent_detect::{AgentLink, AgentSignal, HookIntent};
 use crate::modules::pty::PaneTarget;
 
-pub const AGENT_EVENT: &str = "terax:agent-event";
-const SIGNAL_EVENT: &str = "terax:agent-signal";
+pub const AGENT_EVENT: &str = "waft:agent-event";
+const SIGNAL_EVENT: &str = "waft:agent-signal";
 
 const MAX_PENDING_DECISIONS: usize = 16;
 const MAX_PENDING_PER_PANE: usize = 4;
@@ -166,7 +166,7 @@ struct Pending {
     sender: SyncSender<HookDecision>,
 }
 
-/// Pending permission requests awaiting an answer from the Warp_Alt UI.
+/// Pending permission requests awaiting an answer from the Waft UI.
 #[derive(Default)]
 pub struct DecisionBroker {
     ready_windows: Mutex<HashSet<String>>,
@@ -631,7 +631,7 @@ fn handle_impl(
         return reject(request, "invalid_params", "unknown agent");
     };
     let Some(pane_id) = request.caller.pane_id else {
-        return reject(request, "unknown_pane", "hook requires a Warp_Alt pane");
+        return reject(request, "unknown_pane", "hook requires a Waft pane");
     };
     let Some(target) = host.pane(pane_id, expected_pty) else {
         return if expected_pty.is_some() {
@@ -697,7 +697,7 @@ fn handle_impl(
     if agent == AgentName::Codex && facts.session_id.is_none() {
         facts.session_id = params.payload["thread_id"]
             .as_str()
-            .filter(|id| terax_orchestrator::valid_thread_id(id))
+            .filter(|id| waft_orchestrator::valid_thread_id(id))
             .map(str::to_owned);
     }
     if droppable(facts.kind) {

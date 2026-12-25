@@ -52,7 +52,7 @@ function startupEditorPackages(trace: StartupTrace) {
 let outDir = "";
 
 beforeAll(() => {
-  outDir = mkdtempSync(join(tmpdir(), "terax-solid-editor-startup-"));
+  outDir = mkdtempSync(join(tmpdir(), "waft-solid-editor-startup-"));
   execFileSync(
     process.execPath,
     [

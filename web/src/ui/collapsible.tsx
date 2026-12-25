@@ -105,7 +105,7 @@ export function CollapsibleContent(
       if (open) setPresent(true);
       if (
         !open &&
-        getComputedStyle(content).animationName !== "terax-collapsible-up"
+        getComputedStyle(content).animationName !== "waft-collapsible-up"
       ) {
         setPresent(false);
         return;
@@ -120,7 +120,7 @@ export function CollapsibleContent(
   function finishAnimation(event: AnimationEvent) {
     if (
       event.target === event.currentTarget &&
-      event.animationName === "terax-collapsible-up" &&
+      event.animationName === "waft-collapsible-up" &&
       !context.open()
     ) {
       setPresent(false);

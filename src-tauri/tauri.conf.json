@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Warp_Alt",
-  "mainBinaryName": "warp_alt",
+  "productName": "Waft",
+  "mainBinaryName": "waft",
   "version": "0.1.0",
-  "identifier": "io.github.sgarrido33.warpalt",
+  "identifier": "io.github.sgarrido33.waft",
   "build": {
     "beforeDevCommand": "pnpm build:cli:dev && pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -16,7 +16,7 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "Warp_Alt",
+        "title": "Waft",
         "width": 800,
         "height": 600,
         "minWidth": 420,
@@ -28,7 +28,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost https://asset.localhost blob:; media-src 'self' asset: http://asset.localhost https://asset.localhost blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost terax-pty: http://terax-pty.localhost terax-state: http://terax-state.localhost https: http://localhost:* http://127.0.0.1:*; frame-src 'self' http: https: asset: http://asset.localhost https://asset.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: asset: http://asset.localhost https://asset.localhost blob:; media-src 'self' asset: http://asset.localhost https://asset.localhost blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost waft-pty: http://waft-pty.localhost waft-state: http://waft-state.localhost https: http://localhost:* http://127.0.0.1:*; frame-src 'self' http: https: asset: http://asset.localhost https://asset.localhost; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       "assetProtocol": {
         "enable": true,
         "scope": []
@@ -38,7 +38,7 @@
   "bundle": {
     "active": true,
     "externalBin": [
-      "binaries/terax-cli"
+      "binaries/waft-cli"
     ],
     "resources": {
       "../LICENSE": "licenses/LICENSE.txt",
@@ -97,10 +97,10 @@
     },
     "category": "DeveloperTool",
     "shortDescription": "Terminal for AI coding agents",
-    "longDescription": "Warp_Alt is a light terminal for running AI coding agents such as Claude Code and Codex, with tabs, splits, command blocks and notifications.",
+    "longDescription": "Waft is a light terminal for running AI coding agents such as Claude Code and Codex, with tabs, splits, command blocks and notifications.",
     "fileAssociations": [
       {
-        "name": "Warp_Alt Document",
+        "name": "Waft Document",
         "role": "Editor",
         "mimeType": "text/plain",
         "ext": [

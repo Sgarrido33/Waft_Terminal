@@ -1,4 +1,4 @@
-import { directory, files, folders } from "virtual:terax-file-icon-assets";
+import { directory, files, folders } from "virtual:waft-file-icon-assets";
 
 const fileNames = new Map<string, string>();
 const fileExtensions = new Map<string, string>();

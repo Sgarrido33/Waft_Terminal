@@ -16,7 +16,7 @@ import { createMine } from "./mine";
 import "./github.css";
 
 const FEW = 4;
-const CLOSED = "terax.git.pulls-closed";
+const CLOSED = "waft.git.pulls-closed";
 const [closed, setClosed] = createSignal(
   globalThis.localStorage?.getItem(CLOSED) === "1",
 );

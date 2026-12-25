@@ -1,6 +1,6 @@
 use super::*;
 #[cfg(any(unix, test))]
-use terax_orchestrator::{error, mcp::FlagKind, OrchErrorCode as Code, Result};
+use waft_orchestrator::{error, mcp::FlagKind, OrchErrorCode as Code, Result};
 
 impl Ledger {
     #[cfg(any(unix, test))]
@@ -15,7 +15,7 @@ impl Ledger {
             .live
             .get(key)
             .filter(|a| a.checked && a.working.is_some())
-            .ok_or_else(|| error(Code::CallerUnknown, "Expected a working Warp_Alt session"))?;
+            .ok_or_else(|| error(Code::CallerUnknown, "Expected a working Waft session"))?;
         let turn = session.turn;
         let lead = session.lead.clone();
         let project = session.project.clone();

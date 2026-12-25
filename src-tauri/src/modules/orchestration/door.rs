@@ -7,14 +7,14 @@ use join::{Call, Key};
 use serde_json::{json, Value};
 use std::sync::{mpsc, LazyLock};
 use std::time::Duration;
-use terax_control_protocol::channel::Channel;
-use terax_control_protocol::{ControlRequest, ControlResponse};
+use waft_control_protocol::channel::Channel;
+use waft_control_protocol::{ControlRequest, ControlResponse};
 
 mod wake;
 pub(super) use wake::Waiters;
 
 pub(super) fn unknown() -> OrchError {
-    error(Code::CallerUnknown,"caller_unknown: Warp_Alt cannot verify this call's live pane. Resume this conversation in a Warp_Alt tab with alerts and coordination set up. If it is a Claude background job, stop that job first; attaching alone does not establish tool authority.")
+    error(Code::CallerUnknown,"caller_unknown: Waft cannot verify this call's live pane. Resume this conversation in a Waft tab with alerts and coordination set up. If it is a Claude background job, stop that job first; attaching alone does not establish tool authority.")
 }
 #[derive(Default)]
 struct Calls {
@@ -73,7 +73,7 @@ fn claim(p: &Value, project: &str, thread: &str) -> Result<Call> {
         },
         turn: t["turn_id"].as_str().ok_or_else(unknown)?.into(),
         project: project.into(),
-        server: "terax".into(),
+        server: "waft".into(),
         tool: p["tool"].as_str().ok_or_else(unknown)?.into(),
         arguments: p["args"].clone(),
     })
@@ -173,7 +173,7 @@ pub(super) fn open_location(app: &AppHandle, cwd: &str) -> Result<Location> {
     let outside = || {
         error(
             Code::OutOfProject,
-            "Open this thread's local project in Warp_Alt before using its agent tools.",
+            "Open this thread's local project in Waft before using its agent tools.",
         )
     };
     let location = location::resolve(
@@ -672,7 +672,7 @@ impl Pane {
             || self.process != process
             || payload["session_id"] != self.sid
             || !payload["agent_id"].is_null()
-            || (!server.is_null() && (server["name"] != "terax" || server["source"] != "user"))
+            || (!server.is_null() && (server["name"] != "waft" || server["source"] != "user"))
             || !payload["tool_name"]
                 .as_str()
                 .is_some_and(crate::modules::agent::setup::claude_mcp_tool)
@@ -835,7 +835,7 @@ pub(crate) fn hook(app: &AppHandle, r: &ControlRequest, target: &PaneTarget) -> 
     if event == "PreToolUse" {
         let service = app.state::<Service>();
         if pane.id.is_none() {
-            // The first Warp_Alt call in this session may itself follow a blocked Stop.
+            // The first Waft call in this session may itself follow a blocked Stop.
             pane.before_tool(&service, pty, process, payload, None)
                 .ok()?;
         } else {
@@ -854,7 +854,7 @@ pub(crate) fn hook(app: &AppHandle, r: &ControlRequest, target: &PaneTarget) -> 
         return None;
     }
     if kind == AgentKind::Claude && matches!(event, "SessionStart" | "Stop" | "UserPromptSubmit") {
-        pane.rewake = payload["terax_rewake"] == true;
+        pane.rewake = payload["waft_rewake"] == true;
     }
     pane.observe_mode(event, payload);
     match event {
@@ -1074,19 +1074,19 @@ fn typed_event(
         "UserPromptSubmit" => {
             let prompt = p["prompt"].as_str().unwrap_or_default();
             if core.state.interrupted(id)
-                && prompt.starts_with(terax_control_protocol::hook::REWAKE_PREFIX)
+                && prompt.starts_with(waft_control_protocol::hook::REWAKE_PREFIX)
             {
                 return Ok(None);
             }
             if let Some((mid, text)) = wake::feedback(prompt)
-                .strip_prefix("[Warp_Alt ")
+                .strip_prefix("[Waft ")
                 .and_then(|s| s.split_once("] "))
             {
                 if core.state.submission_matches(
                     id,
                     mid,
                     text,
-                    prompt.starts_with(terax_control_protocol::hook::REWAKE_PREFIX),
+                    prompt.starts_with(waft_control_protocol::hook::REWAKE_PREFIX),
                 ) {
                     core.observe(
                         Input::Acknowledged {
@@ -1129,7 +1129,7 @@ fn typed_event(
                         Err(_) if core.unsaved() => {}
                         sent => {
                             sent?;
-                            return Ok(Some(format!("[Warp_Alt {message}] {text}")));
+                            return Ok(Some(format!("[Waft {message}] {text}")));
                         }
                     }
                 }
@@ -1256,7 +1256,7 @@ pub(super) fn paste(app: &AppHandle, id: &str, message: &str, text: &str) -> Res
                 && app.state::<PtyState>().paste_agent(
                     &a.surface,
                     p.process,
-                    &format!("[Warp_Alt {message}] {text}"),
+                    &format!("[Waft {message}] {text}"),
                 )
             {
                 return Ok(());

@@ -27,7 +27,7 @@ pub(super) fn admit(
                 .map_err(|error| error.message())
         },
         MAX_REQUEST_LEN,
-        "unknown terax-pty endpoint",
+        "unknown waft-pty endpoint",
     )
 }
 

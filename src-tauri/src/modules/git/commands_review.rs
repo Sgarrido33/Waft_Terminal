@@ -131,7 +131,7 @@ pub async fn git_worktree_add(
     app: AppHandle,
 ) -> Result<WorktreeAdded, String> {
     let base = dirs::home_dir()
-        .map(|home| home.join(".terax").join("worktrees"))
+        .map(|home| home.join(".waft").join("worktrees"))
         .ok_or_else(|| "could not resolve the home directory".to_string())?;
     mutation(
         app,

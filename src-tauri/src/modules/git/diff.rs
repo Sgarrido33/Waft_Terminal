@@ -7,7 +7,7 @@ use serde::Serialize;
 
 pub const BINARY_SNIFF_BYTES: usize = 8000;
 
-pub use terax_state::review::{DiffHunk, DiffLine, LineKind};
+pub use waft_state::review::{DiffHunk, DiffLine, LineKind};
 
 /// One file's section of a patch.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

@@ -2,7 +2,7 @@
 
 One provider session has one row. Verified live processes are reduced by presence:
 waiting, working, then open or idle. The selected process supplies presence, since,
-place and action; file order and process age do not decide. Every proven Terax pane
+place and action; file order and process age do not decide. Every proven Waft pane
 remains a target. Removing a process selects the strongest remaining process.
 `liveProcessCount` counts distinct verified processes, not loaded server threads.
 It is a verified lower bound: a shared Codex daemon does not enumerate its external

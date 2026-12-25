@@ -1,4 +1,4 @@
-import type { KeyEvent } from "@terax/ghostty-core/protocol";
+import type { KeyEvent } from "@waft/ghostty-core/protocol";
 
 export type NativeInput =
   | ({ kind: "key"; fallback?: string } & KeyEvent)

@@ -7,8 +7,8 @@ import {
 import { WIN_LINUX_DEFAULTS } from "@/features/shortcuts/shortcutDefaults";
 import type { ShortcutId } from "@/features/shortcuts/shortcutTypes";
 import type { GhosttyTerminalModelApi } from "@/features/terminal/ghostty/GhosttyTerminalModel";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
-import type { KeyEvent } from "@terax/ghostty-core/protocol";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
+import type { KeyEvent } from "@waft/ghostty-core/protocol";
 import { describe, expect, it, vi } from "vitest";
 import { FakeElement, FakeTextArea } from "../../../ghostty/input/fakeTextArea";
 import { GhosttyInputController } from "../../../ghostty/input/GhosttyInputController";
@@ -106,12 +106,12 @@ function typed(layout: string[][]): Typed[] {
   );
 }
 
-const cores = new Map<string, ReturnType<typeof TeraxGhostty.loadBytes>>();
+const cores = new Map<string, ReturnType<typeof WaftGhostty.loadBytes>>();
 function core() {
   let loaded = cores.get("core");
   if (!loaded) {
     loaded = readFile(ghosttyWasmPath("ghostty-vt.wasm")).then((bytes) =>
-      TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer),
+      WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer),
     );
     cores.set("core", loaded);
   }

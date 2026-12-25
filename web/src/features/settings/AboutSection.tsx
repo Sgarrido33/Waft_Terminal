@@ -12,7 +12,7 @@ import { createSignal, onSettled } from "solid-js";
 import { SettingGroup, SettingRow, useSettings } from "./form";
 import { showWelcome } from "./showWelcome";
 
-const REPO_URL = "https://github.com/Sgarrido33/Warp_Alt";
+const REPO_URL = "https://github.com/Sgarrido33/waft_terminal";
 const BASE_URL = "https://github.com/crynta/terax-ai";
 
 const PLATFORM_LABEL: Record<string, string> = {
@@ -26,7 +26,7 @@ const PLATFORM_LABEL: Record<string, string> = {
 
 export function AboutGroups() {
   const [version, setVersion] = createSignal("");
-  const [name, setName] = createSignal("Warp_Alt");
+  const [name, setName] = createSignal("Waft");
   const [build, setBuild] = createSignal("");
   const form = useSettings();
   onSettled(() => {
@@ -66,7 +66,7 @@ export function AboutGroups() {
         description={
           <span class="select-text">
             {build() ? `${build()} · v${version()}` : `v${version()}`} ·
-            io.github.sgarrido33.warpalt · Apache 2.0
+            io.github.sgarrido33.waft · Apache 2.0
           </span>
         }
         below={

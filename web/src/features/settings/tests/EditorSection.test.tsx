@@ -8,7 +8,7 @@ import {
 } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
-import defaults from "../../../../../src-tauri/crates/terax-state/src/settings/tests/fixtures/defaults.json";
+import defaults from "../../../../../src-tauri/crates/waft-state/src/settings/tests/fixtures/defaults.json";
 import { EditorSection } from "../EditorSection";
 import { SettingsProvider } from "../form";
 

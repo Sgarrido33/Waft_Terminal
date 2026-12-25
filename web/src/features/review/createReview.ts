@@ -324,7 +324,7 @@ export function createReview(options: {
       let over = false;
       void (async () => {
         const stop = await listen<{ repo: string; kinds: string[] }>(
-          "terax:git-changed",
+          "waft:git-changed",
           ({ payload }) => {
             if (
               payload.repo === watched &&

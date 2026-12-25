@@ -467,7 +467,7 @@ fn a_review_snapshot_cannot_flatten_unresolved_index_stages() {
                 .unwrap()
                 .file_name()
                 .to_string_lossy()
-                .starts_with("terax-snapshot-")
+                .starts_with("waft-snapshot-")
         }));
 }
 

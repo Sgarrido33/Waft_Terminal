@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { AdaptedGhosttyTerminalModel } from "@/features/terminal/ghostty/AdaptedGhosttyTerminalModel";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { describe, expect, it, vi } from "vitest";
 import { NativeTerminalModel } from "../../../ghostty/core/NativeTerminalModel";
 import { TerminalLinkInteraction } from "../../../ghostty/core/TerminalLinkInteraction";
@@ -63,7 +63,7 @@ describe("selection across renderer replacement", () => {
 describe("terminal selection pointer ownership", () => {
   it("updates only selected rows without rebuilding native text or accumulating duplicate uploads", async () => {
     const bytes = await readFile(ghosttyWasmPath("ghostty-vt.wasm"));
-    const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+    const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
     const model = new AdaptedGhosttyTerminalModel(core, {
       backend: "ghostty-webgpu",
       cols: 120,
@@ -104,7 +104,7 @@ describe("terminal selection pointer ownership", () => {
 
   it("drags in both directions across real Ghostty render synchronization", async () => {
     const bytes = await readFile(ghosttyWasmPath("ghostty-vt.wasm"));
-    const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+    const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
     const model = new AdaptedGhosttyTerminalModel(core, {
       backend: "ghostty-webgpu",
       cols: 80,
@@ -139,7 +139,7 @@ describe("terminal selection pointer ownership", () => {
 
   it("selects the text drawn under the pointer while the grid is shifted up, across real Ghostty rows", async () => {
     const bytes = await readFile(ghosttyWasmPath("ghostty-vt.wasm"));
-    const core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+    const core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
     const model = new AdaptedGhosttyTerminalModel(core, {
       backend: "ghostty-webgpu",
       cols: 80,

@@ -43,7 +43,7 @@ use super::native::NativeFailure;
 #[cfg(feature = "native-vt")]
 pub(super) fn encode(
     input: NativeInput,
-    terminal: &mut terax_vt::Terminal,
+    terminal: &mut waft_vt::Terminal,
 ) -> Result<Vec<u8>, NativeFailure> {
     let mode = |n| terminal.mode(n, false).map_err(NativeFailure::fault);
     let submit = matches!(&input, NativeInput::Submit { .. });

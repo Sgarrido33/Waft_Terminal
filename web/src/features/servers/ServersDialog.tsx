@@ -258,8 +258,8 @@ export default function ServersDialog(props: {
               />
             </div>
             <p class="text-xs text-muted-foreground">
-              Warp_Alt never asks for or stores passwords. ssh asks in the
-              terminal, or uses your keys.
+              Waft never asks for or stores passwords. ssh asks in the terminal,
+              or uses your keys.
             </p>
             <p role="alert" class="text-xs text-destructive empty:hidden">
               {error()}

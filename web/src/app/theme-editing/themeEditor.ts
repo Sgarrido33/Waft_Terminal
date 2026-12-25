@@ -15,7 +15,7 @@ const stat = (path: string) =>
   commands.fsStat(path, null, null).catch(() => undefined);
 const configThemeDir = async () =>
   canonical(await join(await appConfigDir(), "themes"));
-const themePath = (dir: string, id: string) => `${dir}/${id}.terax-theme`;
+const themePath = (dir: string, id: string) => `${dir}/${id}.waft-theme`;
 
 async function verifyDirectory(dir: string) {
   const result = await stat(dir);

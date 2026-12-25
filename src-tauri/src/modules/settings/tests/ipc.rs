@@ -5,8 +5,8 @@ use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{get_ipc_response, mock_builder, mock_context, noop_assets, INVOKE_KEY};
 use tauri::webview::InvokeRequest;
 use tauri::{Manager, WebviewWindowBuilder};
-use terax_state::settings_store::{SettingsStore, SETTINGS_TOPIC};
-use terax_state::{Change, StateHub};
+use waft_state::settings_store::{SettingsStore, SETTINGS_TOPIC};
+use waft_state::{Change, StateHub};
 
 #[test]
 fn theme_patches_publish_and_persist_through_native_ipc() {
@@ -73,7 +73,7 @@ fn theme_patches_publish_and_persist_through_native_ipc() {
 
     app.state::<SettingsStore>().flush().unwrap();
     let saved: Value = serde_json::from_slice(
-        &std::fs::read(directory.path().join("terax-settings.json")).unwrap(),
+        &std::fs::read(directory.path().join("waft-settings.json")).unwrap(),
     )
     .unwrap();
     assert_eq!(saved["theme"], "dark");

@@ -36,7 +36,7 @@ function windowTitle(
   const label = cwd ? basename(cwd) : tab?.title;
   return project && label && project !== label
     ? `${project} — ${label}`
-    : project || label || "Warp_Alt";
+    : project || label || "Waft";
 }
 
 function sameIds(a: readonly number[], b: readonly number[]) {
@@ -172,7 +172,7 @@ export function createWindowLifecycle(options: Options) {
     );
     // From the icon by the clock, after the window is back.
     trackListener(
-      native.listen("terax:quit", () => {
+      native.listen("waft:quit", () => {
         if (!disposed) void close.request({ kind: "window" });
       }),
     );

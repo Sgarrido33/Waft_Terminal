@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import type { Plugin } from "vite";
 
-const virtualId = "virtual:terax-editor-language-catalog";
+const virtualId = "virtual:waft-editor-language-catalog";
 const sourcePath = fileURLToPath(
   new URL("./src/features/editor/lib/languageDefinitions.ts", import.meta.url),
 );

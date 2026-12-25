@@ -226,7 +226,7 @@ fn attach_command(text: &str) -> bool {
         && words.next() == Some("attach")
 }
 pub(super) fn background_session(id: &str) -> bool {
-    if !terax_orchestrator::valid_thread_id(id) {
+    if !waft_orchestrator::valid_thread_id(id) {
         return false;
     }
     crate::modules::agent::config_path("claude")

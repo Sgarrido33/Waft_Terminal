@@ -8,15 +8,15 @@ import { fileIconAssetsPlugin } from "./fileIconAssetsPlugin.ts";
 
 const root = import.meta.dirname;
 const host = process.env.TAURI_DEV_HOST;
-const bench = process.env.TERAX_BENCH === "1";
+const bench = process.env.WAFT_BENCH === "1";
 if (bench) {
   const config = JSON.parse(
     readFileSync(resolve(root, "../src-tauri/tauri.conf.json"), "utf8"),
   );
-  const identifier = process.env.TERAX_BENCH_IDENTIFIER;
+  const identifier = process.env.WAFT_BENCH_IDENTIFIER;
   if (!identifier || identifier === config.identifier) {
     throw new Error(
-      "TERAX_BENCH=1 needs its own TERAX_BENCH_IDENTIFIER. Run scripts/app-lab/run.py.",
+      "WAFT_BENCH=1 needs its own WAFT_BENCH_IDENTIFIER. Run scripts/app-lab/run.py.",
     );
   }
 }
@@ -41,7 +41,7 @@ export default defineConfig(async () => ({
         ]
       : []),
   ],
-  define: { __TERAX_BENCH__: JSON.stringify(bench) },
+  define: { __WAFT_BENCH__: JSON.stringify(bench) },
   publicDir: resolve(root, "../public"),
   resolve: {
     alias: {

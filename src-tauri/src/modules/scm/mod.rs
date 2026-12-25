@@ -5,11 +5,11 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State, Webview};
-use terax_state::scm::{
+use tokio::sync::Notify;
+use waft_state::scm::{
     RefreshMode, RefreshQueue, RemoteAction, RepositoryTargets, ScmModel, ScmSummary,
 };
-use terax_state::{Change, Entities};
-use tokio::sync::Notify;
+use waft_state::{Change, Entities};
 
 use super::git::operations;
 use super::git::types::{GitRepoInfo, GitStatusSnapshot};
@@ -860,12 +860,12 @@ pub async fn scm_set_target(
 pub async fn scm_plan_context(
     space_id: String,
     workspace_key: String,
-    input: terax_state::scm::context::ContextInput,
+    input: waft_state::scm::context::ContextInput,
     state: State<'_, ScmState>,
     webview: Webview,
-) -> Result<terax_state::scm::context::ContextPlan, String> {
+) -> Result<waft_state::scm::context::ContextPlan, String> {
     let pinned = lock(&state.inner).pinned_root(webview.label(), &space_id, &workspace_key);
-    Ok(terax_state::scm::context::plan_context(
+    Ok(waft_state::scm::context::plan_context(
         input,
         pinned.as_deref(),
     ))

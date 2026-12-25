@@ -4,7 +4,7 @@
  */
 
 import type { TerminalDamage } from "@/features/terminal/backend/contracts";
-import { CellFlags } from "@terax/ghostty-core/protocol";
+import { CellFlags } from "@waft/ghostty-core/protocol";
 import type { Rgb, TerminalCellReader } from "../core/packedCells";
 import type { GhosttyTerminalModelApi } from "../GhosttyTerminalModel";
 import {

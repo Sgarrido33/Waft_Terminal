@@ -128,7 +128,7 @@ const SavedCommands = lazy(loadSavedCommands);
 const FillCommand = lazy(loadFillCommand);
 const WorkspacePalette = lazy(loadWorkspacePalette);
 const ReviewCard = lazy(loadReviewCard);
-const BenchBridge = __TERAX_BENCH__ ? lazy(loadBenchBridge) : null;
+const BenchBridge = __WAFT_BENCH__ ? lazy(loadBenchBridge) : null;
 
 function filePath(tab?: Tab_Serialize) {
   if (tab?.kind === "editor" || tab?.kind === "markdown") return tab.path;
@@ -740,7 +740,7 @@ export function App(props: {
       )
         surface
           ?.querySelector("[data-terminal-area]")
-          ?.dispatchEvent(new Event("terax:layout"));
+          ?.dispatchEvent(new Event("waft:layout"));
     },
   );
   const panesIn = (ids: number[]) =>
@@ -935,7 +935,7 @@ export function App(props: {
     return kind !== "seen" && kind;
   };
   createEffect(
-    () => !native || (!!prefs?.value && (__TERAX_BENCH__ || !welcome())),
+    () => !native || (!!prefs?.value && (__WAFT_BENCH__ || !welcome())),
     (ready) => {
       if (ready) firstScreenReady();
     },
@@ -1199,7 +1199,7 @@ export function App(props: {
           controller={sidebar}
           changedCount={repo()?.changedCount}
           renderView={(view) => (
-            <div tabindex={-1} class="h-full min-h-0 terax-panel-in">
+            <div tabindex={-1} class="h-full min-h-0 waft-panel-in">
               <PaneContent
                 content={
                   view === "explorer"
@@ -1307,7 +1307,7 @@ export function App(props: {
                     onLayout={() =>
                       surface
                         .querySelector("[data-terminal-area]")
-                        ?.dispatchEvent(new Event("terax:layout"))
+                        ?.dispatchEvent(new Event("waft:layout"))
                     }
                     onError={reportError}
                   />
@@ -1398,7 +1398,7 @@ export function App(props: {
           </Loading>
         )}
       </Show>
-      <Show when={!__TERAX_BENCH__ && welcome()} keyed>
+      <Show when={!__WAFT_BENCH__ && welcome()} keyed>
         {(kind) => (
           <Loading>
             <Welcome
@@ -1594,7 +1594,7 @@ export function App(props: {
           );
         }}
       </Show>
-      {__TERAX_BENCH__ && BenchBridge && (
+      {__WAFT_BENCH__ && BenchBridge && (
         <Loading>
           <BenchBridge
             space={space}

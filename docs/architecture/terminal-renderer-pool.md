@@ -1,10 +1,10 @@
 # Terminal model ownership and renderer pools
 
-This guide elaborates on `TERAX.md`, which takes precedence.
+This guide elaborates on `WAFT.md`, which takes precedence.
 
 Every terminal leaf owns one PTY and one libghostty model. Rust creates the
 native model by default. A native initialization failure selects adapted WASM
-for that pane. Setting `terax.experimental.terminal-backend` to `adapted` in
+for that pane. Setting `waft.experimental.terminal-backend` to `adapted` in
 local storage selects WASM for new panes. Both backends use the same renderers.
 
 Renderer leases never

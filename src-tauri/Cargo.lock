@@ -4725,143 +4725,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "terax"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "block2",
- "chrono",
- "dirs 7.0.0",
- "fsevent-sys",
- "futures-util",
- "getrandom 0.4.3",
- "globset",
- "grep-regex",
- "grep-searcher",
- "gtk",
- "http-range",
- "icu_normalizer",
- "icu_properties",
- "ignore",
- "libc",
- "log",
- "memchr",
- "notify",
- "nucleo-matcher",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "parking_lot",
- "percent-encoding",
- "png 0.18.1",
- "portable-pty",
- "proptest",
- "regex",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2",
- "shared_child",
- "specta",
- "specta-typescript",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-log",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-os",
- "tauri-plugin-process",
- "tauri-plugin-store",
- "tauri-plugin-window-state",
- "tauri-specta",
- "tempfile",
- "terax-cli",
- "terax-control-protocol",
- "terax-orchestrator",
- "terax-state",
- "terax-vt",
- "tokio",
- "tokio-tungstenite",
- "toml 1.1.6+spec-1.1.0",
- "trash",
- "unicode-segmentation",
- "wasmparser",
- "which",
- "window-vibrancy",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "terax-cli"
-version = "0.1.0"
-dependencies = [
- "dirs 7.0.0",
- "libc",
- "serde_json",
- "tempfile",
- "terax-control-protocol",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "terax-control-protocol"
-version = "0.1.0"
-dependencies = [
- "libc",
- "serde",
- "serde_json",
- "specta",
-]
-
-[[package]]
-name = "terax-orchestrator"
-version = "0.1.0"
-dependencies = [
- "log",
- "serde",
- "serde_json",
- "tempfile",
- "terax-control-protocol",
-]
-
-[[package]]
-name = "terax-state"
-version = "0.1.0"
-dependencies = [
- "indexmap 2.14.0",
- "log",
- "nucleo-matcher",
- "serde",
- "serde_json",
- "sha2",
- "specta",
- "specta-typescript",
- "tempfile",
- "terax-control-protocol",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "terax-vt"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "libc",
- "memchr",
- "png 0.18.1",
- "serde_json",
- "terax-vt-sys",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "terax-vt-sys"
-version = "0.1.0"
-
-[[package]]
 name = "thiserror"
 version = "1.0.69"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5412,6 +5275,143 @@ dependencies = [
  "cc",
  "libc",
 ]
+
+[[package]]
+name = "waft"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "block2",
+ "chrono",
+ "dirs 7.0.0",
+ "fsevent-sys",
+ "futures-util",
+ "getrandom 0.4.3",
+ "globset",
+ "grep-regex",
+ "grep-searcher",
+ "gtk",
+ "http-range",
+ "icu_normalizer",
+ "icu_properties",
+ "ignore",
+ "libc",
+ "log",
+ "memchr",
+ "notify",
+ "nucleo-matcher",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "parking_lot",
+ "percent-encoding",
+ "png 0.18.1",
+ "portable-pty",
+ "proptest",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shared_child",
+ "specta",
+ "specta-typescript",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-log",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-os",
+ "tauri-plugin-process",
+ "tauri-plugin-store",
+ "tauri-plugin-window-state",
+ "tauri-specta",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite",
+ "toml 1.1.6+spec-1.1.0",
+ "trash",
+ "unicode-segmentation",
+ "waft-cli",
+ "waft-control-protocol",
+ "waft-orchestrator",
+ "waft-state",
+ "waft-vt",
+ "wasmparser",
+ "which",
+ "window-vibrancy",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "waft-cli"
+version = "0.1.0"
+dependencies = [
+ "dirs 7.0.0",
+ "libc",
+ "serde_json",
+ "tempfile",
+ "waft-control-protocol",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "waft-control-protocol"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "specta",
+]
+
+[[package]]
+name = "waft-orchestrator"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "waft-control-protocol",
+]
+
+[[package]]
+name = "waft-state"
+version = "0.1.0"
+dependencies = [
+ "indexmap 2.14.0",
+ "log",
+ "nucleo-matcher",
+ "serde",
+ "serde_json",
+ "sha2",
+ "specta",
+ "specta-typescript",
+ "tempfile",
+ "url",
+ "uuid",
+ "waft-control-protocol",
+]
+
+[[package]]
+name = "waft-vt"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "libc",
+ "memchr",
+ "png 0.18.1",
+ "serde_json",
+ "unicode-segmentation",
+ "waft-vt-sys",
+]
+
+[[package]]
+name = "waft-vt-sys"
+version = "0.1.0"
 
 [[package]]
 name = "wait-timeout"

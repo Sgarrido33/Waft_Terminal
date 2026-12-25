@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--claude", required=True, type=Path)
     args = parser.parse_args()
     binary = args.claude.resolve(strict=True)
-    root = Path(tempfile.mkdtemp(prefix="terax-spike-176-"))
+    root = Path(tempfile.mkdtemp(prefix="waft-spike-176-"))
     for name in ("home", "config", "project", "sibling", "tmp"):
         (root / name).mkdir()
     env = {
@@ -28,7 +28,7 @@ def main():
         "TMPDIR": str(root / "tmp"),
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         "DISABLE_AUTOUPDATER": "1",
-        "ANTHROPIC_API_KEY": "terax-spike-not-a-real-key",
+        "ANTHROPIC_API_KEY": "waft-spike-not-a-real-key",
         "ANTHROPIC_BASE_URL": "http://127.0.0.1:9",
     }
     settings = {

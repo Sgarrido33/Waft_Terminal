@@ -98,7 +98,7 @@ export function SurfaceLayer(props: {
         <Portal>
           <div
             aria-hidden="true"
-            class="terax-bg-surface"
+            class="waft-bg-surface"
             style={{
               position: "fixed",
               inset: "0",

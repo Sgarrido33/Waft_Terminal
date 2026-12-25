@@ -3,5 +3,5 @@ import { isAllowedPreviewUrl as allowedWebUrl } from "@/features/preview/lib/pre
 export function isAllowedPreviewUrl(raw: string): boolean {
   if (!allowedWebUrl(raw)) return false;
   // The Solid shell also registers a state-stream origin on WebView2.
-  return new URL(raw).hostname.replace(/\.$/, "") !== "terax-state.localhost";
+  return new URL(raw).hostname.replace(/\.$/, "") !== "waft-state.localhost";
 }

@@ -19,7 +19,7 @@ export type BenchAppApi = {
   terminalDiagnostics(): Record<string, unknown>;
 };
 
-/** One scenario, as written by scripts/app-lab/run.py into TERAX_BENCH_SCENARIO. */
+/** One scenario, as written by scripts/app-lab/run.py into WAFT_BENCH_SCENARIO. */
 export type BenchScenario = {
   name:
     | "tabs"

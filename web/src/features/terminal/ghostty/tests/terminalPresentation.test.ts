@@ -19,7 +19,7 @@ import { PtyOutputReceiver } from "@/features/terminal/lib/PtyOutputReceiver";
 import { type PtyFrame, tokenBytes } from "@/features/terminal/lib/ptyWire";
 import { encodeFrames } from "@/features/terminal/lib/ptyWireFixtures";
 import { invoke } from "@tauri-apps/api/core";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -90,7 +90,7 @@ it.each(["native", "adapted"] as const)(
         : null;
     const core = wasm
       ? new GhosttyCoreRuntime(() =>
-          TeraxGhostty.loadBytes(Uint8Array.from(wasm).buffer),
+          WaftGhostty.loadBytes(Uint8Array.from(wasm).buffer),
         )
       : null;
     const native = core

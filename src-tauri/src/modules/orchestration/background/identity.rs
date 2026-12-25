@@ -2,7 +2,7 @@ use super::*;
 use std::io::Read;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::path::{Path, PathBuf};
-use terax_control_protocol::channel::{unix::process, PeerIdentity};
+use waft_control_protocol::channel::{unix::process, PeerIdentity};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Identity {

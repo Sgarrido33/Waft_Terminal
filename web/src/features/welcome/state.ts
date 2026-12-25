@@ -53,7 +53,7 @@ export function welcomeRow(
         text: open
           ? "Usage limits are off"
           : applied && agent === "codex"
-            ? "Approve the Warp_Alt hooks when Codex asks"
+            ? "Approve the Waft hooks when Codex asks"
             : "Set up",
         open,
         done: !open,

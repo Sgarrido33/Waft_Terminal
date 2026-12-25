@@ -124,7 +124,7 @@ async fn background_exit_watch_expires_on_native_exit_without_a_timer() {
 fn background_unix_peer_cannot_name_another_process() {
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::UnixListener;
-    use terax_control_protocol::channel::{unix::Socket, Channel};
+    use waft_control_protocol::channel::{unix::Socket, Channel};
     let home = tempfile::tempdir().unwrap();
     let path = home.path().join("control.sock");
     let listener = UnixListener::bind(&path).unwrap();

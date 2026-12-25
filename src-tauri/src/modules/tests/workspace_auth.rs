@@ -8,7 +8,7 @@ fn tempdir(label: &str) -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    p.push(format!("terax-auth-{label}-{nanos}-{}", std::process::id()));
+    p.push(format!("waft-auth-{label}-{nanos}-{}", std::process::id()));
     fs::create_dir_all(&p).expect("create tempdir");
     fs::canonicalize(&p).expect("canonicalize tempdir")
 }
@@ -72,7 +72,7 @@ fn a_grant_on_a_deleted_directory_is_revoked_whatever_the_spelling() {
     reg.authorize(&parent).unwrap();
     // Deliberately not canonical (on macOS /var/folders is /private/var/...).
     let spelled = env::temp_dir().join(format!(
-        "terax-revoke-{}-{}",
+        "waft-revoke-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -273,7 +273,7 @@ fn authorize_spawn_cwd_rejects_unauthorized_path() {
 fn authorize_spawn_cwd_rejects_missing_path() {
     let mut missing = env::temp_dir();
     missing.push(format!(
-        "terax-missing-{}-{}",
+        "waft-missing-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -303,7 +303,7 @@ fn authorize_user_spawn_cwd_registers_unauthorized_path() {
 #[test]
 fn authorize_user_spawn_cwd_rejects_missing_path() {
     let mut missing = env::temp_dir();
-    missing.push(format!("terax-user-missing-{}", std::process::id()));
+    missing.push(format!("waft-user-missing-{}", std::process::id()));
     let reg = WorkspaceRegistry::default();
     let s = missing.to_string_lossy().into_owned();
     let err = authorize_user_spawn_cwd(&reg, Some(&s), &WorkspaceEnv::Local)
@@ -326,7 +326,7 @@ fn user_spawn_cwd_or_home_keeps_accessible_dir() {
 #[test]
 fn user_spawn_cwd_or_home_falls_back_when_inaccessible() {
     let mut missing = env::temp_dir();
-    missing.push(format!("terax-orhome-missing-{}", std::process::id()));
+    missing.push(format!("waft-orhome-missing-{}", std::process::id()));
     let reg = WorkspaceRegistry::default();
     let s = missing.to_string_lossy().into_owned();
     assert_eq!(
@@ -393,6 +393,6 @@ fn resolve_launch_cwd_falls_back_to_env_when_cli_missing() {
 #[test]
 fn resolve_launch_cwd_ignores_nonexistent_cli_dir() {
     let env = tempdir("envfb");
-    let resolved = resolve_launch_cwd(Some("/no/such/terax/dir"), Some(env.clone()));
+    let resolved = resolve_launch_cwd(Some("/no/such/waft/dir"), Some(env.clone()));
     assert_eq!(resolved, Some(env));
 }

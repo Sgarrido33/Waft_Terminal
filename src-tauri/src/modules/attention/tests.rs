@@ -2,15 +2,15 @@ use super::*;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use terax_control_protocol::hook::{last_sentence, AgentEvent, AgentName, HookFacts, HookKind};
-use terax_orchestrator::{
+use waft_control_protocol::hook::{last_sentence, AgentEvent, AgentName, HookFacts, HookKind};
+use waft_orchestrator::{
     journal::{Journal, Store},
     mcp::FlagKind,
     AgentKind, AgentPhase, Caller, ConnectorStatus, Input, Location, NativeRef, OrchAgent,
     OrchPrompt, OrchRequest, OrchResponse, PromptChoice, PromptKey, PromptKind, Session,
     StartRequest, State, TurnStatus, Workspace,
 };
-use terax_state::agents::{reducer::ModelEvent, WindowAgents};
+use waft_state::agents::{reducer::ModelEvent, WindowAgents};
 use AttentionKind::*;
 
 #[derive(Default)]
@@ -68,10 +68,10 @@ impl Evening {
             session: Session {
                 native,
                 endpoint: "test".into(),
-                access: Some(terax_orchestrator::AccessProfile {
-                    fs: terax_orchestrator::FsAccess::WorkspaceWrite,
+                access: Some(waft_orchestrator::AccessProfile {
+                    fs: waft_orchestrator::FsAccess::WorkspaceWrite,
                     network: false,
-                    approvals: terax_orchestrator::ApprovalMode::Ask,
+                    approvals: waft_orchestrator::ApprovalMode::Ask,
                 }),
                 phase,
             },
@@ -184,9 +184,9 @@ fn three_evenings_with_restart_and_sleep() {
         for restart in [false, true] {
             for sleep in [false, true] {
                 let mut e = Evening::default();
-                let lead = e.start(None, "/terax");
-                let w1 = e.start(Some(&lead), "/terax");
-                let w2 = e.start(Some(&lead), "/terax");
+                let lead = e.start(None, "/waft");
+                let w1 = e.start(Some(&lead), "/waft");
+                let w2 = e.start(Some(&lead), "/waft");
                 let design = e.start(None, "/design");
                 e.ledger.focus(false, None, 1);
                 e.finish(&w1, 4077, TurnStatus::Completed);
@@ -462,10 +462,7 @@ fn failed_send_and_orphan_survive_until_evidence_or_dismissal() {
     e.step(Input::SendFailed {
         agent: id.clone(),
         message,
-        error: terax_orchestrator::error(
-            terax_orchestrator::OrchErrorCode::ConnectorDown,
-            "offline",
-        ),
+        error: waft_orchestrator::error(waft_orchestrator::OrchErrorCode::ConnectorDown, "offline"),
     });
     let failure = e.ledger.snapshot().lines.remove(0);
     assert_eq!(failure.kind, Undelivered);
@@ -504,7 +501,7 @@ fn stream_projects_only_on_demand_and_storage_has_no_prompt_or_quote() {
     stream.demand_attention(true);
     hub.set_subscribed("main", TOPIC.into(), true).unwrap();
     let frames = hub.begin_poll("main", 0).unwrap().timeout().unwrap().frames;
-    assert!(frames.iter().any(|f| f.topic==TOPIC && matches!(&f.change,terax_state::Change::Replace(v) if v["lines"][0]["kind"]=="approval")));
+    assert!(frames.iter().any(|f| f.topic==TOPIC && matches!(&f.change,waft_state::Change::Replace(v) if v["lines"][0]["kind"]=="approval")));
 }
 
 #[test]
@@ -577,7 +574,7 @@ fn closing_a_pane_ends_only_its_prompt_and_shutdown_keeps_it_unchecked() {
                     prompt: "request".into(),
                 };
             }
-            l.workspace(&terax_state::workspace::Workspace::default());
+            l.workspace(&waft_state::workspace::Workspace::default());
             model.close(1);
             assert!(model.session_panes().next().is_none());
             l.close_pane(1, quitting);
@@ -700,7 +697,7 @@ fn closing_the_previous_pty_does_not_clear_a_resumed_sessions_question() {
     };
     let mut resumed = model.session_panes().next().unwrap().0.clone();
     resumed.pty_id = 4;
-    resumed.state = terax_state::agents::reducer::AgentState::NeedsInput;
+    resumed.state = waft_state::agents::reducer::AgentState::NeedsInput;
     resumed.state_since = 3;
     l.pane(&resumed, 3, None);
     l.close_pane(1, false);
@@ -880,8 +877,8 @@ fn background_lead_flags_and_worker_results_share_the_existing_attention_engine(
             cwd: "/p".into(),
             task_id: None,
         },
-        surface: terax_orchestrator::Surface::Headless,
-        mode: terax_orchestrator::LeadMode::Standard,
+        surface: waft_orchestrator::Surface::Headless,
+        mode: waft_orchestrator::LeadMode::Standard,
     }) else {
         panic!()
     };
@@ -924,7 +921,7 @@ fn a_workers_open_tab_does_not_ask_a_second_time() {
     feed(&mut e.ledger, &mut model, HookKind::Prompt, 1);
     let mut tab = model.session_panes().next().unwrap().0.clone();
     tab.session_id = None;
-    tab.state = terax_state::agents::reducer::AgentState::NeedsApproval;
+    tab.state = waft_state::agents::reducer::AgentState::NeedsApproval;
     let show = |pty_id| worker_tab(&worker, "main", 3, pty_id);
     let needs = |l: &Ledger| -> Vec<String> {
         let lines = l.snapshot().lines.into_iter();
@@ -970,7 +967,7 @@ fn a_workers_open_tab_does_not_ask_a_second_time() {
 fn worker_tab(worker: &str, window: &str, tab_id: u32, pty_id: u32) -> Input {
     Input::Surface {
         agent: worker.into(),
-        surface: terax_orchestrator::Surface::Pane {
+        surface: waft_orchestrator::Surface::Pane {
             window: window.into(),
             tab_id,
             leaf_id: 2,
@@ -1007,7 +1004,7 @@ fn worker_prompt_marks_only_its_open_tab_and_survives_close() {
     e.ledger.close_pane(1, false);
     check(&e.ledger, Some(4));
     e.ledger
-        .workspace(&terax_state::workspace::Workspace::default());
+        .workspace(&waft_state::workspace::Workspace::default());
     check(&e.ledger, None);
     e.step(Input::WorkerStale(worker));
     let view = e.ledger.snapshot();
@@ -1020,9 +1017,7 @@ fn worker_prompt_marks_only_its_open_tab_and_survives_close() {
 
 #[test]
 fn worker_view_follows_a_public_tab_across_cards_only_in_its_window() {
-    use terax_state::workspace::{
-        pane::PaneDirection, OpenTab, Workspace, WorkspaceCommand as Cmd,
-    };
+    use waft_state::workspace::{pane::PaneDirection, OpenTab, Workspace, WorkspaceCommand as Cmd};
 
     let mut ws = Workspace::new();
     ws.apply(

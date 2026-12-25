@@ -512,7 +512,7 @@ describe("WebGpuWindowCanvas", () => {
       t.rectReads.mockClear();
 
       [left.rect, right.rect] = [right.rect, left.rect];
-      t.area.dispatchEvent(new Event("terax:layout"));
+      t.area.dispatchEvent(new Event("waft:layout"));
       expect(t.requestFrame).toHaveBeenCalledOnce();
       expect(t.rectReads).not.toHaveBeenCalled();
       t.canvas.verifyGeometry(16);
@@ -543,13 +543,13 @@ describe("WebGpuWindowCanvas", () => {
       const remove = vi.spyOn(next, "removeEventListener");
       t.canvas.mount(next as unknown as HTMLElement);
       t.requestFrame.mockClear();
-      t.area.dispatchEvent(new Event("terax:layout"));
+      t.area.dispatchEvent(new Event("waft:layout"));
       expect(t.requestFrame).not.toHaveBeenCalled();
-      next.dispatchEvent(new Event("terax:layout"));
+      next.dispatchEvent(new Event("waft:layout"));
       expect(t.requestFrame).toHaveBeenCalledOnce();
       t.canvas.dispose();
-      expect(remove).toHaveBeenCalledWith("terax:layout", expect.any(Function));
-      next.dispatchEvent(new Event("terax:layout"));
+      expect(remove).toHaveBeenCalledWith("waft:layout", expect.any(Function));
+      next.dispatchEvent(new Event("waft:layout"));
       expect(t.requestFrame).toHaveBeenCalledOnce();
     });
 

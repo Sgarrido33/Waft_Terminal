@@ -63,7 +63,7 @@ it("starts nothing by itself and continues the exact session with one press", as
   show();
   await settle(5000);
   expect(screen.getByRole("status").textContent).toBe(
-    "Fix the loginClaude ended when Warp_Alt closed.",
+    "Fix the loginClaude ended when Waft closed.",
   );
   expect(write).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Continue" }));

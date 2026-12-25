@@ -16,7 +16,7 @@ were linearly filtered: the Windows text blur.
 
 ## Cell stream
 
-The default Rust bridge in `src-tauri/crates/terax-vt` sends changed rows
+The default Rust bridge in `src-tauri/crates/waft-vt` sends changed rows
 through the PTY stream. `NativeTerminalModel` applies them to the webview’s
 resident viewport. The adapted fallback produces the same record format in WASM.
 
@@ -101,7 +101,7 @@ frame), and pane rectangles are rounded edge by edge relative to it.
 
 Grayscale antialiasing carries no contrast curve by default, so the WebGL and WebGPU
 renderers draw identical glyph pixels at every ratio (`scripts/terminal-visual`
-`parity` at 1, 1.25, 1.5 and 2). `localStorage["terax:terminal-text-contrast"]`
+`parity` at 1, 1.25, 1.5 and 2). `localStorage["waft:terminal-text-contrast"]`
 (`on` or a strength, `off` to clear) turns on DirectWrite-style contrast
 (`DWrite_EnhanceContrast` scaled by foreground lightness, blended toward
 `DWrite_ApplyAlphaCorrection` with Windows Terminal's 1.8 gamma ratios, 0.5 / 0.5
@@ -136,7 +136,7 @@ above the canvas and is transparent once the pane's first frame is shown.
 **Lifecycle.** WebKit (macOS 26) keeps the swapchain of a presented-then-destroyed
 WebGPU canvas in the WebContent process for good (~30 MiB for 2000×1300), and
 every swapchain a resizing canvas retires until JavaScriptCore collects its
-wrappers. Reproduced with raw WebGPU, no Terax code (`--workload canvas`):
+wrappers. Reproduced with raw WebGPU, no Waft code (`--workload canvas`):
 destroying a canvas per occlusion cycle +30 MiB/cycle; keeping it hidden 0. So:
 
 - A presented canvas is never destroyed, unconfigured or shrunk while the runtime

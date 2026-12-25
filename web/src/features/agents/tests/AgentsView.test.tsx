@@ -480,7 +480,7 @@ describe("needs you", () => {
     },
   );
 
-  it("never offers to allow a shortened request from a Warp_Alt agent", () => {
+  it("never offers to allow a shortened request from a Waft agent", () => {
     both(
       [ask("cut")],
       [
@@ -1016,7 +1016,7 @@ it("keeps an unverified worker out of finished counts while preserving its last 
   });
   const ui = view([lead, prior, retry, fresh]);
   ui.set("attention", attentionOf([], [], {}));
-  // Finished before Warp_Alt lost it, so it is simply finished.
+  // Finished before Waft lost it, so it is simply finished.
   expect(names()).toEqual([lead.id, "2 finished, 1 failed"]);
   await press("2 finished, 1 failed");
   expect(row(retry.id).textContent).toContain("Done");
@@ -1061,7 +1061,7 @@ it("shows a saved result on restart without treating it as the current turn", as
   await click(row("Restore"));
   expect(
     screen.getByText(
-      "Warp_Alt lost contact while it was working. Its last answer, 1h ago:",
+      "Waft lost contact while it was working. Its last answer, 1h ago:",
     ),
   ).toBeTruthy();
   expect(sessions().textContent).toContain(result.preview);
@@ -1302,10 +1302,7 @@ describe("sessions from outside", () => {
   it.each([
     ["folderGone", "This session’s folder no longer exists."],
     ["inUseElsewhere", "This session is in use elsewhere."],
-    [
-      "notVerified",
-      "Warp_Alt could not verify that this session can be opened.",
-    ],
+    ["notVerified", "Waft could not verify that this session can be opened."],
   ])("explains why a session cannot open (%s)", async (unavailable, reason) => {
     view(
       [],
@@ -1488,7 +1485,7 @@ describe("sessions from outside", () => {
     expect(lines[1]).toMatch(/^Terminal, working/);
     expect(lines[2]).toBe("/work/app");
     expect(lines[3]).toBe(
-      "Warp_Alt could not verify that this session can be opened.",
+      "Waft could not verify that this session can be opened.",
     );
   });
 
@@ -1805,11 +1802,11 @@ describe("sessions from outside", () => {
       await click(header("site"));
       expect(header("site").textContent).toBe("siteWaiting");
       expect(names()).not.toContain("idle");
-      expect(localStorage.getItem("terax.agents.folded")).toBe(
+      expect(localStorage.getItem("waft.agents.folded")).toBe(
         '{"/work/site":true}',
       );
       await click(header("site"));
-      expect(localStorage.getItem("terax.agents.folded")).toBe("{}");
+      expect(localStorage.getItem("waft.agents.folded")).toBe("{}");
     });
 
     it("opens the app where an outside session waits", async () => {
@@ -2113,7 +2110,7 @@ it("takes back consent for a headless Claude lead without stopping its process",
   ).toBeNull();
 });
 
-describe("after Warp_Alt was closed", () => {
+describe("after Waft was closed", () => {
   const claude = { kind: "claude", sessionId: "s-1", shortId: null };
   const lead = { kind: "claude", native: claude, phase: "stopped" };
 
@@ -2125,12 +2122,10 @@ describe("after Warp_Alt was closed", () => {
     await settle();
     expect(native.orchContinue).toHaveBeenCalledExactlyOnceWith("Login");
     expect(onOpenTab).toHaveBeenCalledWith(7);
-    native.orchContinue.mockRejectedValue("Warp_Alt cannot find this session.");
+    native.orchContinue.mockRejectedValue("Waft cannot find this session.");
     await click(row("Login"));
     await settle();
-    expect(
-      screen.getByText("Warp_Alt cannot find this session."),
-    ).toBeDefined();
+    expect(screen.getByText("Waft cannot find this session.")).toBeDefined();
   });
 
   it("does not offer to continue a worker, which would lose its limits", () => {
@@ -2142,8 +2137,8 @@ describe("after Warp_Alt was closed", () => {
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   });
 
-  it("says why Warp_Alt cannot see an agent", async () => {
-    const reason = "Warp_Alt cannot find Claude on this computer.";
+  it("says why Waft cannot see an agent", async () => {
+    const reason = "Waft cannot find Claude on this computer.";
     view([
       agent("Adrift", {
         ...lost,
@@ -2152,7 +2147,7 @@ describe("after Warp_Alt was closed", () => {
     ]);
     await click(row("Adrift"));
     expect(
-      screen.getByText(`Warp_Alt lost contact with this agent. ${reason}`),
+      screen.getByText(`Waft lost contact with this agent. ${reason}`),
     ).toBeDefined();
   });
 });

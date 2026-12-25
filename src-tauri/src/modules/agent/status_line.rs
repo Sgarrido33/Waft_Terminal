@@ -4,12 +4,12 @@
 use super::*;
 use crate::modules::state_stream::StateStream;
 use tauri::Manager;
-use terax_state::settings_store::SettingsStore;
+use waft_state::settings_store::SettingsStore;
 
 /// Silent and always successful: Claude shows what it prints, and blanks the
-/// line when it fails. Outside Warp_Alt `TERAX_CLI` is empty and nothing runs.
+/// line when it fails. Outside Waft `WAFT_CLI` is empty and nothing runs.
 const COMMAND: &str =
-    r#"[ -x "$TERAX_CLI" ] && "$TERAX_CLI" hook claude status >/dev/null 2>&1; true"#;
+    r#"[ -x "$WAFT_CLI" ] && "$WAFT_CLI" hook claude status >/dev/null 2>&1; true"#;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
@@ -186,7 +186,7 @@ mod tests {
     }
 
     #[test]
-    fn the_command_is_silent_and_succeeds_inside_and_outside_terax() {
+    fn the_command_is_silent_and_succeeds_inside_and_outside_waft() {
         use std::os::unix::fs::PermissionsExt;
         let dir = tempfile::tempdir().unwrap();
         let cli = dir.path().join("a cli");
@@ -197,14 +197,14 @@ mod tests {
         );
         fs::write(&cli, script).unwrap();
         fs::set_permissions(&cli, fs::Permissions::from_mode(0o755)).unwrap();
-        for value in [None, Some(""), Some("/nowhere/terax"), cli.to_str()] {
+        for value in [None, Some(""), Some("/nowhere/waft"), cli.to_str()] {
             let mut command = Command::new("/bin/sh");
             command
                 .args(["-c", COMMAND])
-                .env_remove("TERAX_CLI")
+                .env_remove("WAFT_CLI")
                 .stdin(Stdio::null());
             if let Some(value) = value {
-                command.env("TERAX_CLI", value);
+                command.env("WAFT_CLI", value);
             }
             let out = command.output().unwrap();
             assert!(out.status.success(), "{value:?}");

@@ -9,11 +9,11 @@ fn preflight_matches_tauris_data_folder() {
         None,
         Some(AppDirectoriesOverride::Root(temp.path().into())),
         Some(AppDirectoriesOverride::Root(
-            "$DATA/io.github.sgarrido33.warpalt.test/agents-v010".into(),
+            "$DATA/io.github.sgarrido33.waft.test/agents-v010".into(),
         )),
     ] {
         let mut context = tauri::test::mock_context(tauri::test::noop_assets());
-        context.config_mut().identifier = "io.github.sgarrido33.warpalt.test".into();
+        context.config_mut().identifier = "io.github.sgarrido33.waft.test".into();
         context.config_mut().app.app_directories_override = override_path;
         let dir = data_dir(context.config()).unwrap();
         let app = tauri::test::mock_builder().build(context).unwrap();
@@ -29,12 +29,12 @@ fn a_development_build_never_shares_the_installed_apps_folder() {
     config.identifier = RELEASE.into();
     let installed = data_dir(config).unwrap();
     development(config);
-    assert_eq!(config.identifier, "io.github.sgarrido33.warpalt.dev");
+    assert_eq!(config.identifier, "io.github.sgarrido33.waft.dev");
     assert_ne!(data_dir(config).unwrap(), installed);
     // Previews and test builds already have their own.
-    config.identifier = "io.github.sgarrido33.warpalt.preview".into();
+    config.identifier = "io.github.sgarrido33.waft.preview".into();
     development(config);
-    assert_eq!(config.identifier, "io.github.sgarrido33.warpalt.preview");
+    assert_eq!(config.identifier, "io.github.sgarrido33.waft.preview");
 }
 
 #[test]
@@ -126,7 +126,7 @@ fn launch_handoff_is_private_and_checks_the_reply() {
 // Only the unit-test binary runs. The winner holds its file until killed.
 #[test]
 fn contender() {
-    let Some(path) = std::env::var_os("TERAX_TEST_CONTENDER") else {
+    let Some(path) = std::env::var_os("WAFT_TEST_CONTENDER") else {
         return;
     };
     let path = PathBuf::from(path);
@@ -159,7 +159,7 @@ fn processes_race_then_killed_holder_releases_the_same_file() {
     let spawn = || {
         Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "instance::tests::contender"])
-            .env("TERAX_TEST_CONTENDER", dir)
+            .env("WAFT_TEST_CONTENDER", dir)
             .stdout(Stdio::null())
             .spawn()
             .unwrap()

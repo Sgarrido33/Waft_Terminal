@@ -6,14 +6,14 @@ import type { SetupAgent } from "./state";
 export function CodexTrust() {
   return (
     <p id="codex-hook-review" class="text-[12.5px] leading-relaxed">
-      Codex may ask you to review hooks on restart. Check the four Warp_Alt
-      hooks in hooks.json. Approve only matching commands you trust.
+      Codex may ask you to review hooks on restart. Check the four Waft hooks in
+      hooks.json. Approve only matching commands you trust.
     </p>
   );
 }
 
 const LIMITS =
-  "A status line entry tells Warp_Alt how much of your Claude limits is used. Claude then hides its “? for shortcuts” hint.";
+  "A status line entry tells Waft how much of your Claude limits is used. Claude then hides its “? for shortcuts” hint.";
 
 /** What would be written to the files of one agent, and what it is for. */
 export function Changes(props: {
@@ -24,13 +24,13 @@ export function Changes(props: {
   const codexSetup = () => props.agent === "codex" && !props.plan.removing;
   const text = () => {
     if (props.plan.removing)
-      return `Remove Warp_Alt setup from ${name()} and keep your custom entries.`;
+      return `Remove Waft setup from ${name()} and keep your custom entries.`;
     if (props.plan.limits === "only") return LIMITS;
     const tools = props.plan.coordination
       ? "MCP tools let it start and stop workers, send messages and read replies without asking each time."
       : "Agent tools require macOS or Linux.";
     return [
-      `Hooks let ${name()} send alerts to Warp_Alt.`,
+      `Hooks let ${name()} send alerts to Waft.`,
       tools,
       props.plan.limits === "added" && LIMITS,
     ]
@@ -48,8 +48,8 @@ export function Changes(props: {
       <Show when={replaced()}>
         <p class="text-[11.5px] text-muted-foreground">
           {replaced() === 1
-            ? "Replaces 1 older Warp_Alt hook."
-            : `Replaces ${replaced()} older Warp_Alt hooks.`}
+            ? "Replaces 1 older Waft hook."
+            : `Replaces ${replaced()} older Waft hooks.`}
         </p>
       </Show>
       <For

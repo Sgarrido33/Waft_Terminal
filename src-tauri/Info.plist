@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>A program running within Warp_Alt would like to use the camera.</string>
+	<string>A program running within Waft would like to use the camera.</string>
 </dict>
 </plist>

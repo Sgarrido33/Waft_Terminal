@@ -141,8 +141,8 @@ describe("GhosttyInputController cold modules", () => {
     const { controller } = await controllerWith({ mouse: 2, ime: 2 });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
     expect(warn.mock.calls.map((call: unknown[]) => call[0]).sort()).toEqual([
-      "Warp_Alt: IME anchor failed to load",
-      "Warp_Alt: mouse reporting failed to load",
+      "Waft: IME anchor failed to load",
+      "Waft: mouse reporting failed to load",
     ]);
     controller.dispose();
   });

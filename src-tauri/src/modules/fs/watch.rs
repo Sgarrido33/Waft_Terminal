@@ -122,7 +122,7 @@ fn start(app: &AppHandle, taps: Taps, listing_tap: ListingTapSlot) -> Result<Run
     let drain_shared = shared.clone();
     let app = app.clone();
     std::thread::Builder::new()
-        .name("terax-fs-watch".into())
+        .name("waft-fs-watch".into())
         .stack_size(256 * 1024)
         .spawn(move || drain_loop(rx, drain_shared, app, index, taps, listing_tap))
         .map_err(|e| e.to_string())?;

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { enable } from "@tauri-apps/plugin-autostart";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
-import defaults from "../../../../../src-tauri/crates/terax-state/src/settings/tests/fixtures/defaults.json";
+import defaults from "../../../../../src-tauri/crates/waft-state/src/settings/tests/fixtures/defaults.json";
 import { SettingsProvider } from "../form";
 import { GeneralSection } from "../GeneralSection";
 import { TerminalSection } from "../TerminalSection";

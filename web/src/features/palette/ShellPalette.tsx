@@ -724,7 +724,7 @@ export function ShellPalette(props: Props) {
             />
             <input
               ref={input}
-              id="terax-command-palette-input"
+              id="waft-command-palette-input"
               type="text"
               role="combobox"
               aria-label="Search commands and workspace"

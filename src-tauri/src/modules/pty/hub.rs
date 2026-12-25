@@ -667,7 +667,7 @@ impl Hub {
         self.shared.started.call_once(|| {
             let shared = self.shared.clone();
             std::thread::Builder::new()
-                .name("terax-pty-hub".into())
+                .name("waft-pty-hub".into())
                 // It also draws the terminals' frames.
                 .stack_size(1024 * 1024)
                 .spawn(move || run(shared))

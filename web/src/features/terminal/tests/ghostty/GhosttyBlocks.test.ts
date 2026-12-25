@@ -5,16 +5,16 @@ import {
   GhosttyBlocks,
   matchCellText,
 } from "@/features/terminal/ghostty/GhosttyBlocks";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 describe.each(["ghostty-vt", "ghostty-vt-scalar"])(
   "Ghostty command blocks (%s)",
   (artifact) => {
-    let core: TeraxGhostty;
+    let core: WaftGhostty;
     beforeAll(async () => {
       const bytes = await readFile(ghosttyWasmPath(`${artifact}.wasm`));
-      core = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+      core = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
     });
 
     function create() {

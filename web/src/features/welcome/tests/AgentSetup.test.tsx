@@ -26,7 +26,7 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 
 const file = (agent: string) => ({
   path: `/home/me/.${agent}/settings`,
-  edits: [`+ terax hooks for ${agent}`],
+  edits: [`+ waft hooks for ${agent}`],
 });
 const report = (
   agent: string,
@@ -100,7 +100,7 @@ it("shows what will change, writes it on the press only, and says what is ready"
   const changes = within(
     screen.getByRole("region", { name: "Changes for Claude Code" }),
   );
-  expect(changes.getByText("+ terax hooks for claude")).toBeTruthy();
+  expect(changes.getByText("+ waft hooks for claude")).toBeTruthy();
   expect(writes()).toEqual([]);
 
   await setUp();
@@ -114,7 +114,7 @@ it("shows what will change, writes it on the press only, and says what is ready"
   await waitFor(() =>
     expect(states()).toEqual([
       "Set up",
-      "Approve the Warp_Alt hooks when Codex asks",
+      "Approve the Waft hooks when Codex asks",
     ]),
   );
   expect(answers()).toEqual([]);

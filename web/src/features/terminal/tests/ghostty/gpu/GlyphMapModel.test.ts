@@ -1,6 +1,6 @@
 import { ghosttyWasmPath } from "../../ghosttyWasmPath";
 import { readFile } from "node:fs/promises";
-import { TeraxGhostty } from "@terax/ghostty-core/adapted";
+import { WaftGhostty } from "@waft/ghostty-core/adapted";
 import { beforeAll, describe, expect, it } from "vitest";
 import { AdaptedGhosttyTerminalModel } from "../../../ghostty/AdaptedGhosttyTerminalModel";
 import type { GhosttyGpuFrame } from "../../../ghostty/GhosttyTerminalModel";
@@ -40,11 +40,11 @@ const budget = { exhausted: () => false };
 describe.each(["ghostty-vt", "ghostty-vt-scalar"])(
   "glyph map driven by the real Ghostty model (%s)",
   (artifact) => {
-    let core: TeraxGhostty;
+    let core: WaftGhostty;
 
     beforeAll(async () => {
       const file = await readFile(ghosttyWasmPath(`${artifact}.wasm`));
-      core = await TeraxGhostty.loadBytes(Uint8Array.from(file).buffer);
+      core = await WaftGhostty.loadBytes(Uint8Array.from(file).buffer);
     });
 
     function consumer(cols = 24, rows = 6) {

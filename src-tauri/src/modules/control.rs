@@ -9,11 +9,11 @@ use std::sync::mpsc::{self, SyncSender};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, SystemTime};
-use terax_control_protocol::channel::Channel;
+use waft_control_protocol::channel::Channel;
 
 use serde_json::{json, Value};
 use tauri::{Emitter, Manager};
-use terax_control_protocol::{
+use waft_control_protocol::{
     ControlDescriptor, ControlRequest, ControlResponse, FrontendRequest, FrontendResponse,
     OpenParams, MAX_MESSAGE_BYTES, METHODS, METHOD_CAPABILITIES, METHOD_HOOK, METHOD_IDENTIFY,
     METHOD_OPEN, METHOD_PING, PROTOCOL_VERSION, SERVER_RESPONSE_ID,
@@ -22,7 +22,7 @@ use terax_control_protocol::{
 use crate::modules::agent_events::{self, AgentHost, HookState, TauriAgentHost};
 use crate::modules::{fs, workspace};
 
-const CONTROL_EVENT: &str = "terax:control-request";
+const CONTROL_EVENT: &str = "waft:control-request";
 const FRONTEND_TIMEOUT: Duration = Duration::from_secs(5);
 const IO_TIMEOUT: Duration = Duration::from_secs(7);
 const MAX_PENDING_REQUESTS: usize = 32;
@@ -44,9 +44,9 @@ struct RuntimeInfo {
 
 impl RuntimeInfo {
     /// The CLI at the path that every start of this build shares. An agent
-    /// that outlives this Warp_Alt still finds it there, and through it the next.
+    /// that outlives this Waft still finds it there, and through it the next.
     fn lasting_cli(&self) -> Option<PathBuf> {
-        let path = self.instance.as_ref()?.with_file_name("terax");
+        let path = self.instance.as_ref()?.with_file_name("waft");
         is_cli_candidate(&path).then_some(path)
     }
 }
@@ -145,7 +145,7 @@ impl ControlState {
                 .lasting_cli()
                 .or_else(|| {
                     let dir = runtime.launcher_dir.as_ref().filter(|_| cfg!(unix))?;
-                    Some(dir.join("terax"))
+                    Some(dir.join("waft"))
                 })
                 .or_else(|| runtime.cli_path.clone())
                 .map(fs::to_canon),
@@ -223,9 +223,9 @@ impl ControlState {
         if let Some(runtime) = self.0.runtime.get() {
             #[cfg(any(target_os = "macos", target_os = "linux"))]
             if let Ok(address) = runtime.address.parse::<std::net::SocketAddr>() {
-                let path = terax_control_protocol::channel::unix::path(address.port());
+                let path = waft_control_protocol::channel::unix::path(address.port());
                 // Wake accept; shutdown is checked before interpreting any data.
-                let _ = terax_control_protocol::channel::unix::connect(
+                let _ = waft_control_protocol::channel::unix::connect(
                     &path,
                     Duration::from_millis(100),
                 );
@@ -257,9 +257,9 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
         .map_err(|error| format!("read local control address: {error}"))?
         .to_string();
     #[cfg(any(target_os = "macos", target_os = "linux"))]
-    let local = if terax_control_protocol::channel::unix::supported() {
+    let local = if waft_control_protocol::channel::unix::supported() {
         Some(
-            terax_control_protocol::channel::unix::Listener::bind(
+            waft_control_protocol::channel::unix::Listener::bind(
                 listener.local_addr().map_err(|e| e.to_string())?.port(),
             )
             .map_err(|e| e.to_string())?,
@@ -277,7 +277,7 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
         match prepare_cli_launcher(&descriptor_path, cli_path) {
             Ok(dir) => Some(dir),
             Err(error) => {
-                log::warn!("could not prepare terax CLI launcher: {error}");
+                log::warn!("could not prepare waft CLI launcher: {error}");
                 None
             }
         }
@@ -320,9 +320,9 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
             }
             sweep_stale_endpoints(&dir);
             // Before any setup too: a session may start now, get its hooks
-            // later and still be there after this Warp_Alt has closed.
+            // later and still be there after this Waft has closed.
             if let Err(e) = install_bridge(&dir) {
-                log::warn!("Could not place the Warp_Alt CLI: {e}");
+                log::warn!("Could not place the Waft CLI: {e}");
             }
             let path = dir.join(format!("{}.json", std::process::id()));
             write_descriptor(&path, &endpoint)?;
@@ -351,7 +351,7 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
     }
 
     if cli_path.is_none() {
-        log::warn!("bundled terax-cli executable not found; shell alias disabled");
+        log::warn!("bundled waft-cli executable not found; shell alias disabled");
     }
 
     #[cfg(unix)]
@@ -370,7 +370,7 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
         let app = app.clone();
         let listener_state = state.clone();
         if let Err(error) = thread::Builder::new()
-            .name("terax-local-control".into())
+            .name("waft-local-control".into())
             .stack_size(LISTENER_STACK_BYTES)
             .spawn(move || {
                 let state = listener_state;
@@ -379,7 +379,7 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
                         break;
                     }
                     let Ok(stream) = incoming else { continue };
-                    let Ok(stream) = terax_control_protocol::channel::unix::Socket::accept(stream)
+                    let Ok(stream) = waft_control_protocol::channel::unix::Socket::accept(stream)
                     else {
                         continue;
                     };
@@ -391,7 +391,7 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
                     let app = app.clone();
                     let request_state = state.clone();
                     if thread::Builder::new()
-                        .name("terax-local-request".into())
+                        .name("waft-local-request".into())
                         .stack_size(REQUEST_STACK_BYTES)
                         .spawn(move || {
                             let _guard = ConnectionGuard(request_state.clone());
@@ -415,7 +415,7 @@ pub fn start(app: tauri::AppHandle, state: ControlState) -> Result<(), String> {
         .map_err(|e| e.to_string())?
         .join(crate::instance::ENDPOINT);
     if let Err(error) = thread::Builder::new()
-        .name("terax-control-listener".into())
+        .name("waft-control-listener".into())
         .stack_size(LISTENER_STACK_BYTES)
         .spawn(move || accept_loop(listener, app, listener_state))
     {
@@ -467,7 +467,7 @@ fn accept_loop(listener: TcpListener, app: tauri::AppHandle, state: ControlState
         let app = app.clone();
         let request_state = state.clone();
         if let Err(error) = thread::Builder::new()
-            .name("terax-control-request".into())
+            .name("waft-control-request".into())
             .stack_size(REQUEST_STACK_BYTES)
             .spawn(move || {
                 let _guard = ConnectionGuard(request_state.clone());
@@ -678,7 +678,7 @@ fn background_answer(
     }
 }
 
-/// A hook of a session that went on after its Warp_Alt, or its pane, had closed.
+/// A hook of a session that went on after its Waft, or its pane, had closed.
 /// The bridge token says that the same person runs this build. It names no
 /// pane, so what the hook may do rests on the verified process alone.
 fn outlived_hook(
@@ -994,7 +994,7 @@ fn forward_to_frontend(
         return ControlResponse::failure(
             request.id,
             "frontend_not_ready",
-            "Warp_Alt is still restoring its workspace; try again shortly",
+            "Waft is still restoring its workspace; try again shortly",
         );
     }
 
@@ -1047,7 +1047,7 @@ fn forward_to_frontend(
         return ControlResponse::failure(
             id,
             "frontend_unavailable",
-            format!("could not reach Warp_Alt UI: {error}"),
+            format!("could not reach Waft UI: {error}"),
         );
     }
 
@@ -1057,7 +1057,7 @@ fn forward_to_frontend(
         }
         Ok(response) => {
             let error = response.error.unwrap_or_else(|| {
-                terax_control_protocol::ControlError::new(
+                waft_control_protocol::ControlError::new(
                     "frontend_error",
                     "frontend request failed",
                 )
@@ -1071,12 +1071,12 @@ fn forward_to_frontend(
                 .lock()
                 .expect("control pending poisoned")
                 .remove(&id);
-            ControlResponse::failure(id, "frontend_timeout", "Warp_Alt UI did not respond in time")
+            ControlResponse::failure(id, "frontend_timeout", "Waft UI did not respond in time")
         }
         Err(mpsc::RecvTimeoutError::Disconnected) => ControlResponse::failure(
             id,
             "frontend_unavailable",
-            "Warp_Alt UI response channel closed",
+            "Waft UI response channel closed",
         ),
     }
 }
@@ -1147,21 +1147,21 @@ pub(super) fn bridge_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     };
     Ok(dirs::data_local_dir()
         .ok_or("Cannot find local data directory")?
-        .join("Warp_Alt/bridges")
+        .join("Waft/bridges")
         .join(build))
 }
 
 /// Keep the installed command outside the bundle. Atomic replacement leaves
 /// existing stdio servers alive while new threads get the updated binary.
 pub(super) fn install_bridge(dir: &Path) -> Result<(), String> {
-    let source = find_bundled_cli().ok_or("Bundled Warp_Alt CLI is missing")?;
+    let source = find_bundled_cli().ok_or("Bundled Waft CLI is missing")?;
     install_bridge_from(dir, &source)
 }
 
 fn install_bridge_from(dir: &Path, source: &Path) -> Result<(), String> {
-    let target = dir.join("terax");
+    let target = dir.join("waft");
     if dir.is_symlink() || target.is_symlink() {
-        return Err("The Warp_Alt launcher location is linked; it was not replaced.".into());
+        return Err("The Waft launcher location is linked; it was not replaced.".into());
     }
     if same_program(&target, source) {
         return Ok(());
@@ -1199,7 +1199,7 @@ fn same_program(target: &Path, source: &Path) -> bool {
         .is_some_and(|(old, new)| old == new)
 }
 
-/// A Warp_Alt that did not close properly leaves its address behind.
+/// A Waft that did not close properly leaves its address behind.
 fn sweep_stale_endpoints(dir: &Path) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let name = entry.file_name();
@@ -1216,7 +1216,7 @@ fn sweep_stale_endpoints(dir: &Path) {
 fn descriptor_path() -> Result<PathBuf, String> {
     let cache =
         dirs::cache_dir().ok_or_else(|| "could not resolve user cache directory".to_string())?;
-    let dir = cache.join("terax");
+    let dir = cache.join("waft");
     std::fs::create_dir_all(&dir)
         .map_err(|error| format!("create control directory {}: {error}", dir.display()))?;
     #[cfg(unix)]
@@ -1265,9 +1265,9 @@ fn remove_own_descriptor(path: &Path, token: &str) {
 
 fn find_bundled_cli() -> Option<PathBuf> {
     let filename = if cfg!(windows) {
-        "terax-cli.exe"
+        "waft-cli.exe"
     } else {
-        "terax-cli"
+        "waft-cli"
     };
     if let Some(path) = std::env::current_exe()
         .ok()
@@ -1281,7 +1281,7 @@ fn find_bundled_cli() -> Option<PathBuf> {
         let binaries = Path::new(env!("CARGO_MANIFEST_DIR")).join("binaries");
         let target = option_env!("TAURI_ENV_TARGET_TRIPLE")?;
         let candidate = binaries.join(format!(
-            "terax-cli-{target}{}",
+            "waft-cli-{target}{}",
             std::env::consts::EXE_SUFFIX
         ));
         return is_cli_candidate(&candidate).then_some(candidate);
@@ -1385,7 +1385,7 @@ fn prepare_cli_launcher(descriptor: &Path, cli_path: &Path) -> Result<PathBuf, S
             .map_err(|error| format!("secure CLI bin directory: {error}"))?;
     }
 
-    let launcher = bin_dir.join(if cfg!(windows) { "terax.exe" } else { "terax" });
+    let launcher = bin_dir.join(if cfg!(windows) { "waft.exe" } else { "waft" });
     if std::fs::symlink_metadata(&launcher).is_ok() {
         std::fs::remove_file(&launcher)
             .map_err(|error| format!("replace stale CLI launcher: {error}"))?;
@@ -1400,7 +1400,7 @@ fn prepare_cli_launcher(descriptor: &Path, cli_path: &Path) -> Result<PathBuf, S
 }
 
 fn remove_launcher_dir(bin_dir: &Path) {
-    let launcher = bin_dir.join(if cfg!(windows) { "terax.exe" } else { "terax" });
+    let launcher = bin_dir.join(if cfg!(windows) { "waft.exe" } else { "waft" });
     let _ = std::fs::remove_file(bin_dir.join("mcp.json"));
     let _ = std::fs::remove_file(launcher);
     let _ = std::fs::remove_dir(bin_dir);

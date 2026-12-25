@@ -76,7 +76,7 @@ async fn local_file_links_reject_leaf_and_parent_reparse_points() {
     for (original, link) in [
         (target.as_path(), local.as_path()),
         (
-            Path::new(r"\\terax-unreachable.invalid\share"),
+            Path::new(r"\\waft-unreachable.invalid\share"),
             remote.as_path(),
         ),
     ] {
@@ -243,7 +243,7 @@ fn does_not_follow_legacy_staging_symlink() {
 
     let target = dir.path().join("note.txt");
     // Pre-stage a symlink at the legacy deterministic staging path.
-    let legacy = dir.path().join(".note.txt.terax.tmp");
+    let legacy = dir.path().join(".note.txt.waft.tmp");
     symlink(&outside, &legacy).unwrap();
 
     write_atomic(&target, b"payload").unwrap();

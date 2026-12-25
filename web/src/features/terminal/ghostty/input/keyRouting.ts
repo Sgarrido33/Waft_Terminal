@@ -4,7 +4,7 @@ import {
   type KeyAction,
   type KeyEvent,
   Mods,
-} from "@terax/ghostty-core/protocol";
+} from "@waft/ghostty-core/protocol";
 import {
   baseTextForCode,
   KEY_MAP,

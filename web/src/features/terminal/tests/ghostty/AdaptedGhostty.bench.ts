@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
 import {
-  TeraxGhostty,
-  type TeraxGhosttyRenderState,
-  type TeraxGhosttyTerminal,
-} from "@terax/ghostty-core/adapted";
+  WaftGhostty,
+  type WaftGhosttyRenderState,
+  type WaftGhosttyTerminal,
+} from "@waft/ghostty-core/adapted";
 import { afterAll, beforeAll, bench, describe } from "vitest";
 import { ghosttyWasmPath } from "../ghosttyWasmPath";
 
 const artifacts = ["ghostty-vt.wasm", "ghostty-vt-scalar.wasm"];
-const terminals: TeraxGhosttyTerminal[] = [];
+const terminals: WaftGhosttyTerminal[] = [];
 const streamingUpdate = new TextEncoder().encode(
   Array.from(
     { length: 1_024 },
@@ -47,11 +47,11 @@ const inkTicks = INK_SPINNER.map((spinner) => {
 });
 
 type InkTerminals = {
-  readonly parseOnly: TeraxGhosttyTerminal;
-  readonly soa: TeraxGhosttyTerminal;
-  readonly gpu: TeraxGhosttyTerminal;
-  readonly scrollSoa: TeraxGhosttyTerminal;
-  readonly scrollGpu: TeraxGhosttyTerminal;
+  readonly parseOnly: WaftGhosttyTerminal;
+  readonly soa: WaftGhosttyTerminal;
+  readonly gpu: WaftGhosttyTerminal;
+  readonly scrollSoa: WaftGhosttyTerminal;
+  readonly scrollGpu: WaftGhosttyTerminal;
 };
 // A streaming log: one new line per tick scrolls the whole viewport.
 const scrollLines = Array.from({ length: 64 }, (_, line) =>
@@ -68,7 +68,7 @@ let inkTick = 0;
  * and a 64-byte instance written for every cell, blank or not.
  */
 const packScratch = new Uint32Array(16);
-function packLikeBuildRows(state: TeraxGhosttyRenderState): number {
+function packLikeBuildRows(state: WaftGhosttyRenderState): number {
   let checksum = 0;
   const { cols } = state;
   for (let row = 0; row < state.rows; row += 1) {
@@ -109,7 +109,7 @@ function packLikeBuildRows(state: TeraxGhosttyRenderState): number {
 beforeAll(async () => {
   for (const artifact of artifacts) {
     const bytes = await readFile(ghosttyWasmPath(artifact));
-    const ghostty = await TeraxGhostty.loadBytes(Uint8Array.from(bytes).buffer);
+    const ghostty = await WaftGhostty.loadBytes(Uint8Array.from(bytes).buffer);
     terminals.push(
       ghostty.createTerminal(120, 40, {
         maxScrollbackBytes: 8 * 1024 * 1024,

@@ -46,7 +46,7 @@ describe("agent notification presentation effects", () => {
     const showToast = vi.fn();
     const stop = await listenForAgentNotificationEffects(showToast);
     expect(mocks.listen).toHaveBeenCalledWith(
-      "terax:agent-notification-effect",
+      "waft:agent-notification-effect",
       expect.any(Function),
     );
     mocks.dispatch({ notification, delivery: "toast", sound: false });

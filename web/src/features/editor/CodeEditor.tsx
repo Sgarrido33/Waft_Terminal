@@ -297,7 +297,7 @@ export function CodeEditor(props: CodeEditorProps) {
         class={
           props.readOnly
             ? "h-full"
-            : "terax-code-editor flex-1 min-h-0 overflow-hidden"
+            : "waft-code-editor flex-1 min-h-0 overflow-hidden"
         }
         style={{ "--editor-font-size": `${preferences().fontSize}px` }}
       />

@@ -6,7 +6,7 @@ import type {
 } from "@/features/terminal/block/lib/blockTypes";
 import type { BlockMode } from "@/features/terminal/block/lib/modeMachine";
 import type { GhosttyTerminalModelApi } from "@/features/terminal/ghostty/GhosttyTerminalModel";
-import type { GhosttyTerminalEvent } from "@terax/ghostty-core/protocol";
+import type { GhosttyTerminalEvent } from "@waft/ghostty-core/protocol";
 
 const MAX_BLOCKS = 1000;
 const MAX_METADATA_UNITS = 256 * 1024;

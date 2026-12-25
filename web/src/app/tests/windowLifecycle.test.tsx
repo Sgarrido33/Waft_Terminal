@@ -69,13 +69,13 @@ const tab: Tab = {
     id: 18,
     dir: "row",
     children: [
-      { kind: "leaf", id: 14, cwd: "C:\\projects\\terax\\src" },
+      { kind: "leaf", id: 14, cwd: "C:\\projects\\waft\\src" },
       { kind: "leaf", id: 17 },
     ],
     ratios: [0.5, 0.5],
   },
   activeLeafId: 14,
-  cwd: "/projects/terax",
+  cwd: "/projects/waft",
   blocks: false,
   private: false,
 };
@@ -91,7 +91,7 @@ const closePlan: ClosePlan_Serialize = {
 };
 const defaults = {
   activeTab: () => tab,
-  root: () => "/projects/terax",
+  root: () => "/projects/waft",
   agents: () => undefined,
   activateAgent: vi.fn(),
 };
@@ -180,7 +180,7 @@ it("puts the window away while something runs, and quits only when told to", asy
   await vi.waitFor(() => expect(focusPane).toHaveBeenCalledOnce());
 
   const [name, quit] = mocks.listen.mock.calls[0];
-  expect(name).toBe("terax:quit");
+  expect(name).toBe("waft:quit");
   quit();
   await vi.waitFor(() => expect(close.pending()?.busyLeafIds).toEqual([14]));
 
@@ -259,8 +259,8 @@ it("commits focused visibility and flushes on blur/hidden", async () => {
       assistantVisible: false,
     }),
   );
-  expect(document.title).toBe("terax — src");
-  expect(mocks.setTitle).toHaveBeenCalledExactlyOnceWith("terax — src");
+  expect(document.title).toBe("waft — src");
+  expect(mocks.setTitle).toHaveBeenCalledExactlyOnceWith("waft — src");
 
   setVisible([14, 17]);
   setActive({ ...tab, activeLeafId: 17 });
@@ -273,7 +273,7 @@ it("commits focused visibility and flushes on blur/hidden", async () => {
       assistantVisible: false,
     }),
   );
-  expect(document.title).toBe("terax");
+  expect(document.title).toBe("waft");
 
   mocks.onFocusChanged.mock.calls[0][0]({ payload: false });
   window.dispatchEvent(new Event("blur"));
@@ -364,7 +364,7 @@ it("supplies a document title without making native calls in a browser", async (
   mocks.isTauri.mockReturnValue(false);
   const { close } = mount();
   await close.request({ kind: "window" });
-  expect(document.title).toBe("terax — src");
+  expect(document.title).toBe("waft — src");
   expect(getCurrentWindow).not.toHaveBeenCalled();
   expect(commands.workspaceClosePlan).not.toHaveBeenCalled();
   expect(commands.agentFocus).not.toHaveBeenCalled();

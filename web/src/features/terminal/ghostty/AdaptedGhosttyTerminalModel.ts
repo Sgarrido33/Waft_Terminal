@@ -8,18 +8,18 @@ import type {
   TerminalRowRange,
 } from "@/features/terminal/backend/contracts";
 import type {
-  TeraxGhostty,
-  TeraxGhosttyGpuRenderState,
-  TeraxGhosttyRenderBase,
-  TeraxGhosttyRenderState,
-  TeraxGhosttyTerminal,
-} from "@terax/ghostty-core/adapted";
+  WaftGhostty,
+  WaftGhosttyGpuRenderState,
+  WaftGhosttyRenderBase,
+  WaftGhosttyRenderState,
+  WaftGhosttyTerminal,
+} from "@waft/ghostty-core/adapted";
 import type {
   GhosttyTerminalConfig,
   GhosttyTerminalEvent,
   KeyEvent,
-} from "@terax/ghostty-core/protocol";
-import { CellFlags } from "@terax/ghostty-core/protocol";
+} from "@waft/ghostty-core/protocol";
+import { CellFlags } from "@waft/ghostty-core/protocol";
 import { PromptPresentationGate } from "./core/PromptPresentationGate";
 import { ResizePromptHold } from "./core/ResizePromptHold";
 import {
@@ -78,7 +78,7 @@ type AdaptedGhosttyTerminalModelOptions = GhosttyTerminalModelOptions & {
 };
 
 /**
- * Warp_Alt-owned model adapter for the current Ghostty terminal and render-state
+ * Waft-owned model adapter for the current Ghostty terminal and render-state
  * implementation. The terminal model is independent from GPU surfaces so it
  * survives RendererPool lease release and keeps parsing hidden-tab output.
  *
@@ -91,7 +91,7 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
   /** Scrollback bytes the configuration asks for, before the global budget. */
   readonly requestedScrollbackBytes: number;
 
-  readonly #terminal: TeraxGhosttyTerminal;
+  readonly #terminal: WaftGhosttyTerminal;
   #blockMatch: { line: number; col: number; len: number } | null = null;
   readonly #directCellReader = new GhosttyRenderCellView();
   readonly #damageListeners = new Set<() => void>();
@@ -99,8 +99,8 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
   #eventSink: ((event: GhosttyTerminalEvent) => void) | null;
   #onDispose: (() => void) | null;
   #pendingDamage: TerminalDamage = FULL_DAMAGE;
-  #renderState: TeraxGhosttyRenderState | null = null;
-  #gpuState: TeraxGhosttyGpuRenderState | null = null;
+  #renderState: WaftGhosttyRenderState | null = null;
+  #gpuState: WaftGhosttyGpuRenderState | null = null;
   #renderFormatValue: GhosttyRenderFormat = "soa";
   /** Record changes (GPU format) accumulated across updates since the last frame. */
   #pendingCellDamage: TerminalDamage = FULL_DAMAGE;
@@ -129,7 +129,7 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
   #disposed = false;
 
   constructor(
-    ghostty: TeraxGhostty,
+    ghostty: WaftGhostty,
     options: AdaptedGhosttyTerminalModelOptions,
   ) {
     validateDimensions(options.cols, options.rows);
@@ -860,13 +860,13 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
   }
 
   /** Render state in whichever format the model currently produces. */
-  #ensureCurrentState(): TeraxGhosttyRenderBase {
+  #ensureCurrentState(): WaftGhosttyRenderBase {
     return this.#renderFormatValue === "gpu"
       ? this.#ensureGpuState()
       : this.#ensureRenderState();
   }
 
-  #ensureRenderState(): TeraxGhosttyRenderState {
+  #ensureRenderState(): WaftGhosttyRenderState {
     if (this.#renderFormatValue !== "soa") this.#switchRenderFormat("soa");
     const state = this.#renderState;
     if (
@@ -893,7 +893,7 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
     return current;
   }
 
-  #ensureGpuState(): TeraxGhosttyGpuRenderState {
+  #ensureGpuState(): WaftGhosttyGpuRenderState {
     if (this.#renderFormatValue !== "gpu") this.#switchRenderFormat("gpu");
     const state = this.#gpuState;
     if (!this.#renderStateCurrent || !state) {
@@ -937,7 +937,7 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
     this.#renderStateCurrent = false;
   }
 
-  #packRenderState(state: TeraxGhosttyRenderState): void {
+  #packRenderState(state: WaftGhosttyRenderState): void {
     const byteLength = state.cellCount * CELL_STRIDE;
     if (this.#packedViewport.byteLength !== byteLength) {
       this.#packedViewport = new Uint8Array(byteLength);
@@ -1040,13 +1040,13 @@ export class AdaptedGhosttyTerminalModel implements GhosttyTerminalModelApi {
 }
 
 class GhosttyRenderCellView implements TerminalCellReader {
-  #state: TeraxGhosttyRenderState | null = null;
+  #state: WaftGhosttyRenderState | null = null;
 
   get length(): number {
     return this.#current().cellCount;
   }
 
-  update(state: TeraxGhosttyRenderState): void {
+  update(state: WaftGhosttyRenderState): void {
     this.#state = state;
   }
 
@@ -1111,7 +1111,7 @@ class GhosttyRenderCellView implements TerminalCellReader {
     return packedRgb(this.#current().backgroundRgba, index * 4);
   }
 
-  #current(): TeraxGhosttyRenderState {
+  #current(): WaftGhosttyRenderState {
     if (!this.#state) throw new Error("Ghostty render cells are unavailable");
     return this.#state;
   }
@@ -1157,7 +1157,7 @@ function encodePalette(palette: readonly number[]): Uint8Array {
   return colors;
 }
 
-function damageFromRenderState(state: TeraxGhosttyRenderBase): TerminalDamage {
+function damageFromRenderState(state: WaftGhosttyRenderBase): TerminalDamage {
   if (state.fullDamage) return FULL_DAMAGE;
   const ranges: TerminalRowRange[] = [];
   let first = -1;

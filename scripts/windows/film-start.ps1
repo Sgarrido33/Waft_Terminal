@@ -14,7 +14,7 @@ $clock = [Diagnostics.Stopwatch]::StartNew(); $before = ''; $saved = 0; $looks =
 while ($clock.Elapsed.TotalSeconds -lt $Seconds -and $saved -lt $Most) {
   $at = $clock.ElapsedMilliseconds
   # The size Windows gives the window, apart from how it animates it on screen.
-  $app = Get-Process warp_alt, terax -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
+  $app = Get-Process waft, waft -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
   if ($app) {
     $r = New-Object Frame+R; [void][Frame]::GetWindowRect($app.MainWindowHandle, [ref]$r)
     $frame = "$($app.ProcessName) visible=$([Frame]::IsWindowVisible($app.MainWindowHandle)) at $($r.L),$($r.T) to $($r.W),$($r.H)"

@@ -7,7 +7,7 @@ import type {
   GhosttySearchViewportSpan,
   TerminalBufferSelection,
 } from "@/features/terminal/ghostty/GhosttyTerminalModel";
-import type { GhosttyTerminalEvent } from "@terax/ghostty-core/protocol";
+import type { GhosttyTerminalEvent } from "@waft/ghostty-core/protocol";
 
 const HEADER_BYTES = 42;
 export const ROW_SPACE_BOUNDS = 1 << 3;

@@ -14,7 +14,7 @@ use WSL2. Failure returns an installation sentence instead of launching Claude.
 
 The launcher excludes user/project/local settings sources for these sessions so
 their extra directories, excluded commands or domains cannot expand the worker
-policy. Explicit Terax settings/hooks/MCP remain; managed policy retains Claude's
+policy. Explicit Waft settings/hooks/MCP remain; managed policy retains Claude's
 own precedence. No personal configuration is modified. The launcher and generated settings pin
 CLAUDE_CODE_TMPDIR to that per-user directory; the legacy CLAUDE_TMPDIR override
 is removed from the launch environment. Paths with permission-rule

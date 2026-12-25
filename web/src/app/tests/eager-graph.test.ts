@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL("../../../..", import.meta.url));
 let fixtureDir: string;
 
 beforeEach(() => {
-  const dir = mkdtempSync(join(tmpdir(), "terax-eager-"));
+  const dir = mkdtempSync(join(tmpdir(), "waft-eager-"));
   fixtureDir = dir;
   return () => rmSync(dir, { recursive: true, force: true });
 });

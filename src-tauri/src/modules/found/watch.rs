@@ -2,8 +2,8 @@ use super::*;
 use notify::{Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
-use terax_control_protocol::hook::StatusReport;
 use tokio::time::Instant;
+use waft_control_protocol::hook::StatusReport;
 
 const CONTENT_DELAY: Duration = Duration::from_secs(4);
 /// How often Claude's own file is looked at while nothing else happens.
@@ -100,7 +100,7 @@ impl FoundSessions {
     // The export and command contracts keep their ordered arrays.
     fn delta(&self, previous: &Self) -> Change {
         let first = previous.project_root.is_empty() || previous.project_root != self.project_root;
-        let mut patch = terax_state::Entities::default();
+        let mut patch = waft_state::Entities::default();
         macro_rules! field {
             ($key:literal, $field:ident) => {
                 if first || self.$field != previous.$field {

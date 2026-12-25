@@ -7,7 +7,7 @@ export async function listenForAgentNotificationEffects(
 ): Promise<UnlistenFn> {
   let active = true;
   const unlisten = await getCurrentWebviewWindow().listen<NotificationEffect>(
-    "terax:agent-notification-effect",
+    "waft:agent-notification-effect",
     ({ payload }) => {
       if (!active) return;
       if (payload.sound) {

@@ -4,10 +4,10 @@
 use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
-use terax_state::agents::reducer::Agent;
-use terax_state::settings::KeepAwake;
-use terax_state::settings_store::SettingsStore;
-use terax_state::workspace::close::LossKind;
+use waft_state::agents::reducer::Agent;
+use waft_state::settings::KeepAwake;
+use waft_state::settings_store::SettingsStore;
+use waft_state::workspace::close::LossKind;
 
 use super::{agent_state, workspace_state::losses::busy};
 
@@ -94,7 +94,7 @@ mod power {
     }
 
     fn open() -> Option<Handle> {
-        let mut reason: Vec<u16> = "Warp_Alt: an agent is working\0".encode_utf16().collect();
+        let mut reason: Vec<u16> = "Waft: an agent is working\0".encode_utf16().collect();
         let context = REASON_CONTEXT {
             Version: POWER_REQUEST_CONTEXT_VERSION,
             Flags: POWER_REQUEST_CONTEXT_SIMPLE_STRING,
@@ -139,7 +139,7 @@ mod power {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use terax_state::agents::reducer::{
+    use waft_state::agents::reducer::{
         reduce_agent, AgentState, ModelEvent, SignalKind, WaitingReason,
     };
 

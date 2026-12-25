@@ -4,7 +4,7 @@
 //! what Claude itself last fetched counts too.
 use super::*;
 use std::time::Duration;
-use terax_control_protocol::hook::{StatusLimit, StatusReport};
+use waft_control_protocol::hook::{StatusLimit, StatusReport};
 
 const WINDOWS: [u64; 2] = [300, 10_080];
 const MAX_PANES: usize = 64;

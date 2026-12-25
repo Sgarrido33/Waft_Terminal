@@ -193,7 +193,7 @@ export function AgentGlyph(props: {
           <path fill="currentColor" d="M517.36 400H634.72V634.72H517.36Z" />
         </svg>
       </Match>
-      <Match when={name().includes("terax")}>
+      <Match when={name().includes("waft")}>
         <img
           src="/logo.png"
           alt=""

@@ -12,7 +12,7 @@ use super::turn_restore::{
 };
 use super::utils::ResolvedGitDirectory;
 use crate::modules::workspace::WorkspaceEnv;
-use terax_state::review::{ApplyMode, ApplySelection, GitDiffScope};
+use waft_state::review::{ApplyMode, ApplySelection, GitDiffScope};
 
 fn opened(repo: &TestRepo) -> ResolvedGitDirectory {
     open_worktree(&repo.registry, &repo.path(), &repo.ws).unwrap()
@@ -601,7 +601,7 @@ fn worktrees_keep_their_own_marks_and_lose_them_when_removed() {
     assert!(turn_marks::read(&side).unwrap().turns.is_empty());
     turn_marks::update(&side, |book| book.next_id()).unwrap();
     let refs = || {
-        repo.git(&["for-each-ref", "--format=%(refname)", "refs/terax/turns/"])
+        repo.git(&["for-each-ref", "--format=%(refname)", "refs/waft/turns/"])
             .lines()
             .count()
     };

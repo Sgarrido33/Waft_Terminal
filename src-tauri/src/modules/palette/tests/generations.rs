@@ -29,7 +29,7 @@ fn recent_file_scope_matches_the_legacy_workspace_keys() {
 
 #[test]
 fn file_and_content_queries_read_only_the_requested_search_scope() {
-    use terax_state::palette::PaletteBase;
+    use waft_state::palette::PaletteBase;
     let included = tempfile::tempdir().unwrap();
     let other = tempfile::tempdir().unwrap();
     let index = FileIndexState::default();
@@ -86,7 +86,7 @@ fn file_and_content_queries_read_only_the_requested_search_scope() {
 
 #[test]
 fn files_lookup_handles_native_separator_syntax() {
-    use terax_state::palette::PaletteBase;
+    use waft_state::palette::PaletteBase;
 
     let dir = tempfile::tempdir().unwrap();
     std::fs::create_dir(dir.path().join("src")).unwrap();

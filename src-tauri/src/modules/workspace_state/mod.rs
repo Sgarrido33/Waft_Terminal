@@ -4,15 +4,15 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, Manager, Webview};
-use terax_state::settings_store::SettingsStore;
-use terax_state::workspace::close::{
+use waft_state::settings_store::SettingsStore;
+use waft_state::workspace::close::{
     CloseOutcome, ClosePlan, ClosePolicy, CloseTarget, Loss, LossKind,
 };
-use terax_state::workspace::pane::PaneAction;
-use terax_state::workspace::persistence::{
+use waft_state::workspace::pane::PaneAction;
+use waft_state::workspace::persistence::{
     self, BootOptions, PersistenceError, WORKSPACE_STORE_NAME,
 };
-use terax_state::workspace::{
+use waft_state::workspace::{
     OpenTab, TabId, TabKind, Workspace, WorkspaceCommand, WorkspaceEnv, WorkspaceError,
 };
 
@@ -204,8 +204,8 @@ fn terminal_leaf(
     tab: TabId,
     leaf: u32,
 ) -> Option<(
-    &terax_state::workspace::TerminalTab,
-    &terax_state::workspace::SpaceMeta,
+    &waft_state::workspace::TerminalTab,
+    &waft_state::workspace::SpaceMeta,
 )> {
     let space = model.space_for_tab(tab)?;
     let tab = space.tabs.iter().find(|candidate| candidate.id == tab)?;

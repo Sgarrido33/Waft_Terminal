@@ -5,7 +5,7 @@ import type { PtySession } from "../../lib/ptyBridge";
 import type { BoundedPtyWriter } from "@/features/terminal/lib/BoundedPtyWriter";
 import type { NativeInput } from "@/features/terminal/ghostty/input/nativeInput";
 import { invoke } from "@tauri-apps/api/core";
-import { Key, KeyAction, Mods } from "@terax/ghostty-core/protocol";
+import { Key, KeyAction, Mods } from "@waft/ghostty-core/protocol";
 import { NativeTerminalModel } from "./NativeTerminalModel";
 import { NativeFrameReceiver } from "./nativeFrame";
 import { createNativePtyOutput } from "./nativePtyOutput";

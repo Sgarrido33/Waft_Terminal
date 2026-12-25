@@ -394,12 +394,12 @@ mod tests {
     #[test]
     #[ignore = "settings exporter for the owner-run native containment script"]
     fn export_native_boundary_fixture() {
-        let root = PathBuf::from(std::env::var_os("TERAX_BOUNDARY_FIXTURE").expect("fixture path"));
+        let root = PathBuf::from(std::env::var_os("WAFT_BOUNDARY_FIXTURE").expect("fixture path"));
         assert!(root
             .file_name()
             .unwrap()
             .to_string_lossy()
-            .starts_with("terax-boundary-"));
+            .starts_with("waft-boundary-"));
         let cwd = std::fs::canonicalize(root.join("work")).unwrap();
         for (name, fs) in [
             ("write", FsAccess::WorkspaceWrite),

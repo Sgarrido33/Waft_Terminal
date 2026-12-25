@@ -653,7 +653,7 @@ export class WebGpuTerminalRuntime {
   }
 
   private flushFrame(frameAt = performance.now()): void {
-    const benchStart = __TERAX_BENCH__ ? performance.now() : 0;
+    const benchStart = __WAFT_BENCH__ ? performance.now() : 0;
     this.cancelAnimation = null;
     this.pacer.frameStarted(frameAt);
     this.animationFrames += 1;
@@ -739,7 +739,7 @@ export class WebGpuTerminalRuntime {
           continue;
         target.consumeDirty();
         encoder ??= resources.device.createCommandEncoder({
-          label: "Warp_Alt terminal window frame",
+          label: "Waft terminal window frame",
         });
         const result = target.encode(encoder, resources);
         if (result.drawn > 0) rendered = true;
@@ -750,7 +750,7 @@ export class WebGpuTerminalRuntime {
       if (encoder && rendered) {
         resources.device.queue.submit([encoder.finish()]);
         this.submittedFrames += 1;
-        if (__TERAX_BENCH__) {
+        if (__WAFT_BENCH__) {
           const now = performance.now();
           smoothHooks()?.frame(now, now - benchStart);
         }
@@ -904,7 +904,7 @@ export class WebGpuTerminalRuntime {
     this.assertLive();
     if (!adapter) throw new Error("No compatible WebGPU adapter was found");
     const device = await adapter.requestDevice({
-      label: "Warp_Alt shared terminal renderer",
+      label: "Waft shared terminal renderer",
     });
     if (this.disposed || this.fatalError) {
       device.destroy();
@@ -964,7 +964,7 @@ export class WebGpuTerminalRuntime {
       texture: { sampleType: "unfilterable-float" },
     });
     this.bindGroupLayout = device.createBindGroupLayout({
-      label: "Warp_Alt terminal bindings",
+      label: "Waft terminal bindings",
       entries: [
         { binding: 0, visibility, buffer: { type: "uniform" } },
         storage(1),
@@ -980,16 +980,16 @@ export class WebGpuTerminalRuntime {
     });
 
     const backgroundModule = device.createShaderModule({
-      label: "Warp_Alt terminal background shader",
+      label: "Waft terminal background shader",
       code: BACKGROUND_SHADER,
     });
     const glyphModule = device.createShaderModule({
-      label: "Warp_Alt terminal glyph shader",
+      label: "Waft terminal glyph shader",
       code: GLYPH_SHADER,
     });
     const [backgroundPipeline, glyphPipeline] = await Promise.all([
       device.createRenderPipelineAsync({
-        label: "Warp_Alt terminal background pipeline",
+        label: "Waft terminal background pipeline",
         layout,
         vertex: { module: backgroundModule, entryPoint: "vertex_main" },
         fragment: {
@@ -1000,7 +1000,7 @@ export class WebGpuTerminalRuntime {
         primitive: { topology: "triangle-list" },
       }),
       device.createRenderPipelineAsync({
-        label: "Warp_Alt terminal glyph pipeline",
+        label: "Waft terminal glyph pipeline",
         layout,
         vertex: { module: glyphModule, entryPoint: "vertex_main" },
         fragment: {
@@ -1030,7 +1030,7 @@ export class WebGpuTerminalRuntime {
     this.backgroundPipeline = backgroundPipeline;
     this.glyphPipeline = glyphPipeline;
     this.emptyStorage = device.createBuffer({
-      label: "Warp_Alt terminal empty storage",
+      label: "Waft terminal empty storage",
       size: 16,
       usage: GPUBufferUsage.STORAGE,
     });

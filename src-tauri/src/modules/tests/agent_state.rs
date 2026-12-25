@@ -1,6 +1,6 @@
 use super::*;
-use terax_state::agents::managed::ManagedRegistration;
-use terax_state::agents::policy::NotificationDelivery;
+use waft_state::agents::managed::ManagedRegistration;
+use waft_state::agents::policy::NotificationDelivery;
 
 fn signal_for(
     owner: &mut Owner,
@@ -86,8 +86,8 @@ fn finished_wakes_native_supervisor_once_and_session_activation_can_claim_queued
 fn notification_routing_reads_live_settings_for_each_effect() {
     use serde_json::{Map, Value};
     use tauri::test::{mock_builder, mock_context, noop_assets};
-    use terax_state::agents::policy::{NotificationIntent, NotificationKind};
-    use terax_state::settings_store::SettingsStore;
+    use waft_state::agents::policy::{NotificationIntent, NotificationKind};
+    use waft_state::settings_store::SettingsStore;
 
     let directory = tempfile::tempdir().unwrap();
     let store = SettingsStore::load(directory.path(), |_, _| {}).unwrap();
