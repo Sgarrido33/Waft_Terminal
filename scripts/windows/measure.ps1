@@ -83,7 +83,8 @@ else {
   [Probe]::Shot($h, "$Out/$Name-1-start.png")
   $note = ''; $all = [Probe]::Latency($h, $Keys, $Gap, [ref]$note)
   $result.latencyMs = Stats ($all | Where-Object { $_ -ge 0 }); $result.lost = @($all | Where-Object { $_ -lt 0 }).Count; $result.note = $note
-  $result.pressedUs = @([Probe]::Pressed); $result.seenUs = @([Probe]::Seen)
+  $result.pressedUs = @([Probe]::Pressed); $result.seenUs = @([Probe]::Seen); $result.letterUs = @([Probe]::Letter)
+  $result.letterMs = Stats @(for ($i = 0; $i -lt [Probe]::Letter.Count; $i++) { if ([Probe]::Letter[$i] -ge 0) { [math]::Round(([Probe]::Letter[$i] - [Probe]::Pressed[$i]) / 1000, 1) } })
   $result.raw = @($all | ForEach-Object { [math]::Round($_, 1) })
   if ($OnlyLatency) {
     [Probe]::Shot($h, "$Out/$Name-2-end.png"); Start-Sleep 3

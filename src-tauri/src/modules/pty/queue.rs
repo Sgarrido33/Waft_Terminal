@@ -421,7 +421,7 @@ impl OutputQueue {
             // hides the cursor again and again cannot hold a frame for longer.
             let repainted = native
                 .cursor_hidden_at
-                .filter(|_| native.coalesce_bytes < IMMEDIATE_BYTES)
+                .filter(|_| super::trace::on("hold") && native.coalesce_bytes < IMMEDIATE_BYTES)
                 .map(|hidden| hidden.min(due) + REPAINT_HOLD);
             let gap = last_sent_at
                 .filter(|_| !echo)

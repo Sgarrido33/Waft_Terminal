@@ -81,7 +81,7 @@ public static class Probe
     public static bool Front(IntPtr h)
     {
         for (int i = 0; i < 20 && GetForegroundWindow() != h; i++)
-        { keybd_event(0x12, 0, 0, UIntPtr.Zero); SetForegroundWindow(h); keybd_event(0x12, 0, 2, UIntPtr.Zero); Thread.Sleep(50); }
+        { Press(0x12, false); SetForegroundWindow(h); Press(0x12, true); Thread.Sleep(50); }
         return GetForegroundWindow() == h;
     }
     // Fails when another window has the keyboard or covers this one, so that a
@@ -131,8 +131,8 @@ public static class Probe
     public static void Close(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(500); }
     public static void Chord(byte vk)
     {
-        keybd_event(0x11, 0, 0, UIntPtr.Zero); keybd_event(0x10, 0, 0, UIntPtr.Zero); Key(vk);
-        keybd_event(0x10, 0, 2, UIntPtr.Zero); keybd_event(0x11, 0, 2, UIntPtr.Zero);
+        Press(0x11, false); Press(0x10, false); Key(vk);
+        Press(0x10, true); Press(0x11, true);
     }
     public static void Click(IntPtr h, double fx, double fy)
     {
@@ -142,9 +142,17 @@ public static class Probe
     }
     public static void Send(string keys) { SendKeys.SendWait(keys); }
     // On the clock of the whole system, to compare with what the program notes.
-    public static readonly List<long> Pressed = new List<long>(), Seen = new List<long>();
+    public static readonly List<long> Pressed = new List<long>(), Seen = new List<long>(), Letter = new List<long>();
     static long Us() { return (long)(Stopwatch.GetTimestamp() * 1e6 / Stopwatch.Frequency); }
-    public static void Key(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
+    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
+    // With its place on the keyboard, as a real key. A page gets no `code`
+    // without it, and the terminal then takes the letter as loose text.
+    static void Press(byte vk, bool up)
+    {
+        bool extended = vk >= 0x21 && vk <= 0x2E;
+        keybd_event(vk, (byte)MapVirtualKey(vk, 0), (up ? 2u : 0u) | (extended ? 1u : 0u), UIntPtr.Zero);
+    }
+    public static void Key(byte vk) { Press(vk, false); Press(vk, true); }
     public static void Type(string s) { foreach (char c in s) { SendKeys.SendWait(c == ' ' ? " " : "{" + c + "}"); Thread.Sleep(15); } }
 
     public static void Shot(IntPtr h, string file)
@@ -174,6 +182,32 @@ public static class Probe
         }
     }
 
+    // PowerShell hides the cursor before it writes the letter, so the first change
+    // need not be the letter. Follows the row until it rests, and tells when the
+    // cell of the letter first looked as it does at the end.
+    static double LetterAt(Area a, int[] was, Stopwatch clock, double first)
+    {
+        var at = new List<double> { first }; var looks = new List<int[]> { (int[])a.Px.Clone() };
+        while (clock.Elapsed.TotalMilliseconds < at[at.Count - 1] + 80 && looks.Count < 40)
+        {
+            var now = a.Read(); var last = looks[looks.Count - 1]; bool same = true;
+            for (int i = 0; i < now.Length; i++) if (now[i] != last[i]) { same = false; break; }
+            if (!same) { at.Add(clock.Elapsed.TotalMilliseconds); looks.Add((int[])now.Clone()); }
+        }
+        var end = looks[looks.Count - 1]; int left = a.W, right = -1;
+        for (int i = 0; i < end.Length; i++) if (end[i] != was[i]) { left = Math.Min(left, i % a.W); right = Math.Max(right, i % a.W); }
+        if (right < 0) return first;
+        // The change covers the letter and the cursor in the next cell.
+        int edge = left + Math.Max(1, (right - left + 1) * 4 / 10);
+        for (int k = 0; k < looks.Count; k++)
+        {
+            bool done = true;
+            for (int i = 0; i < end.Length && done; i++) { int x = i % a.W; if (x >= left && x < edge && looks[k][i] != end[i]) done = false; }
+            if (done) return at[k];
+        }
+        return at[at.Count - 1];
+    }
+
     // Presses a letter and waits for the pixels where the text appears.
     // Every sample is one real key; the first ones only find the place.
     public static double[] Latency(IntPtr h, int count, int gap, out string note)
@@ -201,7 +235,7 @@ public static class Probe
         note = "row " + top + "-" + bottom + ", x " + left;
         var result = new List<double>(); var rnd = new Random(7); var clock = new Stopwatch();
         // Few enough letters to stay on one row of a 960 wide window.
-        int perLine = 30, typed = 1; Pressed.Clear(); Seen.Clear();
+        int perLine = 30, typed = 1; Pressed.Clear(); Seen.Clear(); Letter.Clear();
         using (var a = new Area(r.L + left, r.T + top, w - left - 12, Math.Max(4, Math.Min(bottom - top + 1, 40))))
             while (result.Count < count)
             {
@@ -218,7 +252,7 @@ public static class Probe
                     for (int i = 0; i < now.Length; i++) if (now[i] != was[i]) { diff = true; break; }
                     if (diff) { seen = clock.Elapsed.TotalMilliseconds; break; }
                 }
-                result.Add(seen); Seen.Add(Us());
+                result.Add(seen); Seen.Add(Us()); Letter.Add(seen < 0 ? -1 : Pressed[Pressed.Count - 1] + (long)(LetterAt(a, was, clock, seen) * 1000));
                 if (typed >= perLine) { for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); } Thread.Sleep(400); typed = 0; Check(h); }
             }
         for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); }

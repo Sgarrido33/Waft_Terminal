@@ -3,7 +3,7 @@ name: Latency
 # Builds once and measures several ways to show a key, on the same machine.
 on:
   push:
-    branches: [bench/latency]
+    branches: ['bench/latency*']
 
 concurrency:
   group: latency

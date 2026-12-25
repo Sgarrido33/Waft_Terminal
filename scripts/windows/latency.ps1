@@ -15,12 +15,9 @@ $console = (Resolve-Path setup/console).Path
 $warp = @{ Exe = $env:WARP; Identifier = 'io.github.sgarrido33.warpalt' }
 $variants = [ordered]@{
   before  = @{ Flags = '' }
-  console = @{ Flags = ''; Console = $console }
   direct  = @{ Flags = 'direct,echo,stream' }
-  both    = @{ Flags = 'direct,echo,stream'; Console = $console }
-  input   = @{ Flags = 'direct,echo,stream,keys' }
-  eager   = @{ Flags = 'direct,echo,stream,eager' }
-  all     = @{ Flags = 'direct,echo,stream,keys,eager'; Console = $console }
+  hold    = @{ Flags = 'direct,echo,stream,hold' }
+  best    = @{ Flags = 'direct,echo,stream,hold'; Console = $console }
 }
 function Variant([string]$name, [string]$label, [hashtable]$more, [string]$trace = 'trace') {
   $v = $variants[$name]; $with = $warp + $more
@@ -34,7 +31,7 @@ $page = ([uri](Resolve-Path scripts/windows/web-floor.html).Path).AbsoluteUri
 foreach ($round in 1..$Rounds) {
   foreach ($name in $variants.Keys) { Variant $name "$name-r$round" $quick }
   # As tall as the terminal of T3 Code, which has 15 rows in this window.
-  foreach ($name in 'before', 'all') { Variant $name "$name-small-r$round" ($quick + @{ Height = 360 }) }
+  foreach ($name in 'before', 'best') { Variant $name "$name-small-r$round" ($quick + @{ Height = 360 }) }
   Measure-App ($quick + @{ Name = "web-floor-r$round"; Exe = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; Arguments = "--app=$page --no-first-run --user-data-dir=$env:TEMP\web-floor" })
   Reset-T3
   Measure-App ($quick + @{ Name = "t3code-r$round"; Exe = $env:T3; Folder = (Split-Path $env:T3)
@@ -42,5 +39,5 @@ foreach ($round in 1..$Rounds) {
   Get-Process -Name 't3*' -ErrorAction SilentlyContinue | Stop-Process -Force
 }
 # The whole measurement, without noting each step.
-foreach ($name in 'before', 'direct', 'both') { Variant $name "$name-full" @{ Starts = 2 } 'quiet' }
+foreach ($round in 1..2) { foreach ($name in 'before', 'hold', 'best') { Variant $name "$name-full$round" @{ Starts = 2 } 'quiet' } }
 Get-ChildItem "$env:LOCALAPPDATA/io.github.sgarrido33.warpalt/logs/*.log" -ErrorAction SilentlyContinue | Get-Content -Tail 200 | Set-Content "$Out/app.log"
