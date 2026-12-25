@@ -564,6 +564,17 @@ fn arms_only_when_a_command_starts_the_agent() {
         ("FOO=1 sudo claude", Some("claude")),
         ("ssh box claude", Some("claude")),
         ("wsl claude", Some("claude")),
+        ("ssh pi", None),
+        ("ssh pi@raspberrypi.local", None),
+        ("ssh.exe -p 2222 -i ~/.ssh/claude-key pi@10.0.0.5", None),
+        ("ssh -vp 2222 pi@b", None),
+        ("ssh -oProxyJump=a pi@b", None),
+        ("TERM=xterm /usr/bin/ssh pi@b", None),
+        ("scp notes.txt pi@b:", None),
+        ("ssh -t pi@b claude", Some("claude")),
+        ("ssh host -- claude", Some("claude")),
+        ("mosh pi@b -- claude", Some("claude")),
+        ("claude \"why does ssh pi@b fail\"", Some("claude")),
     ] {
         let mut d = AgentDetector::new();
         assert_eq!(

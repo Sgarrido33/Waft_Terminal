@@ -92,6 +92,7 @@ const NOT_LAUNCHERS: &[&str] = &[
     "ni",
     "notepad",
     "nvim",
+    "ping",
     "pip",
     "pkill",
     "popd",
@@ -105,12 +106,16 @@ const NOT_LAUNCHERS: &[&str] = &[
     "ri",
     "rm",
     "rmdir",
+    "rsync",
     "scoop",
+    "scp",
     "select-string",
     "set-content",
     "set-location",
+    "sftp",
     "sl",
     "sls",
+    "ssh-copy-id",
     "start-bitstransfer",
     "stop-process",
     "tail",
@@ -134,6 +139,9 @@ const NOT_LAUNCHERS: &[&str] = &[
 /// Package managers run an agent with these words and otherwise only name it.
 const PACKAGE_MANAGERS: &[&str] = &["npm", "pnpm", "yarn", "bun"];
 const PACKAGE_RUNS: &[&str] = &["exec", "x", "dlx"];
+
+/// The options of `ssh` that take a value. `mosh` shares the ones it has.
+const SSH_VALUES: &str = "BbcDEeFIiJLlmOoPpQRSWw";
 
 // OSC 777 marker older agent hooks emit. Legacy 3-field `notify;Warp_Alt;<event>`
 // (Claude) or 4-field `notify;Warp_Alt;<agent>;<event>` (Codex/Gemini/Pi).
@@ -987,6 +995,9 @@ impl AgentDetector {
 
     /// The agent that one command of a command line starts.
     fn launched_agent(&self, part: &str) -> Option<String> {
+        if let Some(remote) = after_ssh_server(part) {
+            return self.launched_agent(&remote);
+        }
         let mut words = part
             .split_whitespace()
             .map(|word| word.trim_matches(['"', '\'', '(', ')']))
@@ -1013,6 +1024,29 @@ impl AgentDetector {
                 .cloned()
         })
     }
+}
+
+/// What `ssh` or `mosh` runs on the server. The options and the server itself,
+/// as in `ssh -i ~/.ssh/claude-key pi@raspberrypi`, name no agent.
+fn after_ssh_server(part: &str) -> Option<String> {
+    let mut words = part
+        .split_whitespace()
+        .skip_while(|word| word.contains('='));
+    let program = words.next()?.trim_matches(['"', '\'', '(', ')']);
+    if !matches!(command_name(program).as_str(), "ssh" | "mosh") {
+        return None;
+    }
+    while let Some(word) = words.next() {
+        let Some(options) = word.strip_prefix('-') else {
+            break;
+        };
+        // The value is the rest of the word or, without one, the next word.
+        let value = options.find(|c: char| SSH_VALUES.contains(c));
+        if value.is_some_and(|at| at + 1 == options.len()) {
+            words.next();
+        }
+    }
+    Some(words.collect::<Vec<_>>().join(" "))
 }
 
 /// The name of a program without its folder or extension, in lower case.
