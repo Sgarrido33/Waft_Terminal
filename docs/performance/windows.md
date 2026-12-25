@@ -33,6 +33,12 @@ Ejecución 10 (`62bae02`), mediana y percentil 90, 117 teclas por serie:
 | Warp_Alt | 42,9 (p90 48,1) | 43,4 (p90 48,4) |
 | Terax 1.0.1 | 45,8 (p90 52,2) | 45,6 (p90 51,1) |
 
+Estas cifras tienen dos defectos. Las teclas de la prueba iban sin su código
+físico, y la terminal las trataba por un camino más corto que el de un teclado.
+Además se cronometraba el primer cambio en pantalla, que en PowerShell suele ser
+el cursor que se oculta y no la letra. Sirven para comparar programas dentro de
+una ejecución, no como la latencia real. La rama `bench/latency-2` corrige las dos.
+
 ### Qué se probó
 
 Ejecución 5 (`perf/echo`), tres rondas en la misma máquina, 702 teclas por variante:
