@@ -405,6 +405,38 @@ impl FoundSession {
     }
 }
 
+/// The Claude app makes `scratch-2026-01-02-3f9a1c` for a chat without a folder.
+fn scratch_folder(name: &str) -> bool {
+    let Some((date, id)) = name
+        .strip_prefix("scratch-")
+        .and_then(|tail| tail.split_at_checked(10))
+    else {
+        return false;
+    };
+    dated(date)
+        && id
+            .strip_prefix('-')
+            .is_some_and(|id| id.len() == 6 && id.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// `2026-01-02`
+fn dated(date: &str) -> bool {
+    date.len() == 10
+        && date.bytes().enumerate().all(|(i, b)| {
+            if i == 4 || i == 7 {
+                b == b'-'
+            } else {
+                b.is_ascii_digit()
+            }
+        })
+}
+
+fn scratch_root(root: &str) -> bool {
+    root.rsplit(['/', '\\'])
+        .find(|part| !part.is_empty())
+        .is_some_and(scratch_folder)
+}
+
 /// Component-aware rules; no session-count heuristic and no filesystem reads.
 fn chat_folder(path: &str, home: &str, temp: &str, providers: &[String]) -> bool {
     let path = path.replace('\\', "/");
@@ -427,6 +459,7 @@ fn chat_folder(path: &str, home: &str, temp: &str, providers: &[String]) -> bool
         || under(&format!("{home}/.codex"))
         || under(&format!("{home}/.claude"))
         || under(&format!("{home}/AppData/Local/Temp"))
+        || path.split('/').any(scratch_folder)
     {
         return true;
     }
@@ -436,15 +469,7 @@ fn chat_folder(path: &str, home: &str, temp: &str, providers: &[String]) -> bool
     else {
         return false;
     };
-    !folder.is_empty()
-        && date.len() == 10
-        && date.bytes().enumerate().all(|(i, b)| {
-            if i == 4 || i == 7 {
-                b == b'-'
-            } else {
-                b.is_ascii_digit()
-            }
-        })
+    !folder.is_empty() && dated(date)
 }
 
 impl Project {
@@ -469,12 +494,16 @@ impl Project {
         let git = self.icons.borrow();
         let containers: BTreeSet<_> = known
             .iter()
-            .filter(|root| git.contains_key(*root) || !chat_folder(root, &home, &temp, &providers))
+            .filter(|root| {
+                !scratch_root(root)
+                    && (git.contains_key(*root) || !chat_folder(root, &home, &temp, &providers))
+            })
             .filter_map(|root| Path::new(root).parent().map(super::super::fs::to_canon))
             .collect();
         let excluded = |root: &str| {
-            !git.contains_key(root)
-                && (chat_folder(root, &home, &temp, &providers) || containers.contains(root))
+            scratch_root(root)
+                || !git.contains_key(root)
+                    && (chat_folder(root, &home, &temp, &providers) || containers.contains(root))
         };
         for row in scan.rows.values_mut() {
             if row.project_root.as_deref().is_some_and(excluded) {
@@ -524,6 +553,8 @@ mod chat_tests {
             "/custom/provider/a",
             "/home/test/AppData/Local/Temp/a",
             "/home/test/Documents/Codex/2026-01-02/chat",
+            "/home/test/Claude/scratch-2026-01-02-3f9a1c",
+            "/home/test/Claude/scratch-2026-01-02-3f9a1c/notes",
         ] {
             assert!(
                 chat_folder(path, "/home/test", "/system/temp", &providers),
@@ -536,6 +567,10 @@ mod chat_tests {
             "/tmp-project",
             "/custom/provider-other",
             "/home/test/Documents/Codex/project",
+            "/home/test/scratch",
+            "/home/test/scratch-2026-01-02",
+            "/home/test/scratch-2026-01-02-design",
+            "/home/test/my-scratch-2026-01-02-3f9a1c",
             "/home/test/Documents/Codex/2026-01-02",
             "/home/test/Documents/Codex/2026-01-0x/notes",
             "/home/test/Studio/Tasks/release",
@@ -551,6 +586,27 @@ mod chat_tests {
             "",
             &[],
         ));
+    }
+    #[test]
+    fn a_scratch_folder_is_no_project_even_with_git() {
+        let dir = tempfile::tempdir().unwrap();
+        let scratch = dir.path().join("scratch-2026-01-02-3f9a1c");
+        let clone = scratch.join("clone");
+        fs::create_dir_all(scratch.join(".git")).unwrap();
+        fs::create_dir_all(clone.join(".git")).unwrap();
+        let p = Project::new(&scratch).unwrap();
+        let mut scan = Scan::default();
+        for (id, cwd) in [
+            ("11111111-2222-4333-a444-555555555555", &scratch),
+            ("21111111-2222-4333-a444-555555555555", &clone),
+        ] {
+            let row = p.row("claude", id, cwd.to_str().unwrap()).unwrap();
+            scan.rows.insert(row.key.clone(), row);
+        }
+        p.classify(&mut scan);
+        let roots: Vec<_> = scan.rows.values().map(|r| &r.project_root).collect();
+        assert!(roots[0].is_none());
+        assert!(roots[1].as_deref().unwrap().ends_with("/clone"));
     }
     #[test]
     fn git_wins_even_inside_temporary_storage() {
