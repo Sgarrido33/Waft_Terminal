@@ -180,6 +180,14 @@ fi
 status_after="$(integration "" '(exit 7); _terax_precmd >/dev/null; printf "%s" "$?"')"
 check "precmd returns the status it was given" 7 "$status_after"
 
+# Git Bash mounts folders of its own, whose names mean nothing to Windows.
+if [ "$OSTYPE" = msys ]; then
+  mounted="$(integration "" 'cd /usr/bin; _terax_precmd; cd /c/Windows; _terax_precmd')"
+  real="$(cd /usr/bin && pwd -W)"; real="${real//:/%3A}"
+  expect_contains "Git Bash reports the Windows name of its own folders" "/${real// /%20}" "$mounted"
+  expect_contains "Git Bash reports a folder of a drive as it is" "/c/Windows" "$mounted"
+fi
+
 # The prompt end runs last in PROMPT_COMMAND, after every framework that rebuilds
 # PS1. Bash before 4.4 tags the marker as having no PS0 to pair with.
 prompt_end="$(integration "" 'PS1="user> "; _terax_finish_prompt; printf "%s" "$PS1"')"
@@ -256,7 +264,10 @@ forked="$(integration 1 "$fork_probe")"
 expect_contains "the ble.sh entry reports with an encoded cwd" "with%20space%20%26%20100%25" "$forked"
 expect_contains "the ble.sh entry reports each command status" "133;D;6" "$forked"
 expect_contains "the prompt preserves the user REPLY" "reply=user-value" "$forked"
-check "the ble.sh entry forks nothing per prompt" "" "$(cat "$fork_log")"
+# Git Bash asks once for the Windows name of a folder in /tmp, not per prompt.
+forks=
+[ "$OSTYPE" = msys ] && forks=subshell
+check "the ble.sh entry forks nothing per prompt" "$forks" "$(cat "$fork_log")"
 unset TERAX_FORK_LOG TERAX_FORK_CWD
 
 # A prompt framework that rebuilds PS1 on every prompt, the way starship does,

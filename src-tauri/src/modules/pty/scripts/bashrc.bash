@@ -51,11 +51,23 @@ if [ -z "${__TERAX_HOOKS_LOADED-}" ]; then
     done
   }
 
-  # Reports the prompt for the command status in $1; forks nothing.
+  # Reports the prompt for the command status in $1, without a fork per prompt.
   _terax_report() {
     local _terax_cwd="$PWD" REPLY
     _terax_line= _terax_text= _terax_cut=
     printf '\e]133;D;%s\e\\' "$1"
+    # Windows does not know the folders of Git Bash itself, such as /tmp. Asking
+    # for the real name is one fork, so it is kept until the folder changes.
+    case "${OSTYPE-}:$_terax_cwd" in
+      msys:/[a-zA-Z]|msys:/[a-zA-Z]/*|msys://*) ;;
+      msys:*)
+        if [ "$_terax_cwd" != "${_terax_own_cwd-}" ]; then
+          _terax_own_cwd="$_terax_cwd"
+          _terax_real_cwd="$(builtin pwd -W 2>/dev/null)" || _terax_real_cwd=
+        fi
+        case "$_terax_real_cwd" in [a-zA-Z]:*) _terax_cwd="/$_terax_real_cwd" ;; esac
+        ;;
+    esac
     case "$_terax_cwd" in
       *[!a-zA-Z0-9/._~-]*) _terax_urlencode "$_terax_cwd"; _terax_cwd="$REPLY" ;;
     esac
