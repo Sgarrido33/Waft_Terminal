@@ -174,6 +174,29 @@ describe("terminal backend selection", () => {
       }),
     ).toBe("ghostty-webgl");
   });
+
+  it("does not ask again for a WebGPU that the driver refused", async () => {
+    const storage = createStorage();
+    vi.stubGlobal("window", { localStorage: storage });
+    vi.stubGlobal("navigator", { userAgent: "Windows Edg/143", gpu: {} });
+    const load = () => {
+      vi.resetModules();
+      return import("../../backend/selection");
+    };
+    const first = await load();
+    expect(first.terminalBackendFor("auto")).toBe("ghostty-webgpu");
+    first.rememberWebGpuRefused();
+    expect(first.terminalBackendFor("auto")).toBe("ghostty-webgl");
+    expect(first.terminalBackendFor("webgpu")).toBe("ghostty-webgl");
+
+    const later = await load();
+    expect(later.terminalBackendFor("auto")).toBe("ghostty-webgl");
+    expect(later.terminalBackendFor("webgpu")).toBe("ghostty-webgpu");
+
+    vi.stubGlobal("navigator", { userAgent: "Windows Edg/144", gpu: {} });
+    const updated = await load();
+    expect(updated.terminalBackendFor("auto")).toBe("ghostty-webgpu");
+  });
 });
 
 function createStorage(): Pick<Storage, "getItem" | "setItem" | "removeItem"> {

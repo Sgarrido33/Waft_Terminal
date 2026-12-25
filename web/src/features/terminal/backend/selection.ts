@@ -2,6 +2,7 @@ import type { TerminalRenderer } from "@/core/commands";
 import type { TerminalBackendKind } from "./contracts";
 
 const STORAGE_KEY = "waft.experimental.terminal-backend";
+const REFUSED_KEY = "waft.webgpu-refused";
 const DEFAULT_BACKEND: TerminalBackendKind = "ghostty-webgpu";
 export type Platform = "windows" | "linux" | "mac" | "other";
 
@@ -56,8 +57,39 @@ export function setSelectedTerminalBackend(kind: TerminalBackendKind): void {
   }
 }
 
-function canUseWebGpu(): boolean {
-  return typeof navigator !== "undefined" && "gpu" in navigator;
+let refusedNow = false;
+
+/**
+ * Some drivers have no WebGPU adapter and end the GPU process when asked for
+ * one. Each time takes the picture of every open terminal with it, and after
+ * the second the webview refuses WebGL too. So it is asked once, and not again
+ * until the webview changes.
+ */
+export function rememberWebGpuRefused(): void {
+  refusedNow = true;
+  try {
+    window.localStorage.setItem(REFUSED_KEY, navigator.userAgent);
+  } catch {
+    // Without storage it is remembered until the window closes.
+  }
+}
+
+export function webGpuRefusedNow(): boolean {
+  return refusedNow;
+}
+
+function webGpuRefusedBefore(): boolean {
+  try {
+    return window.localStorage.getItem(REFUSED_KEY) === navigator.userAgent;
+  } catch {
+    return false;
+  }
+}
+
+/** `again` asks once more in a new start, for who chose WebGPU in Settings. */
+function canUseWebGpu(again = false): boolean {
+  if (typeof navigator === "undefined" || !("gpu" in navigator)) return false;
+  return !refusedNow && (again || !webGpuRefusedBefore());
 }
 
 export type TerminalRendererCapabilities = {
@@ -91,7 +123,7 @@ export function terminalBackendFor(
 ): TerminalBackendKind {
   if (setting === "webgl") return "ghostty-webgl";
   if (setting === "webgpu") {
-    return canUseWebGpu() ? "ghostty-webgpu" : "ghostty-webgl";
+    return canUseWebGpu(true) ? "ghostty-webgpu" : "ghostty-webgl";
   }
   return resolvedTerminalBackend();
 }
@@ -110,7 +142,7 @@ export function terminalRendererReport(setting: TerminalRenderer = "auto") {
     setting,
     preferred: wanted,
     resolved,
-    webGpuAvailable: canUseWebGpu(),
+    webGpuAvailable: canUseWebGpu(setting === "webgpu"),
     reason:
       resolved === wanted
         ? setting === "auto"

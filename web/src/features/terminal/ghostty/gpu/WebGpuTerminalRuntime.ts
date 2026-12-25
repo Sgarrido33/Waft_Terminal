@@ -1,27 +1,31 @@
-import type { WebGpuSharedResources } from "./WebGpuSharedResources";
 import { smoothHooks } from "@/core/smoothHooks";
 import { subscribeTerminalResizeInteraction } from "@/core/terminalResizeInteraction";
-import { SurfaceFramePacer } from "@/features/terminal/ghostty/SurfaceFramePacer";
-import { requestTerminalFrame } from "@/features/terminal/ghostty/terminalAnimationFrame";
+import type { WindowPresentation } from "@/core/WindowPresentationPolicy";
 import {
   subscribeWindowPresentation,
   terminalWindowPresentation,
 } from "@/core/windowPresentation";
-import type { WindowPresentation } from "@/core/WindowPresentationPolicy";
+import {
+  rememberWebGpuRefused,
+  webGpuRefusedNow,
+} from "@/features/terminal/backend/selection";
+import { SurfaceFramePacer } from "@/features/terminal/ghostty/SurfaceFramePacer";
+import { requestTerminalFrame } from "@/features/terminal/ghostty/terminalAnimationFrame";
 import {
   bindTerminalWindowFocus,
   terminalFrameIntervalMs,
   terminalWindowFocused,
 } from "../../../../core/renderScheduling";
-import { GlyphAtlas } from "./GlyphAtlas";
-import type { RasterBudget } from "./GlyphMap";
 import {
   GcPressureMirror,
-  gcPressureOptionsFromStorage,
   type GcPressureStats,
+  gcPressureOptionsFromStorage,
 } from "./GcPressure";
+import { GlyphAtlas } from "./GlyphAtlas";
+import type { RasterBudget } from "./GlyphMap";
 import { BACKGROUND_SHADER, GLYPH_SHADER } from "./shaders";
 import type { TerminalFontMetrics } from "./terminalVisuals";
+import type { WebGpuSharedResources } from "./WebGpuSharedResources";
 import {
   findTerminalArea,
   type PaneBinding,
@@ -898,9 +902,12 @@ export class WebGpuTerminalRuntime {
     if (typeof navigator === "undefined" || !("gpu" in navigator)) {
       throw new Error("WebGPU is unavailable in this webview");
     }
+    if (webGpuRefusedNow())
+      throw new Error("No compatible WebGPU adapter was found");
     const adapter = await navigator.gpu.requestAdapter({
       powerPreference: "low-power",
     });
+    if (!adapter) rememberWebGpuRefused();
     this.assertLive();
     if (!adapter) throw new Error("No compatible WebGPU adapter was found");
     const device = await adapter.requestDevice({
