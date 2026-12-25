@@ -24,6 +24,15 @@ La ronda 1 de Warp_Alt no vale: el script midió otra fila de la ventana.
 Una página que solo pinta la tecla ya necesita unos 32 ms. Quedan unos 15 ms
 entre la app, el shell y ConPTY. No está demostrado que ese sea el mínimo.
 
+Ejecución 10 (`62bae02`), mediana y percentil 90, 117 teclas por serie:
+
+| Programa | Ronda 1 | Ronda 2 |
+|---|---|---|
+| Consola de Windows | 29,5 (p90 40,2) | |
+| Página web mínima en Edge | 31,6 (p90 42,5) | 31,2 (p90 41,0) |
+| Warp_Alt | 42,9 (p90 48,1) | 43,4 (p90 48,4) |
+| Terax 1.0.1 | 45,8 (p90 52,2) | 45,6 (p90 51,1) |
+
 ### Qué se probó
 
 Ejecución 5 (`perf/echo`), tres rondas en la misma máquina, 702 teclas por variante:
@@ -49,10 +58,31 @@ cambió la latencia ni la memoria. No se adoptó.
 Quitar la IA no bajó la memoria de forma medible: casi todo es WebView2, y la
 app usa unos 26 MB. Cada pestaña más cuesta unos 39 MB, casi todos de PowerShell.
 
+Con cuatro pestañas en la ejecución 10, la primera ronda dio 140,7 MB y
+138,0 MB en Terax. La segunda no vale: el script sumó programas ajenos.
+
+## Seguir con la ventana cerrada
+
+Ejecución 10, una ventana con dos paneles y un programa que escribe dos veces por segundo:
+
+| | Ventana abierta | Ventana cerrada |
+|---|---|---|
+| Memoria, sin los shells | 154,0 MB | 128,1 MB |
+| CPU de un núcleo | 6,2 % | 0,6 % |
+
+La ventana vuelve en 274 ms.
+
+## 200 000 líneas
+
+| | Warp_Alt | Terax 1.0.1 |
+|---|---|---|
+| Ejecución 6 | 35,5 s | 34,0 s |
+| Ejecución 10, rondas 1 y 2 | 23,9 y 24,1 s | 25,3 y 23,9 s |
+
+La consola de Windows tardó 22,7 s en la ejecución 10. La diferencia con Terax
+cambia de signo entre ejecuciones, así que no hay una pérdida demostrada.
+
 ## Pendiente
 
-- 200 000 líneas tardan 35,5 s, y 34,0 s en Terax (ejecución 6, dos rondas). En
-  la ejecución 3 no había diferencia. Puede venir del reloj preciso, que manda la
-  salida más a menudo. Falta confirmarlo.
 - Medir en un PC real.
-- Medir cada etapa de los 15 ms que quedan.
+- Medir cada etapa entre la tecla y la pantalla.
