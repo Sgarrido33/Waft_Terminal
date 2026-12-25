@@ -9,6 +9,7 @@ if ((Test-Path Variable:global:__TERAX_HOOKS_LOADED) -and
 $global:__TERAX_HOOKS_LOADED = $true
 $global:__terax_readline_done = $false
 $global:__terax_block_seen = $false
+$global:__terax_last_error = $null
 
 if ($env:TERAX_CLI -and (Test-Path -LiteralPath $env:TERAX_CLI -PathType Leaf)) {
     function global:terax {
@@ -77,6 +78,7 @@ function global:__terax_install_readline {
         try {
             if ($line -is [string] -and $line.Trim().Length -gt 0) {
                 $global:__terax_block_seen = $true
+                $global:__terax_last_error = if ($global:Error.Count) { $global:Error[0] } else { $null }
                 $esc = [char]27
                 $cmd = $line -replace '[\x00-\x1F\x7F]', ' '
                 if ($cmd.Length -gt 256) {
@@ -93,8 +95,16 @@ function global:__terax_install_readline {
 function global:prompt {
     $promptStatus = $?
     __terax_install_readline
-    $lec = if (Test-Path Variable:LASTEXITCODE) { $LASTEXITCODE } else { $null }
-    if ($null -eq $lec) { $lec = if ($promptStatus) { 0 } else { 1 } }
+    $native = if (Test-Path Variable:global:LASTEXITCODE) { $global:LASTEXITCODE } else { $null }
+    # LASTEXITCODE keeps the code of the last program, however many commands
+    # ran since. Only $? tells how this one ended.
+    $lec = if ($promptStatus) { 0 } elseif ($native) { $native } else { 1 }
+    if (-not $promptStatus -and $global:Error.Count) {
+        $last = $global:Error[0]
+        if (-not [object]::ReferenceEquals($last, $global:__terax_last_error) -and
+            "$last" -and $last -is [System.Management.Automation.ErrorRecord] -and
+            $last.FullyQualifiedErrorId -notlike 'Native*') { $lec = 1 }
+    }
     $esc = [char]27
 
     $oscD = "$esc]133;D;$lec$esc\"
@@ -115,17 +125,20 @@ function global:prompt {
     # prompt (markers only) and reserve the header/gap rows in the prompt
     # itself -- same layout contract as the zsh integration.
     if ($env:TERAX_BLOCKS) {
-        $global:LASTEXITCODE = $lec
         $gap = if ($global:__terax_block_seen) { "`n`n" } else { "`n" }
         return "$oscD$oscA$osc7$gap$oscB"
     }
 
     $original = if (Test-Path Function:__terax_user_prompt) {
-        try { & __terax_user_prompt } catch { "PS $((Get-Location).Path)> " }
+        try {
+            # A prompt that shows a failed command reads $?.
+            if (-not $promptStatus) { Write-Error 'failed' -ErrorAction Ignore }
+            & __terax_user_prompt
+        } catch { "PS $((Get-Location).Path)> " }
     } else {
         "PS $((Get-Location).Path)> "
     }
 
-    $global:LASTEXITCODE = $lec
+    if ($null -ne $native) { $global:LASTEXITCODE = $native }
     "$oscD$oscA$osc7${original}${oscB}"
 }

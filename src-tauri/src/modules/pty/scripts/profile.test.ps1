@@ -17,11 +17,31 @@ if (-not $first.Contains('original prompt')) {
     throw 'The user prompt was replaced'
 }
 
-$global:LASTEXITCODE = 17
+$shell = (Get-Process -Id $PID).Path
+$Error.Clear()
+& $shell -NoProfile -Command 'exit 17'
 $second = prompt
 if (-not $second.Contains(']133;D;17') -or $global:LASTEXITCODE -ne 17) {
     throw 'The prompt did not preserve the last native exit code'
 }
+
+# LASTEXITCODE stays at 17 while the commands that follow are not programs.
+Get-Date | Out-Null
+$third = prompt
+if (-not $third.Contains(']133;D;0') -or $global:LASTEXITCODE -ne 17) {
+    throw 'A command that worked was reported with the code of an earlier program'
+}
+Write-Error 'failed' -ErrorAction SilentlyContinue
+if (-not (prompt).Contains(']133;D;1' + [char]27)) {
+    throw 'A failed cmdlet was not reported as such'
+}
+
+# The prompt of the user can tell a failure, as in a normal PowerShell.
+function global:__terax_user_prompt { "status $?" }
+Write-Error 'failed' -ErrorAction SilentlyContinue
+if (-not (prompt).Contains('status False')) { throw 'The user prompt lost the failed status' }
+Get-Date | Out-Null
+if (-not (prompt).Contains('status True')) { throw 'The user prompt lost the good status' }
 
 $env:TERAX_BLOCKS = '1'
 $initialBlock = prompt
