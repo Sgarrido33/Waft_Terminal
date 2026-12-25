@@ -1,0 +1,15 @@
+
+  Length FullName
+  ------ --------
+  624640 C:\Users\runneradmin\AppData\Local\Warp_Alt\terax-cli.exe
+   81915 C:\Users\runneradmin\AppData\Local\Warp_Alt\uninstall.exe
+26318848 C:\Users\runneradmin\AppData\Local\Warp_Alt\warp_alt.exe
+       0 C:\Users\runneradmin\AppData\Local\Warp_Alt\bridges\io.github.sgarrido33.warpalt\setup.lock
+   11537 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\LICENSE.txt
+     964 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\NOTICE.txt
+    1083 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\ghostty-web.txt
+    1118 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\ghostty.txt
+    1086 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\restty.txt
+    1282 C:\Users\runneradmin\AppData\Local\Warp_Alt\licenses\terminal\xterm-js.txt
+
+
