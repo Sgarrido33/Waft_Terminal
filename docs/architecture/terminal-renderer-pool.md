@@ -1,6 +1,6 @@
 # Terminal model ownership and renderer pools
 
-This guide elaborates on `WAFT.md`, which takes precedence.
+This guide elaborates on [`terax-original.md`](terax-original.md).
 
 Every terminal leaf owns one PTY and one libghostty model. Rust creates the
 native model by default. A native initialization failure selects adapted WASM

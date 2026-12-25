@@ -1,6 +1,6 @@
 # PTY shell integration
 
-This guide elaborates on `WAFT.md`. If anything here conflicts with `WAFT.md`, `WAFT.md` wins.
+This guide elaborates on [`terax-original.md`](terax-original.md), the general guide of the original project. Its AI, updater and release parts no longer apply.
 
 ## Session model
 
@@ -135,7 +135,6 @@ Terminal input sends `\r` (CR), not `\n` (LF). PowerShell on Windows requires CR
 
 ## See also
 
-- [`WAFT.md`](../../WAFT.md) - the architecture source of truth
-- [`docs/README.md`](../README.md) - index of contributor guides
+- [`terax-original.md`](terax-original.md) - the general guide of the original project
 - [Two-process model](two-process-model.md) - IPC boundary and command catalog
 - [Terminal renderer pool](terminal-renderer-pool.md) - model ownership and presentation pooling

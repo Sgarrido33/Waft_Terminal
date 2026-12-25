@@ -1,6 +1,6 @@
 # CLI control plane
 
-This guide elaborates on `WAFT.md`. If anything here conflicts with `WAFT.md`, `WAFT.md` wins.
+This guide elaborates on [`terax-original.md`](terax-original.md), the general guide of the original project. Its AI, updater and release parts no longer apply.
 
 ## Current surface
 
@@ -107,7 +107,7 @@ These limits are explicit so unsupported paths fail as unavailable instead of si
 
 ## See also
 
-- [`WAFT.md`](../../WAFT.md) - architecture source of truth
+- [`terax-original.md`](terax-original.md) - the general guide of the original project
 - [Two-process model](two-process-model.md) - Tauri IPC boundary
 - [PTY shell integration](pty-shell-integration.md) - environment injection and shell startup
 - [Security model](security-model.md) - workspace and secret boundaries

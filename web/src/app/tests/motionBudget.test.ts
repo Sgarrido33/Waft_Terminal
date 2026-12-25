@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Locks the animation-cost invariants documented in WAFT.md: nothing in the
+// Locks the animation-cost invariants documented in docs/architecture/terax-original.md: nothing in the
 // global stylesheet animates forever at display rate, and an inactive window
 // pauses every CSS animation.
 const css = readFileSync(
