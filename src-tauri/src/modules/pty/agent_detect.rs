@@ -54,7 +54,6 @@ const NOT_LAUNCHERS: &[&str] = &[
     "curl",
     "del",
     "dir",
-    
     "echo",
     "explorer",
     "export",
