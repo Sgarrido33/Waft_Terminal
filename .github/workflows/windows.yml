@@ -112,6 +112,13 @@ jobs:
         timeout-minutes: 8
         run: ./scripts/windows/check-shells.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/shells
 
+      - name: Long use leaves nothing behind
+        id: long-use
+        if: ${{ !cancelled() && steps.windows.outcome == 'success' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')) }}
+        shell: pwsh
+        timeout-minutes: 8
+        run: ./scripts/windows/check-long-use.ps1 -Exe (Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe') -Identifier io.github.sgarrido33.warpalt -Out results/long-use
+
       # Windows minutes count double in a private repository, so this is on request.
       - name: Install and measure on Windows
         id: measure
@@ -153,7 +160,7 @@ jobs:
       - name: Save the results
         if: always()
         shell: bash
-        run: .github/save-results.sh build ${{ steps.build.outcome }} windows ${{ steps.windows.outcome }} background ${{ steps.background.outcome }} shells ${{ steps.shells.outcome }} measure ${{ steps.measure.outcome }}
+        run: .github/save-results.sh build ${{ steps.build.outcome }} windows ${{ steps.windows.outcome }} background ${{ steps.background.outcome }} shells ${{ steps.shells.outcome }} long-use ${{ steps.long-use.outcome }} measure ${{ steps.measure.outcome }}
 
   tests:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tests]')
