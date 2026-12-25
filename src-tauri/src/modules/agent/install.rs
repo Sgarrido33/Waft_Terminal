@@ -78,7 +78,7 @@ fn run(line: &str, home: &Path, timeout: Duration) -> Result<String, String> {
     .map_err(|error| format!("Could not start the command. {error}"))?;
     let (said, failed) = (reason(&out.stdout), reason(&out.stderr));
     if out.timed_out {
-        return Err("The command took too long and was stopped.".into());
+        return Err("The command took too long and was stopped. Parts of it may still run.".into());
     }
     if out.exit_code != Some(0) {
         let why = if failed.is_empty() { said } else { failed };
