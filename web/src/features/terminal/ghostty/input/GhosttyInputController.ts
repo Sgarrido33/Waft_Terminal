@@ -1,3 +1,4 @@
+import { markLatency } from "@/features/terminal/lib/latencyTrace";
 import { pendingNativeWrite } from "@/core/textClipboard";
 import type { ImeAnchor } from "@/features/terminal/ghostty/input/ImeAnchor";
 import type { TerminalMouse } from "@/features/terminal/ghostty/input/TerminalMouse";
@@ -276,6 +277,8 @@ export class GhosttyInputController {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    markLatency("pressed", 0, event.timeStamp);
+    markLatency("keydown");
     this.nativeSelection?.reset();
     this.trackOptionKeys(event, true);
     if (ignoredForIme(event, this.keyContext)) return;

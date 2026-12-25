@@ -61,6 +61,30 @@ pub fn stream_protocol<R: Runtime>(
         ));
         return;
     };
+    #[cfg(feature = "native-vt")]
+    if request.uri().path() == "/input" {
+        super::trace::mark("key", 1);
+        let body = request.body();
+        let sent = body
+            .split_at_checked(4)
+            .and_then(|(id, input)| {
+                let id = u32::from_le_bytes(id.try_into().ok()?);
+                let input = serde_json::from_slice(input).ok()?;
+                let session = state.sessions.read().unwrap().get(&id).cloned()?;
+                Some(session.key_now(input))
+            })
+            .unwrap_or(false);
+        let origin = request
+            .headers()
+            .get(header::ORIGIN)
+            .and_then(|origin| origin.to_str().ok());
+        responder.respond(http_response(
+            if sent { 200 } else { 400 },
+            Vec::new(),
+            origin,
+        ));
+        return;
+    }
     let origins = state.origins.get_or_init(|| {
         AllowedOrigins::for_app(
             app.config().build.dev_url.as_ref(),

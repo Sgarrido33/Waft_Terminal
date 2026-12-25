@@ -16,6 +16,7 @@ mod queue;
 mod session;
 pub(crate) mod shell_init;
 mod terminal_colors;
+mod trace;
 #[cfg(unix)]
 mod unix_reader;
 mod wake;
@@ -34,6 +35,7 @@ use crate::modules::workspace::{user_spawn_cwd_or_home, WorkspaceEnv, WorkspaceR
 use hub::{Command, Hub};
 pub use presentation::PresentationClass;
 pub use protocol::stream_protocol;
+pub use trace::*;
 use session::Session;
 use terminal_colors::TerminalColors;
 
@@ -718,6 +720,7 @@ pub async fn pty_native_tick(
                 })
                 .collect()
         };
+        trace::mark("tick", 0);
         tauri::async_runtime::spawn_blocking(move || {
             for (session, refresh) in targets {
                 session.native_tick(refresh);
@@ -765,6 +768,7 @@ pub async fn pty_native_input(
 ) -> Result<(), String> {
     #[cfg(feature = "native-vt")]
     {
+        trace::mark("key", 0);
         owned_session(&state, webview.label(), id)?
             .write_native(input)
             .await

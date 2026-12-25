@@ -541,7 +541,9 @@ impl HubCore {
         if !body.is_empty() {
             self.stats.record(&stats);
             let held = stream.held.take().expect("held poll");
-            held.reply.send(STATUS_OK, body.into_body());
+            let body = body.into_body();
+            super::trace::mark("sent", body.len());
+            held.reply.send(STATUS_OK, body);
             return;
         }
         let keepalive = since + KEEPALIVE;
