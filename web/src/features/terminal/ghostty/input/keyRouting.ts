@@ -169,9 +169,10 @@ export function routeKeyDown(
   )
     return ESC_CR;
 
+  // Latin American keyboards type `[` with Shift.
   if (
     event.ctrlKey &&
-    !event.shiftKey &&
+    (!event.shiftKey || key === "[") &&
     !event.altKey &&
     !event.metaKey &&
     key.length === 1

@@ -429,6 +429,19 @@ describe.each([
     expect(taken).toEqual([]);
   });
 
+  it("never gives one key to two default shortcuts", () => {
+    const shared = plain.flatMap(({ code, char, shift }) => {
+      const press = { key: char, code, ctrlKey: true, shiftKey: shift };
+      const ids = buildShortcuts(false).filter(({ id, defaultBindings }) =>
+        defaultBindings.some((b) => matchBinding(keyEvent(press), b, id)),
+      );
+      return ids.length > 1
+        ? [`${char}: ${ids.map(({ id }) => id).join(" and ")}`]
+        : [];
+    });
+    expect(shared).toEqual([]);
+  });
+
   it("can press every default shortcut", () => {
     const named =
       "Enter Tab PageUp PageDown Home ArrowUp ArrowDown ArrowLeft ArrowRight";
@@ -565,4 +578,16 @@ describe("an accent before a key that does not take it", () => {
       h.dispose();
     }
   });
+});
+
+// Vim users press Ctrl+[ for Escape; in Latin America `[` is Shift and `{`.
+it("sends Escape for Ctrl+[ where [ needs Shift", async () => {
+  const press = { key: "[", code: "Quote", ctrlKey: true, shiftKey: true };
+  const id = resolveShortcut(keyEvent(press), {
+    shortcuts: buildShortcuts(false),
+    user: {},
+    hasHandler: () => true,
+  });
+  expect(id).toBeNull();
+  expect(await wrong(0, [{ name: "Ctrl+[", press, bytes: E }])).toEqual([]);
 });

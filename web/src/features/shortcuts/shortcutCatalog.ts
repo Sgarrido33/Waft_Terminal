@@ -318,6 +318,8 @@ const EUROPEAN_BASE: Record<string, readonly [shifted: string, base: string]> =
     Slash: ["_", "-"],
     Minus: ["?", "'"],
     BracketRight: ["*", "+"],
+    Quote: ["[", "{"],
+    Digit2: ['"', "2"],
   };
 const PUNCTUATION_BASE_KEYS = new Set(Object.values(UNSHIFTED_PUNCTUATION));
 
