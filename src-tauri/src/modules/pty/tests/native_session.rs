@@ -66,18 +66,10 @@ fn a_hidden_real_pty_replies_without_visiting_the_webview_and_renders_on_show() 
         class: PresentationClass::Focused,
         seq: 1,
     });
-    assert_eq!(
-        decode_frames(&poll(vec![Ack { id: 1, bytes: 0 }])).unwrap(),
-        [
-            Frame::NativeReset { id: 1, offset: 0 },
-            Frame::NativeDirty { id: 1 }
-        ]
-    );
-
-    session.native_tick(false);
-    let body = poll(Vec::new());
+    // The first answer already carries the screen, with no tick from the webview.
+    let body = poll(vec![Ack { id: 1, bytes: 0 }]);
     let decoded = decode_frames(&body).unwrap();
-    let [Frame::Native {
+    let [Frame::NativeReset { id: 1, offset: 0 }, Frame::Native {
         offset: 0, payload, ..
     }] = decoded.as_slice()
     else {

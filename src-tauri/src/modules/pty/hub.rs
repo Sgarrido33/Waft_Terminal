@@ -23,7 +23,7 @@ use super::output::MAX_IN_FLIGHT_BYTES;
 #[cfg(test)]
 use super::presentation::IMMEDIATE_BYTES;
 use super::presentation::{coalesce_delay, PresentationClass, ALIGN_WINDOW};
-use super::queue::{Deadline, NativeControl, OutputQueue, Summary};
+use super::queue::{Deadline, NativeControl, NativeStep, OutputQueue, Summary};
 use super::wake::Wake;
 use super::wire::{Ack, ResponseBuilder, StreamRequest, MAX_FRAME_PAYLOAD};
 use crate::modules::stream_admission::os_token;
@@ -411,7 +411,7 @@ impl HubCore {
             .map(|(id, _)| *id)
             .collect();
         ids.sort_unstable();
-        let summaries: Vec<(u32, Summary)> = ids
+        let mut summaries: Vec<(u32, Summary)> = ids
             .iter()
             .map(|id| (*id, self.entries[id].queue.summary()))
             .collect();
@@ -419,7 +419,7 @@ impl HubCore {
         let mut body = ResponseBuilder::new();
         let mut stats = FrameStats::default();
 
-        for (id, summary) in &summaries {
+        for (id, summary) in &mut summaries {
             let entry = self.entries.get_mut(id).expect("listed entry");
             if entry.failed {
                 continue;
@@ -434,15 +434,22 @@ impl HubCore {
                 }
             }
             if summary.native && !entry.failed {
-                if let Some(due) =
+                let step =
                     entry
                         .queue
                         .native_control(now, entry.reported, |control| match control {
                             NativeControl::Reset(offset) => body.push_native_reset(*id, offset),
                             NativeControl::Dirty => body.push_native_dirty(*id),
-                        })
-                {
-                    earliest(next, due);
+                        });
+                match step {
+                    NativeStep::Idle => {}
+                    NativeStep::At(due) => earliest(next, due),
+                    NativeStep::Capture => {
+                        entry.queue.capture_native();
+                        *summary = entry.queue.summary();
+                        // Drawn after `now` was read, but it goes in this answer.
+                        summary.pending_since = summary.pending_since.map(|at| at.min(now));
+                    }
                 }
             }
         }
@@ -661,7 +668,8 @@ impl Hub {
             let shared = self.shared.clone();
             std::thread::Builder::new()
                 .name("terax-pty-hub".into())
-                .stack_size(256 * 1024)
+                // It also draws the terminals' frames.
+                .stack_size(1024 * 1024)
                 .spawn(move || run(shared))
                 .expect("spawn pty hub thread");
         });

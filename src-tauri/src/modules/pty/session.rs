@@ -153,6 +153,14 @@ struct NativePane {
 
 #[cfg(feature = "native-vt")]
 impl NativePane {
+    fn capture(&self, refresh: bool) {
+        let _ = self.run("capture", |model| {
+            model
+                .capture(&self.output, refresh)
+                .map_err(NativeFailure::Fault)
+        });
+    }
+
     fn run<T>(
         &self,
         operation: &'static str,
@@ -318,11 +326,7 @@ impl Session {
     #[cfg(feature = "native-vt")]
     pub(super) fn native_tick(&self, refresh: bool) {
         if let Some(native) = &self.native {
-            let _ = native.run("capture", |model| {
-                model
-                    .capture(&self.output, refresh)
-                    .map_err(NativeFailure::Fault)
-            });
+            native.capture(refresh);
         }
     }
 
@@ -361,6 +365,7 @@ impl Session {
             self.gate.lock().unwrap().input(enter);
             #[cfg(not(unix))]
             let _ = enter;
+            self.output.expect_echo();
         }
         let reserve = self.input.reserve();
         let permit = if let Some(token) = &mut cancel {
@@ -768,14 +773,22 @@ pub(super) fn spawn_with(
     #[cfg(feature = "native-vt")]
     let native = native.map(|native| {
         output.enable_native();
-        Arc::new(NativePane {
+        let native = Arc::new(NativePane {
             id,
             model: parking_lot::FairMutex::new(Some(native)),
             output: output.clone(),
             killer: killer.clone(),
             #[cfg(unix)]
             reader_control: reader_control.clone(),
-        })
+        });
+        // Weak, because the pane owns the queue.
+        let pane = Arc::downgrade(&native);
+        output.set_native_capture(move || {
+            if let Some(pane) = pane.upgrade() {
+                pane.capture(false);
+            }
+        });
+        native
     });
     let (input, mut input_rx) = mpsc::channel::<InputMessage>(INPUT_QUEUE);
     let color_state = Arc::new(ColorState::new(colors));

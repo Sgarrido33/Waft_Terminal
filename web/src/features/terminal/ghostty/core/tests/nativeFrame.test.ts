@@ -692,6 +692,9 @@ describe("native terminal model", () => {
     receiver.setPaneVisible(true);
     model.setPaneVisible(true);
     expect(data(prefix.length, stale)).toBe(0);
+    // The program sends frames by itself, so one that comes before the reset
+    // has to ask for it.
+    expect(requestTick).toHaveBeenCalledExactlyOnceWith(true);
     const full = wireFrame(0, true, "B");
     const title = { type: "title", title: "replayed" } as const;
     const metadata = new TextEncoder().encode(
