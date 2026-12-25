@@ -900,6 +900,12 @@ mod windows {
         cmd.env("TERM", "xterm-256color");
         cmd.env("COLORTERM", "truecolor");
         cmd.env("TERAX_TERMINAL", "1");
+        // wsl.exe passes on only the variables that WSLENV names. Agent hooks
+        // look for TERAX_TERMINAL, and agents choose their colors by COLORTERM.
+        cmd.env(
+            "WSLENV",
+            super::wslenv(std::env::var("WSLENV").ok().as_deref()),
+        );
         super::ensure_utf8_locale(&mut cmd);
         log::info!("spawning WSL shell: {distro} ({shell_path})");
         Ok(cmd)
@@ -1301,6 +1307,22 @@ mod windows {
     }
 }
 
+/// `WSLENV` with the variables a WSL shell needs, after the user's own.
+#[cfg(any(windows, test))]
+fn wslenv(existing: Option<&str>) -> String {
+    let mut names: Vec<&str> = existing
+        .unwrap_or_default()
+        .split(':')
+        .filter(|name| !name.is_empty())
+        .collect();
+    for name in ["TERAX_TERMINAL", "COLORTERM"] {
+        if !names.iter().any(|n| n.split('/').next() == Some(name)) {
+            names.push(name);
+        }
+    }
+    names.join(":")
+}
+
 /// `PROMPT` for `cmd.exe`, which has no prompt hook but expands `$E` (escape)
 /// and `$P` (drive and path) each time it prints one. The OSC 7 it emits ahead
 /// of the user's own prompt is what keeps the explorer and breadcrumb on the
@@ -1366,7 +1388,16 @@ mod tests {
 
     use portable_pty::CommandBuilder;
 
-    use super::{apply_common, cmd_prompt, sanitize_shell_override, ShellControlEnv};
+    use super::{apply_common, cmd_prompt, sanitize_shell_override, wslenv, ShellControlEnv};
+
+    #[test]
+    fn wslenv_passes_the_terminal_on_and_keeps_the_users_names() {
+        assert_eq!(wslenv(None), "TERAX_TERMINAL:COLORTERM");
+        assert_eq!(
+            wslenv(Some("GOPATH/p:COLORTERM/u:")),
+            "GOPATH/p:COLORTERM/u:TERAX_TERMINAL"
+        );
+    }
 
     #[test]
     fn cmd_prompt_reports_the_cwd_before_the_users_own_prompt() {
