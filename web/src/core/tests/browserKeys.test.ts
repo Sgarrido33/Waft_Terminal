@@ -1,5 +1,9 @@
 import { blockBrowserKeys } from "@/core/browserKeys";
-import { expect, it } from "vitest";
+import { InlineRename } from "@/ui/InlineRename";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import { afterEach, expect, it } from "vitest";
+
+afterEach(cleanup);
 
 function press(key: string, init: KeyboardEventInit = {}) {
   const event = new KeyboardEvent("keydown", {
@@ -29,4 +33,23 @@ it("never lets WebView2 reload the page, which would end every agent", () => {
   stop?.();
   expect(press("F5")).toBe(false);
   expect(blockBrowserKeys(false)).toBeUndefined();
+});
+
+it("blocks them while a tab is renamed, a field that keeps its keys", () => {
+  const stop = blockBrowserKeys(true);
+  render(() =>
+    InlineRename({
+      initial: "web",
+      label: "Name",
+      onCommit() {},
+      onCancel() {},
+    }),
+  );
+  const field = screen.getByRole("textbox", { name: "Name" });
+  // fireEvent gives false for a key whose default was prevented.
+  expect(fireEvent.keyDown(field, { key: "F5" })).toBe(false);
+  expect(fireEvent.keyDown(field, { key: "r", ctrlKey: true })).toBe(false);
+  expect(fireEvent.keyDown(field, { key: "r" })).toBe(true);
+  stop?.();
+  expect(fireEvent.keyDown(field, { key: "F5" })).toBe(true);
 });

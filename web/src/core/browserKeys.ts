@@ -20,6 +20,19 @@ export function blockBrowserKeys(windows = IS_WINDOWS) {
   const onKeyDown = (event: KeyboardEvent) => {
     if (isBrowserKey(event)) event.preventDefault();
   };
+  // A field that keeps its keys, such as the new name of a tab, would hide them
+  // from the listener above, so there the key is blocked where it stops.
+  const onStart = (event: KeyboardEvent) => {
+    if (!isBrowserKey(event)) return;
+    event.stopPropagation = () => {
+      event.preventDefault();
+      Event.prototype.stopPropagation.call(event);
+    };
+  };
+  window.addEventListener("keydown", onStart, true);
   window.addEventListener("keydown", onKeyDown);
-  return () => window.removeEventListener("keydown", onKeyDown);
+  return () => {
+    window.removeEventListener("keydown", onStart, true);
+    window.removeEventListener("keydown", onKeyDown);
+  };
 }
