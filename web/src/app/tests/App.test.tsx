@@ -12,7 +12,7 @@ import {
 } from "@solidjs/testing-library";
 import { homeDir } from "@tauri-apps/api/path";
 import { createSignal, flush, onSettled } from "solid-js";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("@tauri-apps/api/core", async (original) => ({
   ...(await original<typeof import("@tauri-apps/api/core")>()),
@@ -77,6 +77,9 @@ vi.mock("@/core/settingsBindings", () => ({
   },
 }));
 
+// A busy PC loads these more slowly than a test waits for the dialog.
+beforeAll(() => import("@/ui/dialog-surface"));
+beforeAll(() => import("@/features/welcome/Welcome"));
 beforeEach(() => {
   vi.stubGlobal(
     "ResizeObserver",
