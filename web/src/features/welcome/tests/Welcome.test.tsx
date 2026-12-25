@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { commands } from "@/core/commands";
 import { commands as engine } from "@/core/settingsBindings";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
@@ -206,6 +208,20 @@ it("takes a change from the commit to the merge", async () => {
   expect(screen.getByText("Merged")).toBeTruthy();
   press("Play again");
   expect(screen.getByRole("button", { name: "Commit" })).toBeTruthy();
+});
+
+it("gives every link of the last page a column, and no more", async () => {
+  await show("new");
+  press("Ready");
+  const dialog = screen.getByRole("dialog");
+  const links = dialog.querySelectorAll(".wl-links > button").length;
+  const css = readFileSync(
+    resolve(import.meta.dirname, "../welcome.css"),
+    "utf8",
+  );
+  expect(css.match(/\.wl-links \{[^}]*?columns: ([^;]+);/)?.[1]).toBe(
+    `repeat(${links}, 1fr)`,
+  );
 });
 
 it("ends with the places to find Warp_Alt", async () => {
