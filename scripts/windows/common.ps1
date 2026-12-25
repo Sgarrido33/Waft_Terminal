@@ -6,9 +6,12 @@ Add-Type -Path "$PSScriptRoot/Probe.cs" -ReferencedAssemblies (@($parts.FullName
 [Probe]::Init()
 
 function Tree([int]$root) {
-  $all = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name
+  $all = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, CreationDate
+  $born = @{}; foreach ($p in $all) { $born[$p.ProcessId] = $p.CreationDate }
   $ids = [System.Collections.Generic.HashSet[uint32]]::new(); [void]$ids.Add($root)
-  do { $more = $false; foreach ($p in $all) { if ($ids.Contains($p.ParentProcessId) -and $ids.Add($p.ProcessId)) { $more = $true } } } while ($more)
+  # Windows gives the number of a program that ended to a new one, so a parent
+  # younger than its child is not its parent.
+  do { $more = $false; foreach ($p in $all) { if ($ids.Contains($p.ParentProcessId) -and $born[$p.ParentProcessId] -le $p.CreationDate -and $ids.Add($p.ProcessId)) { $more = $true } } } while ($more)
   , $ids
 }
 function Usage([int]$root) {

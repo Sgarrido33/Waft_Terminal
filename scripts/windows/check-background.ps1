@@ -8,7 +8,7 @@ $Out = (Resolve-Path $Out).Path
 . "$PSScriptRoot/common.ps1"
 $work = Join-Path $env:TEMP 'check-background'
 Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $work | Out-Null
-$result = [ordered]@{}; $failed = @()
+$result = [ordered]@{ startedIgnoringCtrlC = [Probe]::IgnoresCtrlC() }; $failed = @()
 function Expect([string]$what, [bool]$ok) { $result[$what] = $ok; if (!$ok) { $script:failed += $what }; "$(if ($ok) { 'ok    ' } else { 'FAILED' }) $what" | Write-Host }
 function Until([int]$seconds, [scriptblock]$test) {
   $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -31,10 +31,13 @@ function Load([int]$seconds) {
 }
 
 # Says that it works, as an agent does, and proves twice a second that it lives.
+# It notes the keys it gets and can end without the keyboard.
 @'
 $esc = [char]27
 [Console]::Write("$esc]777;notify;Warp_Alt;claude;working$esc\")
-foreach ($n in 1..400) { Add-Content "$PSScriptRoot/beats.txt" $n; Write-Host "line $n"; Start-Sleep -Milliseconds 500 }
+foreach ($n in 1..400) { Add-Content "$PSScriptRoot/beats.txt" $n; Write-Host "line $n"
+  while ([Console]::KeyAvailable) { Add-Content "$PSScriptRoot/keys.txt" ([Console]::ReadKey($true).KeyChar) }
+  if (Test-Path "$PSScriptRoot/end") { break }; Start-Sleep -Milliseconds 500 }
 '@ | Set-Content "$work/agent.ps1"
 
 $dir = Join-Path $env:APPDATA $Identifier
@@ -79,12 +82,14 @@ try {
   $before = Beats; Start-Sleep 3; Expect 'the agent still goes on' ((Beats) -gt $before)
 
   $result.keyboard = [Probe]::Keyboard()
-  [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2
+  [Probe]::Type('k')
+  Expect 'the keyboard works without a click' (Until 5 { Test-Path "$work/keys.txt" })
+  [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2; $before = Beats; Start-Sleep 2
+  Expect 'Ctrl+C stops the agent' ((Beats) -eq $before)
+  # The checks that follow need it to end.
+  New-Item "$work/end" | Out-Null; Start-Sleep 2
   Run '1>$env:CHECK/back-$PID'
-  $typed = Until 10 { Test-Path "$work/back-*" }
-  Expect 'the keyboard works without a click' $typed
-  # The checks that follow need the agent to end.
-  if (!$typed) { [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 2 }
+  Expect 'the terminal goes on after the agent' (Until 10 { Test-Path "$work/back-*" })
   Expect 'the icon goes away' (!([Probe]::HasIcon($app.Id)))
   Expect 'the computer may sleep once the agent ends' (Until 30 { !(Awake) })
   [Probe]::Shot($h, "$Out/5-ended.png")
@@ -95,6 +100,8 @@ try {
   Expect 'a click on the icon brings it back' ($hidden -and (Until 10 { (Window) -eq $h }))
   Start-Sleep 2; $result.keyboardFromIcon = [Probe]::Keyboard()
   [void][Probe]::Front($h); [Probe]::Click($h, 0.7, 0.5); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('^c'); Start-Sleep 3
+  Expect 'Ctrl+C stops a program' (!(Get-Process ping -ErrorAction SilentlyContinue))
+  Get-Process ping -ErrorAction SilentlyContinue | Stop-Process; Start-Sleep 1
   [void]$app.CloseMainWindow()
   Expect 'closing ends it when nothing runs' ($app.WaitForExit(10000))
 }

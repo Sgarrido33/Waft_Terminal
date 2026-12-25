@@ -104,6 +104,14 @@ public static class Probe
         var name = new System.Text.StringBuilder(200); GetClassName(info.Focus, name, 200);
         return "process " + pid + ", " + (info.Focus == IntPtr.Zero ? "nothing" : name.ToString()) + ((info.Flags & 4) != 0 ? ", in a menu" : "");
     }
+    [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr p, int kind, IntPtr[] info, int size, IntPtr read);
+    // Whether this program, and so what it starts, was told to ignore Ctrl+C.
+    public static bool IgnoresCtrlC()
+    {
+        var info = new IntPtr[6]; // The second is the PEB, which leads to the start parameters.
+        if (NtQueryInformationProcess(Process.GetCurrentProcess().Handle, 0, info, 6 * IntPtr.Size, IntPtr.Zero) != 0) return false;
+        return (Marshal.ReadInt32(Marshal.ReadIntPtr(info[1], 0x20), 0x18) & 1) != 0;
+    }
     // The icon by the clock, which may be folded away, and a click on it.
     static IntPtr TrayWindow(uint pid)
     {
