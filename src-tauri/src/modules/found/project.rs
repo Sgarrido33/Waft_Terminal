@@ -618,17 +618,20 @@ mod chat_tests {
     #[test]
     fn a_scratch_chat_is_known_by_its_folder() {
         let project = Project::new(Path::new("/")).unwrap();
+        // A path is absolute in a different way on each system.
+        let gone = std::env::temp_dir().join("gone");
+        let gone = gone.to_str().unwrap();
         let id = "11111111-2222-4333-a444-555555555555";
         for (cwd, scratch) in [
             ("/gone/scratch-2026-01-02-3f9a1c", true),
             ("/gone/scratch-2026-01-02-3f9a1c/notes", true),
             ("/gone/app", false),
         ] {
-            let mut row = project.candidate("claude", id, "/gone").unwrap();
+            let mut row = project.candidate("claude", id, gone).unwrap();
             row.cwd = cwd.into();
             assert_eq!(row.scratch(), scratch, "{cwd}");
         }
-        let mut row = project.candidate("claude", id, "/gone").unwrap();
+        let mut row = project.candidate("claude", id, gone).unwrap();
         row.cwd = r"C:\Users\a\scratch-workspaces\scratch-2026-01-02-3f9a1c".into();
         assert!(row.scratch());
     }
