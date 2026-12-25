@@ -509,6 +509,12 @@ pub fn run() {
             let _: () = objc2::msg_send![&defaults, setBool: false, forKey: ns_string!("ApplePressAndHoldEnabled")];
         }
     }
+    // A program that starts the app can leave it ignoring Ctrl+C, and every shell
+    // would inherit that: no command could be stopped from the keyboard.
+    #[cfg(windows)]
+    unsafe {
+        windows_sys::Win32::System::Console::SetConsoleCtrlHandler(None, 0);
+    }
     modules::runtime::install();
     let cli_dir = launch.dir.clone();
     workspace::init_launch_cwd(cli_dir.as_deref());
