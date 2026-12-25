@@ -2,7 +2,7 @@ mod index;
 mod parse;
 
 use index::HistoryIndex;
-use parse::{demetafy, parse_bash, parse_fish, parse_zsh};
+use parse::{dated, demetafy, parse_bash, parse_fish, parse_powershell, parse_zsh};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -28,27 +28,49 @@ fn now() -> i64 {
         .unwrap_or(0)
 }
 
-fn read_histories() -> Vec<(String, i64)> {
-    let mut all = Vec::new();
-    let home = dirs::home_dir();
+type Parser = fn(&[u8]) -> Vec<(String, i64)>;
 
-    if let Some(path) = zsh_histfile(home.as_ref()) {
-        if let Ok(bytes) = std::fs::read(&path) {
-            let content = String::from_utf8_lossy(&demetafy(&bytes)).into_owned();
-            all.extend(parse_zsh(&content));
-        }
-    }
-    if let Some(home) = home.as_ref() {
-        if let Ok(content) = std::fs::read_to_string(home.join(".bash_history")) {
-            all.extend(parse_bash(&content));
-        }
-    }
-    if let Some(path) = fish_histfile(home.as_ref()) {
-        if let Ok(content) = std::fs::read_to_string(&path) {
-            all.extend(parse_fish(&content));
-        }
+fn text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+fn read_histories() -> Vec<(String, i64)> {
+    let home = dirs::home_dir();
+    let sources: [(Option<PathBuf>, Parser); 4] = [
+        (zsh_histfile(home.as_ref()), |b| {
+            parse_zsh(&text(&demetafy(b)))
+        }),
+        (home.as_ref().map(|h| h.join(".bash_history")), |b| {
+            parse_bash(&text(b))
+        }),
+        (fish_histfile(home.as_ref()), |b| parse_fish(&text(b))),
+        (powershell_histfile(), |b| parse_powershell(&text(b))),
+    ];
+    let mut all = Vec::new();
+    for (path, parse) in sources {
+        let Some(path) = path else { continue };
+        let Ok(bytes) = std::fs::read(&path) else {
+            continue;
+        };
+        let saved = std::fs::metadata(&path)
+            .and_then(|file| file.modified())
+            .ok()
+            .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+            .map_or(0, |time| time.as_secs() as i64);
+        all.extend(dated(parse(&bytes), saved));
     }
     all
+}
+
+/// Where PSReadLine keeps the history that Windows PowerShell and PowerShell 7
+/// share.
+fn powershell_histfile() -> Option<PathBuf> {
+    let base = if cfg!(windows) {
+        dirs::data_dir()?.join("Microsoft/Windows/PowerShell")
+    } else {
+        dirs::data_dir()?.join("powershell")
+    };
+    Some(base.join("PSReadLine/ConsoleHost_history.txt"))
 }
 
 fn zsh_histfile(home: Option<&PathBuf>) -> Option<PathBuf> {
@@ -85,7 +107,7 @@ fn scan_path() -> Vec<String> {
                 }
                 if is_executable(&entry) {
                     if let Some(name) = entry.file_name().to_str() {
-                        set.insert(name.to_string());
+                        set.insert(command_name(name).to_string());
                     }
                 }
             }
@@ -94,6 +116,14 @@ fn scan_path() -> Vec<String> {
     let mut v: Vec<String> = set.into_iter().collect();
     v.sort();
     v
+}
+
+/// Windows runs `git.exe` as `git`, and that is what people type.
+fn command_name(file: &str) -> &str {
+    match file.rsplit_once('.') {
+        Some((name, extension)) if cfg!(windows) && !extension.eq_ignore_ascii_case("ps1") => name,
+        _ => file,
+    }
 }
 
 #[cfg(unix)]

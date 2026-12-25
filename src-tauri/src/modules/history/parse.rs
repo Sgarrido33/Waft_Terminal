@@ -91,6 +91,40 @@ pub fn parse_bash(content: &str) -> Vec<(String, i64)> {
     out
 }
 
+/// PSReadLine writes one command per line and ends each line of a longer one
+/// with a backtick.
+pub fn parse_powershell(content: &str) -> Vec<(String, i64)> {
+    let mut out = Vec::new();
+    let mut command = String::new();
+    for line in content.trim_start_matches('\u{feff}').lines() {
+        match line.strip_suffix('`') {
+            Some(line) => {
+                command.push_str(line);
+                command.push('\n');
+            }
+            None => {
+                command.push_str(line);
+                push_cmd(&mut out, &command, 0);
+                command.clear();
+            }
+        }
+    }
+    push_cmd(&mut out, &command, 0);
+    out
+}
+
+/// Commands of a file without times keep their order: the last one ran when the
+/// file was saved, and each earlier one a second before.
+pub fn dated(mut commands: Vec<(String, i64)>, saved: i64) -> Vec<(String, i64)> {
+    let last = commands.len() as i64 - 1;
+    for (i, (_, time)) in commands.iter_mut().enumerate() {
+        if *time == 0 {
+            *time = saved - (last - i as i64);
+        }
+    }
+    commands
+}
+
 fn unescape_fish(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut chars = s.chars();
@@ -163,6 +197,29 @@ mod tests {
         let c = "#1700000000\ngit push\nls\n";
         let got = parse_bash(c);
         assert_eq!(got, vec![("git push".into(), 1700000000), ("ls".into(), 0)]);
+    }
+
+    #[test]
+    fn powershell_joins_the_lines_of_one_command() {
+        let c = "\u{feff}git status\r\nforeach ($i in 1..2) {`\r\n  $i`\r\n}\r\n\r\nls\r\n";
+        assert_eq!(
+            parse_powershell(c),
+            vec![
+                ("git status".into(), 0),
+                ("foreach ($i in 1..2) {\n  $i\n}".into(), 0),
+                ("ls".into(), 0),
+            ]
+        );
+    }
+
+    #[test]
+    fn commands_without_times_keep_their_order() {
+        let commands = vec![("a".into(), 0), ("b".into(), 7), ("c".into(), 0)];
+        assert_eq!(
+            dated(commands, 100),
+            vec![("a".into(), 98), ("b".into(), 7), ("c".into(), 100)]
+        );
+        assert!(dated(Vec::new(), 100).is_empty());
     }
 
     #[test]
