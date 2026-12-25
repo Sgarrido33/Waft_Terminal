@@ -7,7 +7,7 @@ import {
 import { errorText } from "@/core/errorText";
 import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
-import { EntryRow } from "@/ui/EntryRow";
+import { EntryRow, Removed } from "@/ui/EntryRow";
 import { Input } from "@/ui/input";
 import {
   createMemo,
@@ -31,6 +31,7 @@ export default function ServersDialog(props: {
   const [query, setQuery] = createSignal("");
   const [draft, setDraft] = createSignal<Draft>();
   const [error, setError] = createSignal("");
+  const [removed, setRemoved] = createSignal<{ item: SshServer; at: number }>();
   let search: HTMLInputElement | undefined;
   onSettled(() => {
     let active = true;
@@ -65,6 +66,26 @@ export default function ServersDialog(props: {
       return false;
     }
   };
+  const remove = async (item: SshServer) => {
+    const at = props.servers.findIndex(({ id }) => id === item.id);
+    if (await store(props.servers.filter(({ id }) => id !== item.id)))
+      setRemoved({ item, at });
+  };
+  const restore = async ({ item, at }: { item: SshServer; at: number }) => {
+    if (
+      await store([
+        ...props.servers.slice(0, at),
+        item,
+        ...props.servers.slice(at),
+      ])
+    )
+      setRemoved(undefined);
+  };
+  const edit = (next: Draft) => {
+    setError("");
+    setRemoved(undefined);
+    setDraft(next);
+  };
   async function save(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
     const current = draft();
@@ -72,7 +93,8 @@ export default function ServersDialog(props: {
     const form = new FormData(event.currentTarget);
     const field = (name: string) => String(form.get(name) ?? "").trim();
     const typed = readAddress(field("host"));
-    const port = field("port") || typed.port;
+    // The address is the last thing written when both say it.
+    const port = typed.port || field("port");
     if (port && !(/^\d+$/.test(port) && +port >= 1 && +port <= 65535)) {
       setError("The port must be a number from 1 to 65535.");
       return;
@@ -81,7 +103,7 @@ export default function ServersDialog(props: {
       id: current.id,
       name: field("name") || typed.host,
       host: typed.host,
-      user: field("user") || typed.user || "",
+      user: typed.user || field("user"),
       port: port ? Number(port) : null,
     };
     const rest = props.servers.some(({ id }) => id === server.id)
@@ -127,22 +149,17 @@ export default function ServersDialog(props: {
                     onSelect={() => connect(target)}
                     onEdit={
                       target.own &&
-                      (() => {
-                        setError("");
-                        setDraft({
+                      (() =>
+                        edit({
                           id: target.own?.id ?? "",
                           server: target.own,
-                        });
-                      })
+                        }))
                     }
                     onDelete={
                       target.own &&
-                      (() =>
-                        void store(
-                          props.servers.filter(
-                            ({ id }) => id !== target.own?.id,
-                          ),
-                        ))
+                      (() => {
+                        if (target.own) void remove(target.own);
+                      })
                     }
                   />
                 )}
@@ -155,16 +172,21 @@ export default function ServersDialog(props: {
                   : "Add a server here. The ones in your ssh config file show up by themselves."}
               </p>
             </Show>
+            <Show when={removed()}>
+              {(last) => (
+                <Removed
+                  name={last().item.name}
+                  onUndo={() => void restore(last())}
+                />
+              )}
+            </Show>
             <p role="alert" class="text-xs text-destructive empty:hidden">
               {error()}
             </p>
             <div class="flex justify-end">
               <Button
                 variant={all().length ? "outline" : "default"}
-                onClick={() => {
-                  setError("");
-                  setDraft({ id: crypto.randomUUID() });
-                }}
+                onClick={() => edit({ id: crypto.randomUUID() })}
               >
                 Add server
               </Button>

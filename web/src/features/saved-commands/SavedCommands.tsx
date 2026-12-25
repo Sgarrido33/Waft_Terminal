@@ -2,10 +2,11 @@ import { commands, type SavedCommand } from "@/core/commands";
 import { errorText } from "@/core/errorText";
 import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
-import { EntryRow } from "@/ui/EntryRow";
+import { EntryRow, Removed } from "@/ui/EntryRow";
 import { Input } from "@/ui/input";
 import { Textarea } from "@/ui/textarea";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
+import { usualName } from "./parts";
 
 type Draft = { id: string; saved?: SavedCommand };
 
@@ -19,6 +20,10 @@ export default function SavedCommands(props: {
   const nameId = createUniqueId();
   const [draft, setDraft] = createSignal<Draft>();
   const [error, setError] = createSignal("");
+  const [removed, setRemoved] = createSignal<{
+    item: SavedCommand;
+    at: number;
+  }>();
   const store = async (savedCommands: SavedCommand[]) => {
     setError("");
     try {
@@ -29,8 +34,20 @@ export default function SavedCommands(props: {
       return false;
     }
   };
+  const remove = async (item: SavedCommand) => {
+    const at = props.saved.findIndex(({ id }) => id === item.id);
+    if (await store(props.saved.filter(({ id }) => id !== item.id)))
+      setRemoved({ item, at });
+  };
+  const restore = async ({ item, at }: { item: SavedCommand; at: number }) => {
+    if (
+      await store([...props.saved.slice(0, at), item, ...props.saved.slice(at)])
+    )
+      setRemoved(undefined);
+  };
   const show = (next?: Draft) => {
     setError("");
+    setRemoved(undefined);
     setDraft(next);
   };
   async function save(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
@@ -41,9 +58,7 @@ export default function SavedCommands(props: {
     const command = String(form.get("command") ?? "").trim();
     const item: SavedCommand = {
       id: current.id,
-      name:
-        String(form.get("name") ?? "").trim() ||
-        [...command.split("\n")[0]].slice(0, 80).join(""),
+      name: String(form.get("name") ?? "").trim() || usualName(command),
       command,
     };
     const next = props.saved.some(({ id }) => id === item.id)
@@ -76,15 +91,19 @@ export default function SavedCommands(props: {
                       detail={item.command}
                       onSelect={() => props.onUse(item)}
                       onEdit={() => show({ id: item.id, saved: item })}
-                      onDelete={() =>
-                        void store(
-                          props.saved.filter(({ id }) => id !== item.id),
-                        )
-                      }
+                      onDelete={() => void remove(item)}
                     />
                   )}
                 </For>
               </ul>
+            </Show>
+            <Show when={removed()}>
+              {(last) => (
+                <Removed
+                  name={last().item.name}
+                  onUndo={() => void restore(last())}
+                />
+              )}
             </Show>
             <p role="alert" class="text-xs text-destructive empty:hidden">
               {error()}

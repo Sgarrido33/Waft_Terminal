@@ -15,6 +15,10 @@ export function commandParts(command: string): Part[] {
   return [...parts.values()];
 }
 
+/** The name of a command that got none. */
+export const usualName = (command: string) =>
+  [...command.split("\n")[0]].slice(0, 80).join("");
+
 export function fillCommand(
   command: string,
   values: Readonly<Record<string, string>>,

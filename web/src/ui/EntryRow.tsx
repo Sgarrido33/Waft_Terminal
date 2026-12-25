@@ -3,6 +3,26 @@ import { Icon } from "@/ui/Icon";
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Show } from "solid-js";
 
+/** Says what was taken out of the list, with a way to bring it back. */
+export function Removed(props: { name: string; onUndo(): void }) {
+  return (
+    <p
+      role="status"
+      class="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"
+    >
+      <span class="truncate">Deleted {props.name}</span>
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        onClick={() => props.onUndo()}
+      >
+        Undo
+      </Button>
+    </p>
+  );
+}
+
 /** One entry of a list the person keeps: use it, change it or take it out. */
 export function EntryRow(props: {
   name: string;

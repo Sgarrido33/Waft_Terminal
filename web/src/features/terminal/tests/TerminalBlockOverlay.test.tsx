@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => {
     error: vi.fn(),
     success: vi.fn(),
     submit: vi.fn(),
+    keep: vi.fn(),
     state: {
       subscribeViewport: () => () => {},
       subscribeMode: () => () => {},
@@ -65,6 +66,9 @@ vi.mock("@tauri-apps/plugin-clipboard-manager", () => ({
   readText: mocks.read,
 }));
 vi.mock("@/core/state", () => ({ useTopic: () => ({}) }));
+vi.mock("@/features/saved-commands/keepCommand", () => ({
+  keepCommand: mocks.keep,
+}));
 vi.mock("@/ui/toast", () => ({
   toast: { success: mocks.success, error: mocks.error },
 }));
@@ -129,6 +133,9 @@ it("copies command and native output, restores prompt focus", async () => {
   flush();
   expect(screen.queryByRole("menu")).toBeNull();
   expect(mocks.state.focus).toHaveBeenCalledTimes(2);
+
+  await chooseAction("Save command");
+  expect(mocks.keep).toHaveBeenCalledWith([], "ls");
 
   await chooseAction("Run again");
   expect(mocks.submit).toHaveBeenCalledWith(7, "ls");

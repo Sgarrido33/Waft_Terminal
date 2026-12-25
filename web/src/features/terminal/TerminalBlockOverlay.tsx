@@ -2,11 +2,15 @@ import { MenuItem } from "@/ui/menu-items";
 import { DropdownMenu } from "@/ui/menu-popup";
 import { Icon } from "@/ui/Icon";
 import { toast } from "@/ui/toast";
+import type { SavedCommand } from "@/core/commands";
+import { useTopic } from "@/core/state";
+import { keepCommand } from "@/features/saved-commands/keepCommand";
 import { homeRelativePath } from "@/core/homeRelativePath";
 import "@/features/terminal/block/block.css";
 import {
   ArrowDown01Icon,
   ArrowUp01Icon,
+  Bookmark02Icon,
   Cancel01Icon,
   Clock01Icon,
   CommandLineIcon,
@@ -127,6 +131,9 @@ export default function TerminalBlockOverlay(props: {
   const [prompt, setPrompt] = createSignal(false);
   const [searchId, setSearchId] = createSignal<string>();
   const [home, setHome] = createSignal<string | null>(null);
+  const settings = useTopic("settings") as {
+    value?: { savedCommands?: readonly SavedCommand[] };
+  };
   let last = EMPTY;
 
   onSettled(() => {
@@ -178,6 +185,8 @@ export default function TerminalBlockOverlay(props: {
     prompt,
     state,
     onRunAgain: (command: string) => submitToGhosttySession(leafId, command),
+    onSave: (command: string) =>
+      void keepCommand(settings.value?.savedCommands ?? [], command),
     onSearch: (id: string) => {
       clear();
       setSearchId(id);
@@ -257,6 +266,7 @@ function Toolbar(props: {
   prompt: Accessor<boolean>;
   state: GhosttyBlockSession;
   onRunAgain: (command: string) => void;
+  onSave: (command: string) => void;
   onSearch: (id: string) => void;
   onRestoreFocus: () => void;
 }) {
@@ -334,6 +344,12 @@ function Toolbar(props: {
               label="Copy command"
               disabled={!props.block().command}
               onClick={() => copy(props.block().command, "Command copied")}
+            />
+            <BlockAction
+              icon={Bookmark02Icon}
+              label="Save command"
+              disabled={!props.block().command}
+              onClick={() => props.onSave(props.block().command)}
             />
             <BlockAction
               icon={ComputerTerminal02Icon}

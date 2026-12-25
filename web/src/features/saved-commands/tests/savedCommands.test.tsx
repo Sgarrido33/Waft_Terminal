@@ -1,11 +1,18 @@
 import { commands, type SavedCommand } from "@/core/commands";
 import FillCommand from "@/features/saved-commands/FillCommand";
+import { keepCommand } from "@/features/saved-commands/keepCommand";
 import { commandParts, fillCommand } from "@/features/saved-commands/parts";
 import SavedCommands from "@/features/saved-commands/SavedCommands";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 
+const said = vi.hoisted(() => ({
+  message: vi.fn(),
+  success: vi.fn(),
+  error: vi.fn(),
+}));
+vi.mock("@/ui/toast", () => ({ toast: said }));
 vi.mock("@/core/commands", () => ({ commands: { settingsUpdate: vi.fn() } }));
 
 afterEach(() => {
@@ -89,5 +96,41 @@ it("keeps, uses and deletes commands", async () => {
   expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
     { savedCommands: [] },
     null,
+  );
+  // The list comes from the settings, which this test does not change.
+  (await screen.findByRole("button", { name: "Undo" })).click();
+  expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
+    { savedCommands: [saved, saved] },
+    null,
+  );
+  await vi.waitFor(() =>
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull(),
+  );
+});
+
+it("keeps a command that ran once, and says when it cannot", async () => {
+  const update = vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
+  await keepCommand([], " pnpm test\n--run ");
+  const item = {
+    id: expect.any(String),
+    name: "pnpm test",
+    command: "pnpm test\n--run",
+  };
+  expect(update).toHaveBeenCalledExactlyOnceWith(
+    { savedCommands: [item] },
+    null,
+  );
+  expect(said.success).toHaveBeenCalledOnce();
+  await keepCommand(
+    [{ id: "a", name: "Tests", command: "pnpm test" }],
+    "pnpm test",
+  );
+  expect(update).toHaveBeenCalledOnce();
+  expect(said.message).toHaveBeenCalledOnce();
+  update.mockRejectedValueOnce("Disk full");
+  await keepCommand([], "ls");
+  expect(said.error).toHaveBeenCalledWith(
+    "Could not save this command",
+    expect.objectContaining({ description: "Disk full" }),
   );
 });

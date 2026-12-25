@@ -109,6 +109,21 @@ it("adds, changes and deletes a server, and says why one is refused", async () =
     { sshServers: [{ ...own, name: "Shop" }] },
     null,
   );
+  (await screen.findByRole("button", { name: "Undo" })).click();
+  expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
+    { sshServers: [own, own] },
+    null,
+  );
+
+  // A pasted address says more than the fields left from before.
+  screen.getByLabelText("Edit Web").click();
+  flush();
+  type("Address", "admin@10.0.0.6:22");
+  screen.getByRole("button", { name: "Save" }).click();
+  expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
+    { sshServers: [{ ...own, host: "10.0.0.6", user: "admin", port: 22 }] },
+    null,
+  );
 });
 
 it("uses the ssh of Windows from WSL and understands pasted addresses", () => {
