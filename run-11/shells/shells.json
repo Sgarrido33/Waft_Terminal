@@ -1,0 +1,17 @@
+{
+  "the three shells are here": true,
+  "pwsh: the shell answers": true,
+  "pwsh: enters a folder with brackets in its name": true,
+  "pwsh: what was typed before does not run": true,
+  "F5 and Ctrl+R do not end the terminals": true,
+  "Escape closes a dialog after a capital letter": true,
+  "powershell: the shell answers": true,
+  "powershell: enters a folder with brackets in its name": true,
+  "powershell: what was typed before does not run": true,
+  "bash: the shell answers": true,
+  "bash: enters a folder with brackets in its name": true,
+  "bash: what was typed before does not run": true,
+  "pwsh.exe: the profile reports each command": true,
+  "powershell.exe: the profile reports each command": true,
+  "failed": []
+}
