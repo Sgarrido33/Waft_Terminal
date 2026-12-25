@@ -229,6 +229,28 @@ it("keeps what was typed through Escape and a press beside the form", async () =
   expect(onDismiss).toHaveBeenCalledOnce();
 });
 
+it("says what is missing and goes to the field to correct", async () => {
+  showLive("A");
+  press(await screen.findByRole("button", { name: "Add server" }));
+  type("Name", "Shop");
+  const save = () => press(screen.getByRole("button", { name: "Save" }));
+  save();
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Type the address of the server.",
+  );
+  expect(document.activeElement).toBe(screen.getByLabelText("Address"));
+  type("Address", "example.com");
+  type("Port", "0");
+  save();
+  expect(screen.getByRole("alert").textContent).toContain("65535");
+  expect(document.activeElement).toBe(screen.getByLabelText("Port"));
+  type("Address", "example.com:0");
+  save();
+  expect(document.activeElement).toBe(screen.getByLabelText("Address"));
+  expect(value("Name")).toBe("Shop");
+  expect(commands.settingsUpdate).not.toHaveBeenCalled();
+});
+
 it("uses the ssh of Windows from WSL and understands pasted addresses", () => {
   expect(sshCommand({ host: "web" }, { kind: "wsl", distro: "Ubuntu" })).toBe(
     "ssh.exe web",

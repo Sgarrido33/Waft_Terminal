@@ -98,6 +98,12 @@ export default function ServersDialog(props: {
     setError("");
     setDraft(undefined);
   };
+  /** Says why, and goes to the field to correct. */
+  const refuse = (name: string, reason: string) => {
+    setError(reason);
+    const field = formElement?.elements.namedItem(name);
+    if (field instanceof HTMLElement) field.focus();
+  };
   async function save(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
     const current = draft();
@@ -105,12 +111,14 @@ export default function ServersDialog(props: {
     const form = new FormData(event.currentTarget);
     const field = (name: string) => String(form.get(name) ?? "").trim();
     const typed = readAddress(field("host"));
+    if (!typed.host) return refuse("host", "Type the address of the server.");
     // The address is the last thing written when both say it.
     const port = typed.port || field("port");
-    if (port && !(/^\d+$/.test(port) && +port >= 1 && +port <= 65535)) {
-      setError("The port must be a number from 1 to 65535.");
-      return;
-    }
+    if (port && !(/^\d+$/.test(port) && +port >= 1 && +port <= 65535))
+      return refuse(
+        typed.port ? "host" : "port",
+        "The port must be a number from 1 to 65535.",
+      );
     const server: SshServer = {
       id: current.id,
       name: field("name") || typed.host,

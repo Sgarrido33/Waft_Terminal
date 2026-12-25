@@ -192,6 +192,20 @@ it("keeps what was typed through Escape and a press beside the form", async () =
   expect(onDismiss).toHaveBeenCalledOnce();
 });
 
+it("asks for the command when only the name is there", async () => {
+  showLive("A");
+  press(await screen.findByRole("button", { name: "New command" }));
+  write("Name", "Review");
+  press(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Type a command or a prompt.",
+  );
+  expect(document.activeElement).toBe(
+    screen.getByLabelText("Command or prompt"),
+  );
+  expect(commands.settingsUpdate).not.toHaveBeenCalled();
+});
+
 it("keeps a command that ran once, and says when it cannot", async () => {
   const update = vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
   await keepCommand([], " pnpm test\n--run ");

@@ -66,6 +66,11 @@ export default function SavedCommands(props: {
     if (!current) return;
     const form = new FormData(event.currentTarget);
     const command = String(form.get("command") ?? "").trim();
+    if (!command) {
+      setError("Type a command or a prompt.");
+      formElement?.querySelector("textarea")?.focus();
+      return;
+    }
     const item: SavedCommand = {
       id: current.id,
       name: String(form.get("name") ?? "").trim() || usualName(command),
