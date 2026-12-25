@@ -108,11 +108,17 @@ function global:prompt {
     # LASTEXITCODE keeps the code of the last program, however many commands
     # ran since. Only $? tells how this one ended.
     $lec = if ($promptStatus) { 0 } elseif ($native) { $native } else { 1 }
-    if (-not $promptStatus -and $global:Error.Count) {
+    if ($global:Error.Count) {
         $last = $global:Error[0]
-        if (-not [object]::ReferenceEquals($last, $global:__terax_last_error) -and
-            "$last" -and $last -is [System.Management.Automation.ErrorRecord] -and
-            $last.FullyQualifiedErrorId -notlike 'Native*') { $lec = 1 }
+        if (-not [object]::ReferenceEquals($last, $global:__terax_last_error)) {
+            # A line that cannot be read runs nothing, and leaves $? as it was.
+            $unread = $last -is [System.Management.Automation.ParseException]
+            # With $ErrorActionPreference = 'Stop' this is the exception itself.
+            if ($last -is [System.Management.Automation.IContainsErrorRecord]) { $last = $last.ErrorRecord }
+            if ($unread -or (-not $promptStatus -and "$last" -and
+                $last -is [System.Management.Automation.ErrorRecord] -and
+                $last.FullyQualifiedErrorId -notlike 'Native*')) { $lec = 1 }
+        }
     }
     $esc = [char]27
 

@@ -46,6 +46,18 @@ if (-not (prompt).Contains(']133;D;1' + [char]27)) {
     throw 'A failed cmdlet was not reported as such'
 }
 
+# With $ErrorActionPreference = 'Stop' the list of errors holds the exception.
+$Error.Insert(0, [System.Management.Automation.RuntimeException]::new('stopped'))
+Write-Error 'failed' -ErrorAction Ignore
+if (-not (prompt).Contains(']133;D;1' + [char]27)) {
+    throw 'An error that stopped a command was reported with the code of an earlier program'
+}
+# A line that cannot be read runs nothing, and leaves $? as it was.
+$Error.Insert(0, [System.Management.Automation.ParseException]::new('unread'))
+Get-Date | Out-Null
+if (-not (prompt).Contains(']133;D;1' + [char]27)) { throw 'A line that cannot be read was reported as good' }
+$Error.Clear()
+
 # The prompt of the user can tell a failure, as in a normal PowerShell.
 function global:__terax_user_prompt { "status $?" }
 Write-Error 'failed' -ErrorAction SilentlyContinue
