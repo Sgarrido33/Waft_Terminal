@@ -90,3 +90,37 @@ it("closes a blocked connection that succeeds after rejection", async () => {
   open.mock.results[0].value.onsuccess?.();
   expect(db.close).toHaveBeenCalledOnce();
 });
+
+it("brings an image over from before the app was called Waft", async () => {
+  const image = new Blob(["old"]);
+  const put = vi.fn();
+  const close = vi.fn();
+  const answer = (result: unknown, event = "onsuccess") => {
+    const request: Record<string, unknown> = { result };
+    queueMicrotask(() => (request[event] as () => void)());
+    return request;
+  };
+  const database = (stored: Blob | undefined) => ({
+    close,
+    transaction: () => {
+      const tx: Record<string, unknown> = {
+        objectStore: () => ({
+          get: () => answer(stored),
+          put: (...args: unknown[]) => {
+            put(...args);
+            queueMicrotask(() => (tx.oncomplete as () => void)());
+          },
+        }),
+      };
+      return tx;
+    },
+  });
+  const open = vi.fn((name: string) =>
+    answer(database(name === "terax-bg-images" ? image : undefined)),
+  );
+  vi.stubGlobal("indexedDB", { open });
+  const { getBgImage } = await import("../bgImageStore");
+  expect(await getBgImage("a")).toBe(image);
+  expect(put).toHaveBeenCalledWith(image, "a");
+  expect(close).toHaveBeenCalledOnce();
+});

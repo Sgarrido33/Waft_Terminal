@@ -33,3 +33,25 @@ describe("pre-paint background colors", () => {
     expect(ternary?.[2]).toBe(PREPAINT_BG.light);
   });
 });
+
+it.each(["index.html", "settings.html"])(
+  "%s keeps what was stored before the app was called Waft",
+  (page) => {
+    const html = readFileSync(join(dirname(findIndexHtml()), page), "utf8");
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+    localStorage.clear();
+    localStorage.setItem("terax.sidebar.width", "300");
+    localStorage.setItem("terax-ui-theme-shadow", "light");
+    localStorage.setItem("waft-ui-theme-shadow", "dark");
+    localStorage.setItem("other", "1");
+    new Function(script)();
+    expect({ ...localStorage }).toEqual({
+      "waft.sidebar.width": "300",
+      "waft-ui-theme-shadow": "dark",
+      other: "1",
+    });
+    localStorage.clear();
+    document.documentElement.removeAttribute("class");
+    document.documentElement.removeAttribute("style");
+  },
+);

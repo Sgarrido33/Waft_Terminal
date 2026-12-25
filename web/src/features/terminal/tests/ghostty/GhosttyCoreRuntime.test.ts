@@ -666,8 +666,8 @@ describe("GhosttyCoreRuntime", () => {
     );
 
     expect(linkUriAt(model, 0, 0)).toBe(uri);
-    expect(linkUriAt(model, 0, 4)).toBe(uri);
-    expect(linkUriAt(model, 0, 6)).toBeNull();
+    expect(linkUriAt(model, 0, 3)).toBe(uri);
+    expect(linkUriAt(model, 0, 5)).toBeNull();
     expect(linkUriAt(model, -1, 0)).toBeNull();
     model.dispose();
   });

@@ -125,6 +125,17 @@ pub(crate) fn enter(
     let Some(dir) = data_dir(context.config()) else {
         return Some((None, context));
     };
+    // Only the installed app, never a preview or a test with its own folder.
+    if context.config().identifier == RELEASE
+        && context.config().app.app_directories_override.is_none()
+    {
+        if let (Some(roaming), Some(local)) = (dirs::data_dir(), dirs::data_local_dir()) {
+            if let Err(blocked) = crate::adopt::adopt(&roaming, &local, RELEASE) {
+                message(&blocked.text());
+                return None;
+            }
+        }
+    }
     match decide(&dir, Duration::from_secs(3), || forward(&dir, target)) {
         Decision::Owner(lock) => {
             OWNER.store(lock.is_some(), Ordering::Release);

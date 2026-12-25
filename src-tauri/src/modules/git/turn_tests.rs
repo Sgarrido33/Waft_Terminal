@@ -614,6 +614,38 @@ fn worktrees_keep_their_own_marks_and_lose_them_when_removed() {
 }
 
 #[test]
+fn marks_from_before_the_app_was_called_waft_go_on() {
+    let repo = TestRepo::new();
+    let first = begin(&repo);
+    let id = std::fs::read_to_string(repo.root.join(".git/waft-worktree-id")).unwrap();
+    std::fs::rename(
+        repo.root.join(".git/waft-worktree-id"),
+        repo.root.join(".git/terax-worktree-id"),
+    )
+    .unwrap();
+    let (new, old) = (
+        format!("refs/waft/turns/{id}"),
+        format!("refs/terax/turns/{id}"),
+    );
+    repo.git(&["update-ref", &old, &new]);
+    repo.git(&["update-ref", "-d", &new]);
+    let refs = || repo.git(&["for-each-ref", "--format=%(refname)", "refs/"]);
+
+    assert!(turn_marks::read(&opened(&repo))
+        .unwrap()
+        .turn(first)
+        .is_some());
+    turn_marks::drop_orphans(&opened(&repo)).unwrap();
+    assert!(refs().contains(&old), "not written under the new name yet");
+
+    let second = begin(&repo);
+    let book = turn_marks::read(&opened(&repo)).unwrap();
+    assert!(book.turn(first).is_some() && book.turn(second).is_some());
+    turn_marks::drop_orphans(&opened(&repo)).unwrap();
+    assert!(refs().contains(&new) && !refs().contains(&old));
+}
+
+#[test]
 fn a_folder_outside_git_says_so() {
     let (_dir, path) = super::testutil::scratch();
     let registry = crate::modules::workspace::WorkspaceRegistry::default();

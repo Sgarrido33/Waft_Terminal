@@ -264,7 +264,7 @@ export function AppearanceSection() {
             ref={themeInput}
             aria-label="Theme files"
             type="file"
-            accept=".waft-theme,.json,application/json"
+            accept=".waft-theme,.terax-theme,.json,application/json"
             multiple
             hidden
             onChange={(event) => {

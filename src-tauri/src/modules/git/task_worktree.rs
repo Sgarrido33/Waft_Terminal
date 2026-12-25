@@ -101,6 +101,10 @@ pub fn environment(task: &TaskRecord) -> BTreeMap<String, String> {
     for n in 1..=9 {
         env.insert(format!("WAFT_PORT_{n}"), (task.port + n).to_string());
     }
+    // Scripts of a project may still use the names from before Waft.
+    for (name, value) in env.clone() {
+        env.insert(name.replacen("WAFT", "TERAX", 1), value);
+    }
     env
 }
 
@@ -827,9 +831,10 @@ pub fn restore(
         ));
     }
     if let Some(reference) = reference {
-        let prefix = format!("refs/waft/tasks/{id}/archive/");
-        let suffix = reference
-            .strip_prefix(&prefix)
+        // An archive from before the app was called Waft keeps its name.
+        let suffix = ["waft", "terax"]
+            .iter()
+            .find_map(|app| reference.strip_prefix(&format!("refs/{app}/tasks/{id}/archive/")))
             .ok_or_else(|| GitError::InvalidRef(reference.into()))?;
         if suffix.len() != 32 || !suffix.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(GitError::InvalidRef(reference.into()));

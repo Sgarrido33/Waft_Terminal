@@ -38,6 +38,9 @@ const SNAPSHOT_TIMEOUT_SECS: u64 = NETWORK_TIMEOUT_SECS;
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub(super) const WORKTREE_ID_FILE: &str = "waft-worktree-id";
+/// The same file from before the app was called Waft. It still counts, so that a
+/// worktree keeps its marks.
+pub(super) const OLD_WORKTREE_ID_FILE: &str = "terax-worktree-id";
 const LAST_RESTORE_FILE: &str = "waft-last-restore";
 const NO_HOOKS_DIR: &str = "waft-no-hooks";
 
@@ -72,10 +75,14 @@ impl Admin {
 
     /// The id, if this worktree ever made a checkpoint. Reading never writes.
     pub(super) fn existing_worktree_id(&self) -> Option<String> {
-        std::fs::read_to_string(self.dir.join(WORKTREE_ID_FILE))
-            .ok()
-            .map(|t| t.trim().to_string())
-            .filter(|t| is_valid_worktree_id(t))
+        [WORKTREE_ID_FILE, OLD_WORKTREE_ID_FILE]
+            .iter()
+            .find_map(|name| {
+                std::fs::read_to_string(self.dir.join(name))
+                    .ok()
+                    .map(|t| t.trim().to_string())
+                    .filter(|t| is_valid_worktree_id(t))
+            })
     }
 
     /// The id every checkpoint of this worktree is stamped with, created once

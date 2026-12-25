@@ -3,6 +3,19 @@
 use super::*;
 
 pub(super) fn group(spec: &AgentSpec, event: &EventSpec, value: &Value) -> bool {
+    emitted(spec, event, value) || emitted(spec, event, &renamed(value))
+}
+
+/// The same group as this app writes it since it is called Waft. Before that the
+/// text said Warp_Alt, and the names inside came from Terax.
+fn renamed(value: &Value) -> Value {
+    let text = [("Warp_Alt", "Waft"), ("TERAX", "WAFT"), ("terax", "waft")]
+        .iter()
+        .fold(value.to_string(), |text, (old, new)| text.replace(old, new));
+    serde_json::from_str(&text).unwrap_or_default()
+}
+
+fn emitted(spec: &AgentSpec, event: &EventSpec, value: &Value) -> bool {
     for windows in [false, true] {
         let current = hook_group(spec, event, windows);
         if value == &current || value == &setup::reviewed_group(spec, event, windows) {

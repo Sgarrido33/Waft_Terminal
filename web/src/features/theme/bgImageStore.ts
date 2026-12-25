@@ -1,4 +1,6 @@
 const DB_NAME = "waft-bg-images";
+/** The name from before the app was called Waft. */
+const OLD_DB_NAME = "terax-bg-images";
 const STORE = "images";
 const VERSION = 1;
 
@@ -73,14 +75,37 @@ async function putBgImage(id: string, blob: Blob): Promise<void> {
   }
 }
 
-export async function getBgImage(id: string): Promise<Blob | null> {
-  const db = await openDb();
-  return new Promise<Blob | null>((resolve, reject) => {
+function readImage(db: IDBDatabase, id: string): Promise<Blob | null> {
+  return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readonly");
     const req = tx.objectStore(STORE).get(id);
     req.onsuccess = () => resolve((req.result as Blob | undefined) ?? null);
     req.onerror = () => reject(req.error);
   });
+}
+
+function openOldDb(): Promise<IDBDatabase | null> {
+  return new Promise((resolve) => {
+    const req = indexedDB.open(OLD_DB_NAME, VERSION);
+    // It is not there, so do not create it either.
+    req.onupgradeneeded = () => req.transaction?.abort();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => resolve(null);
+  });
+}
+
+export async function getBgImage(id: string): Promise<Blob | null> {
+  const image = await readImage(await openDb(), id);
+  if (image) return image;
+  const old = await openOldDb();
+  if (!old) return null;
+  try {
+    const kept = await readImage(old, id);
+    if (kept) await putBgImage(id, kept);
+    return kept;
+  } finally {
+    old.close();
+  }
 }
 
 export async function deleteBgImage(id: string): Promise<void> {

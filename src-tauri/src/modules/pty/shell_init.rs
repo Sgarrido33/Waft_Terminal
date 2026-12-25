@@ -332,6 +332,9 @@ fn apply_common(
         cmd.env("WAFT_PANE_ID", control.pane_id.to_string());
         if let Some(path) = &control.cli_path {
             cmd.env("WAFT_CLI", path);
+            // Hooks that Warp_Alt set up look for this name. They keep working
+            // until the person reviews the new ones.
+            cmd.env("TERAX_CLI", path);
         }
         if let Some(bin_dir) = &control.cli_bin_dir {
             let paths = std::iter::once(bin_dir.clone()).chain(

@@ -251,8 +251,12 @@ pub fn read(
             "task configuration is not supported in WSL workspaces yet",
         ));
     }
-    let mut config =
-        parse(&read_confined(&repo.local_path, ".waft/project.toml")?.unwrap_or_default())?;
+    let text = match read_confined(&repo.local_path, ".waft/project.toml")? {
+        Some(text) => Some(text),
+        // The name of the folder before the app was called Waft.
+        None => read_confined(&repo.local_path, ".terax/project.toml")?,
+    };
+    let mut config = parse(&text.unwrap_or_default())?;
     if let Some(text) = read_confined(&repo.local_path, ".worktreeinclude")? {
         for (line, entry) in text.lines().enumerate() {
             let entry = entry.trim();
@@ -352,7 +356,10 @@ fn resolved_destination(path: &Path) -> std::io::Result<PathBuf> {
 pub(crate) fn validate_location(path: &Path, repo: &Path, home: &Path) -> Result<()> {
     let target = resolved_destination(path)?;
     let repo = std::fs::canonicalize(repo)?;
-    let default_root = std::fs::canonicalize(home)?.join(".waft/worktrees");
+    let home = std::fs::canonicalize(home)?;
+    let default_root = home.join(".waft/worktrees");
+    // Worktrees from before the app was called Waft stay where Git knows them.
+    let old_root = home.join(".terax/worktrees");
     let siblings = repo
         .parent()
         .ok_or_else(|| GitError::InvalidPath("repository has no parent".into()))?;
@@ -365,7 +372,7 @@ pub(crate) fn validate_location(path: &Path, repo: &Path, home: &Path) -> Result
         })
     };
     let target_key = key(&target);
-    if ![&default_root, siblings].iter().any(|root| {
+    if ![&default_root, &old_root, siblings].iter().any(|root| {
         let root = key(root);
         target_key != root && target_key.starts_with(root)
     }) {

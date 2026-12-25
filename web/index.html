@@ -7,6 +7,16 @@
     <script>
       (function () {
         try {
+          // The names from before the app was called Waft.
+          Object.keys(localStorage).forEach(function (old) {
+            if (old.indexOf("terax") !== 0) return;
+            var name = "waft" + old.slice(5);
+            if (localStorage.getItem(name) === null)
+              localStorage.setItem(name, localStorage.getItem(old));
+            localStorage.removeItem(old);
+          });
+        } catch (e) {}
+        try {
           var t = localStorage.getItem("waft-ui-theme-shadow");
           var resolved =
             t === "light" || t === "dark"

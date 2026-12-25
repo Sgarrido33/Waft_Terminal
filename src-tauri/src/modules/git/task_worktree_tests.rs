@@ -1414,3 +1414,31 @@ fn archive_restores_later_links_and_reports_partial_failure_state() {
         3000
     );
 }
+
+#[test]
+fn tasks_from_before_the_app_was_called_waft_stay_usable() {
+    let repo = TestRepo::new();
+    let (_dir, home) = scratch();
+    // As the old name left them: its own folder, branch prefix and settings.
+    repo.write(
+        ".terax/project.toml",
+        "[worktree]\ndir = '~/.terax/worktrees/{project}/{task}'\nbranch_prefix = 'terax/'\n",
+    );
+    repo.commit_all("project settings");
+    let created = create(&repo, &home, "old").task;
+    assert_eq!(created.branch, "terax/old");
+    assert!(Path::new(&created.path).starts_with(home.join(".terax/worktrees")));
+    std::fs::rename(
+        home.join(".waft/task-worktrees.json"),
+        home.join(".terax/task-worktrees.json"),
+    )
+    .unwrap();
+
+    let kept = Store::open(&home).unwrap();
+    assert_eq!(kept.tasks().len(), 1);
+    assert_eq!(kept.tasks()[0].path, created.path);
+    drop(kept);
+    assert!(home.join(".terax/task-worktrees.json").exists());
+    let env = tasks::environment(&created);
+    assert_eq!(env["TERAX_PORT"], env["WAFT_PORT"]);
+}

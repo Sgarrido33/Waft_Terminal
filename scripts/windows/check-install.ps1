@@ -16,11 +16,16 @@ function Console($app) { $ids = Tree $app.Id; @(Get-Process OpenConsole -ErrorAc
 function Left { @(Get-ChildItem $folder -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object Name) }
 
 $dir = Join-Path $env:APPDATA $Identifier
-Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-@{ welcome = 'seen' } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'waft-settings.json')
+Remove-Item $dir, (Join-Path $env:LOCALAPPDATA $Identifier) -Recurse -Force -ErrorAction SilentlyContinue
+# The settings are those of Warp_Alt, the name before Waft, which the first start copies.
+$old = Join-Path $env:APPDATA 'io.github.sgarrido33.warpalt'; New-Item -ItemType Directory -Force $old | Out-Null
+@{ welcome = 'seen'; showHidden = $true } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM (Join-Path $old 'terax-settings.json')
 try {
   $app = Start-Process $Exe -PassThru
   Expect 'the terminal uses the console of the installer' (Until 40 { Console $app })
+  $kept = Get-Content (Join-Path $dir 'waft-settings.json') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
+  Expect 'the settings of Warp_Alt are there' ($kept.showHidden -eq $true)
+  Expect 'Warp_Alt keeps its own copy' (Test-Path (Join-Path $old 'terax-settings.json'))
 
   $before = (Get-Item "$folder\OpenConsole.exe").CreationTimeUtc
   $again = Start-Process $Setup '/S' -PassThru
@@ -42,6 +47,7 @@ try {
 catch { $failed += "$_"; $_ | Out-String | Write-Host }
 finally {
   Get-Process waft -ErrorAction SilentlyContinue | Stop-Process -Force
+  Remove-Item $old -Recurse -Force -ErrorAction SilentlyContinue
   $result.failed = $failed
   $result | ConvertTo-Json -Depth 5 | Tee-Object "$Out/install.json"
 }

@@ -10,7 +10,8 @@ Changes made to the original work:
   messages, model and API key settings, and the code that talked to AI services.
 - Removed the automatic updater, so this program never replaces itself with a
   Terax release.
-- Changed the name, icon, application identifier, texts and installer.
+- Changed the name (first to Warp_Alt, then to Waft), internal names, icon,
+  application identifier, texts and installer.
 - Replaced the build workflows with one for Windows.
 Later changes are recorded in the Git history of this repository.
 

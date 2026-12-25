@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use super::checkpoint::{
     diff_trees, ensure_supported, is_under, is_valid_worktree_id, run_indexed, snapshot_index,
-    Admin, TempIndex, WORKTREE_ID_FILE,
+    Admin, TempIndex, OLD_WORKTREE_ID_FILE, WORKTREE_ID_FILE,
 };
 use super::errors::{GitError, Result};
 use super::plumbing::{common_dir, os_args, run, run_ok, stdout_text, verify_tree};
@@ -24,6 +24,8 @@ use super::types::DEFAULT_TIMEOUT_SECS;
 use super::utils::ResolvedGitDirectory;
 
 const PREFIX: &str = "refs/waft/turns/";
+/// Where the marks were before the app was called Waft.
+const OLD_PREFIX: &str = "refs/terax/turns/";
 const BOOK_FILE: &str = "marks.json";
 const WRITE_ATTEMPTS: usize = 5;
 
@@ -305,10 +307,17 @@ fn plumb_with_input(
     Ok(stdout_text(&output))
 }
 
-/// The marks of this worktree and the object they were read from.
+/// The marks of this worktree and the object they were read from. Marks under
+/// the old name have no such object, so the next change writes them anew.
 fn read_at(repo: &ResolvedGitDirectory, id: &str) -> Result<(Book, Option<String>)> {
-    let name = format!("{PREFIX}{id}");
-    let found = run(repo, os_args(["rev-parse", "--verify", "--quiet", &name]))?;
+    match read_ref(repo, &format!("{PREFIX}{id}"))? {
+        (_, None) => Ok((read_ref(repo, &format!("{OLD_PREFIX}{id}"))?.0, None)),
+        found => Ok(found),
+    }
+}
+
+fn read_ref(repo: &ResolvedGitDirectory, name: &str) -> Result<(Book, Option<String>)> {
+    let found = run(repo, os_args(["rev-parse", "--verify", "--quiet", name]))?;
     if found.timed_out {
         return Err(GitError::TimedOut("git rev-parse"));
     }
@@ -429,22 +438,25 @@ fn worktree_ids(common: &Path) -> std::io::Result<BTreeSet<String>> {
     }
     let mut ids = BTreeSet::new();
     for place in places {
-        match std::fs::read_to_string(place.join(WORKTREE_ID_FILE)) {
-            Ok(id) => {
-                ids.insert(id.trim().to_string());
+        for name in [WORKTREE_ID_FILE, OLD_WORKTREE_ID_FILE] {
+            match std::fs::read_to_string(place.join(name)) {
+                Ok(id) => {
+                    ids.insert(id.trim().to_string());
+                }
+                Err(e) if missing(&e) => {}
+                Err(e) => return Err(e),
             }
-            Err(e) if missing(&e) => {}
-            Err(e) => return Err(e),
         }
     }
     Ok(ids)
 }
 
-/// Drops the marks of worktrees that no longer exist.
+/// Drops the marks of worktrees that no longer exist, and those under the old
+/// name once they are written under the new one.
 pub fn drop_orphans(repo: &ResolvedGitDirectory) -> Result<()> {
     let output = run_ok(
         repo,
-        os_args(["for-each-ref", "--format=%(refname)", PREFIX]),
+        os_args(["for-each-ref", "--format=%(refname)", PREFIX, OLD_PREFIX]),
         "git for-each-ref failed",
     )?;
     let listing = stdout_text(&output);
@@ -454,8 +466,10 @@ pub fn drop_orphans(repo: &ResolvedGitDirectory) -> Result<()> {
     let alive = worktree_ids(&common_dir(repo)?)?;
     let mut script = String::new();
     for name in listing.lines() {
-        let id = name.strip_prefix(PREFIX).unwrap_or_default();
-        if is_valid_worktree_id(id) && !alive.contains(id) {
+        let old = name.strip_prefix(OLD_PREFIX);
+        let id = old.or(name.strip_prefix(PREFIX)).unwrap_or_default();
+        let written = old.is_some() && listing.lines().any(|n| n == format!("{PREFIX}{id}"));
+        if is_valid_worktree_id(id) && (written || !alive.contains(id)) {
             script.push_str(&format!("delete {name}\n"));
         }
     }

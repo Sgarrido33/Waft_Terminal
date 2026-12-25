@@ -1107,6 +1107,28 @@ mod tests {
     }
 
     #[test]
+    fn hooks_that_warp_alt_set_up_are_replaced_and_not_doubled() {
+        for agent in ["claude", "codex"] {
+            let new = json_settings("{}", "{}", false, agent).unwrap();
+            let old = new
+                .replace("mcp__waft__agent", "mcp__other__agent")
+                .replace("WAFT_CLI", "TERAX_CLI")
+                .replace("mcp__waft__", "mcp__terax__");
+            assert!(old.contains("TERAX_CLI") && !old.contains("WAFT"));
+            let updated = json_settings(&old, "{}", false, agent).unwrap();
+            assert!(!updated.contains("TERAX"), "{updated}");
+            assert_eq!(
+                updated.matches(" hook ").count(),
+                new.matches(" hook ").count()
+            );
+            // Text around ours makes it the person's own, whatever it is called.
+            let theirs = old.replace("$TERAX_CLI", "$TERAX_CLI2");
+            let kept = json_settings(&theirs, "{}", false, agent).unwrap();
+            assert!(kept.contains("TERAX_CLI2"));
+        }
+    }
+
+    #[test]
     fn older_owner_hooks_are_reviewed_together_and_restored_after_foreign_edits() {
         let home = tempfile::tempdir().unwrap();
         let dir = home.path();

@@ -1,3 +1,4 @@
+mod adopt;
 mod instance;
 pub mod modules;
 

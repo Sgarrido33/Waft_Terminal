@@ -81,6 +81,13 @@ impl Store {
         lock.lock()
             .map_err(|e| GitError::command("task store lock", e.to_string()))?;
         let path = dir.join("task-worktrees.json");
+        // The tasks from before the app was called Waft.
+        let old = home.join(".terax/task-worktrees.json");
+        if !path.exists() && old.is_file() {
+            let copy = tempfile::NamedTempFile::new_in(&dir)?;
+            std::fs::copy(old, copy.path())?;
+            copy.persist(&path).map_err(|e| e.error)?;
+        }
         let state = match File::open(&path) {
             Ok(file) => {
                 let mut bytes = Vec::new();

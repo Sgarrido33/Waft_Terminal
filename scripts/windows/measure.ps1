@@ -36,7 +36,7 @@ else {
     $dir = Join-Path $env:APPDATA $Identifier
     # The tabs of the measurement before this one must not come back.
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
-    '{"welcome":"seen","confirmCloseRunningTerminal":false,"keepRunning":false}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir 'waft-settings.json')
+    '{"welcome":"seen","confirmCloseRunningTerminal":false,"keepRunning":false}' | Set-Content -Encoding utf8NoBOM (Join-Path $dir $(if ($Name -like 'terax*') { 'terax-settings.json' } else { 'waft-settings.json' }))
   }
   $firstMs = @(); $paintedMs = @(); $readyMs = @()
   for ($i = 0; $i -le $Starts; $i++) {
