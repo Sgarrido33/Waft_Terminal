@@ -4,7 +4,7 @@ import { keepCommand } from "@/features/saved-commands/keepCommand";
 import { commandParts, fillCommand } from "@/features/saved-commands/parts";
 import SavedCommands from "@/features/saved-commands/SavedCommands";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 
 const said = vi.hoisted(() => ({
@@ -19,6 +19,29 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
+
+/** Its list changes with the settings, as in the app. */
+const showLive = (...names: string[]) => {
+  const [saved, setSaved] = createSignal<readonly SavedCommand[]>(
+    names.map((name) => ({ id: name, name, command: `echo ${name}` })),
+  );
+  vi.mocked(commands.settingsUpdate).mockImplementation(async (patch) => {
+    setSaved(patch.savedCommands ?? []);
+    return 1;
+  });
+  const onUse = vi.fn();
+  const onDismiss = vi.fn();
+  render(() => (
+    <SavedCommands saved={saved()} onUse={onUse} onDismiss={onDismiss} />
+  ));
+  return { onUse, onDismiss, names: () => saved().map(({ name }) => name) };
+};
+/** With the keyboard, so the button has the focus. */
+const press = (button: HTMLElement) => {
+  button.focus();
+  button.click();
+  flush();
+};
 
 // biome-ignore-start lint/suspicious/noTemplateCurlyInString: $ before a part is what is tested
 it("finds every part once and leaves other braces alone", () => {
@@ -100,12 +123,28 @@ it("keeps, uses and deletes commands", async () => {
   // The list comes from the settings, which this test does not change.
   (await screen.findByRole("button", { name: "Undo" })).click();
   expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
-    { savedCommands: [saved, saved] },
+    { savedCommands: [saved] },
     null,
   );
   await vi.waitFor(() =>
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull(),
   );
+});
+
+it("brings back every deleted command, the last one first", async () => {
+  const { names } = showLive("A", "B", "C");
+  press(await screen.findByLabelText("Delete A"));
+  await vi.waitFor(() => expect(names()).toEqual(["B", "C"]));
+  press(await screen.findByLabelText("Delete B"));
+  await vi.waitFor(() => expect(names()).toEqual(["C"]));
+  // A form in between does not take the chance away.
+  press(screen.getByRole("button", { name: "New command" }));
+  press(screen.getByRole("button", { name: "Back" }));
+  press(await screen.findByRole("button", { name: "Undo" }));
+  await vi.waitFor(() => expect(names()).toEqual(["B", "C"]));
+  press(await screen.findByRole("button", { name: "Undo" }));
+  await vi.waitFor(() => expect(names()).toEqual(["A", "B", "C"]));
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
 });
 
 it("keeps a command that ran once, and says when it cannot", async () => {

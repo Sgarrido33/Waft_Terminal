@@ -7,7 +7,7 @@ import {
 import { errorText } from "@/core/errorText";
 import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
-import { EntryRow, Removed } from "@/ui/EntryRow";
+import { createRemovals, EntryRow, Removed } from "@/ui/EntryRow";
 import { Input } from "@/ui/input";
 import {
   createMemo,
@@ -31,7 +31,6 @@ export default function ServersDialog(props: {
   const [query, setQuery] = createSignal("");
   const [draft, setDraft] = createSignal<Draft>();
   const [error, setError] = createSignal("");
-  const [removed, setRemoved] = createSignal<{ item: SshServer; at: number }>();
   let search: HTMLInputElement | undefined;
   onSettled(() => {
     let active = true;
@@ -66,24 +65,9 @@ export default function ServersDialog(props: {
       return false;
     }
   };
-  const remove = async (item: SshServer) => {
-    const at = props.servers.findIndex(({ id }) => id === item.id);
-    if (await store(props.servers.filter(({ id }) => id !== item.id)))
-      setRemoved({ item, at });
-  };
-  const restore = async ({ item, at }: { item: SshServer; at: number }) => {
-    if (
-      await store([
-        ...props.servers.slice(0, at),
-        item,
-        ...props.servers.slice(at),
-      ])
-    )
-      setRemoved(undefined);
-  };
+  const removals = createRemovals(() => props.servers, store);
   const edit = (next: Draft) => {
     setError("");
-    setRemoved(undefined);
     setDraft(next);
   };
   async function save(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
@@ -158,7 +142,7 @@ export default function ServersDialog(props: {
                     onDelete={
                       target.own &&
                       (() => {
-                        if (target.own) void remove(target.own);
+                        if (target.own) void removals.remove(target.own);
                       })
                     }
                   />
@@ -172,11 +156,11 @@ export default function ServersDialog(props: {
                   : "Add a server here. The ones in your ssh config file show up by themselves."}
               </p>
             </Show>
-            <Show when={removed()}>
+            <Show when={removals.last()}>
               {(last) => (
                 <Removed
                   name={last().item.name}
-                  onUndo={() => void restore(last())}
+                  onUndo={() => void removals.restore(last())}
                 />
               )}
             </Show>

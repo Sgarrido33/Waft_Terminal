@@ -2,7 +2,7 @@ import ServersDialog from "@/features/servers/ServersDialog";
 import { readAddress, sshCommand } from "@/features/servers/sshCommand";
 import { commands, type SshServer } from "@/core/commands";
 import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 
 vi.mock("@/core/commands", () => ({
@@ -34,6 +34,38 @@ const show = (servers: readonly SshServer[]) => {
   ));
   flush();
   return onConnect;
+};
+/** Its list changes with the settings, as in the app. */
+const showLive = (...names: string[]) => {
+  const [servers, setServers] = createSignal<readonly SshServer[]>(
+    names.map((name) => ({ ...own, id: name, name })),
+  );
+  vi.mocked(commands.sshHosts).mockResolvedValue([]);
+  vi.mocked(commands.settingsUpdate).mockImplementation(async (patch) => {
+    setServers(patch.sshServers ?? []);
+    return 1;
+  });
+  const onConnect = vi.fn();
+  const onDismiss = vi.fn();
+  render(() => (
+    <ServersDialog
+      servers={servers()}
+      env={{ kind: "local" }}
+      onConnect={onConnect}
+      onDismiss={onDismiss}
+    />
+  ));
+  return {
+    onConnect,
+    onDismiss,
+    names: () => servers().map(({ name }) => name),
+  };
+};
+/** With the keyboard, so the button has the focus. */
+const press = (button: HTMLElement) => {
+  button.focus();
+  button.click();
+  flush();
 };
 const type = (label: string, value: string) => {
   const input = screen.getByLabelText(label) as HTMLInputElement;
@@ -111,7 +143,7 @@ it("adds, changes and deletes a server, and says why one is refused", async () =
   );
   (await screen.findByRole("button", { name: "Undo" })).click();
   expect(commands.settingsUpdate).toHaveBeenLastCalledWith(
-    { sshServers: [own, own] },
+    { sshServers: [own] },
     null,
   );
 
@@ -124,6 +156,22 @@ it("adds, changes and deletes a server, and says why one is refused", async () =
     { sshServers: [{ ...own, host: "10.0.0.6", user: "admin", port: 22 }] },
     null,
   );
+});
+
+it("brings back every deleted server, the last one first", async () => {
+  const { names } = showLive("A", "B", "C");
+  press(await screen.findByLabelText("Delete A"));
+  await vi.waitFor(() => expect(names()).toEqual(["B", "C"]));
+  press(await screen.findByLabelText("Delete B"));
+  await vi.waitFor(() => expect(names()).toEqual(["C"]));
+  // A form in between does not take the chance away.
+  press(screen.getByRole("button", { name: "Add server" }));
+  press(screen.getByRole("button", { name: "Back" }));
+  press(await screen.findByRole("button", { name: "Undo" }));
+  await vi.waitFor(() => expect(names()).toEqual(["B", "C"]));
+  press(await screen.findByRole("button", { name: "Undo" }));
+  await vi.waitFor(() => expect(names()).toEqual(["A", "B", "C"]));
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
 });
 
 it("uses the ssh of Windows from WSL and understands pasted addresses", () => {

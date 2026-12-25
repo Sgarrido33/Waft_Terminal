@@ -1,7 +1,37 @@
 import { Button } from "@/ui/button";
 import { Icon } from "@/ui/Icon";
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+
+type Removal<T> = { item: T; at: number };
+
+/** Deletes entries of a list and brings them back, the last one first. */
+export function createRemovals<T extends { id: string; name: string }>(
+  items: () => readonly T[],
+  store: (items: T[]) => Promise<boolean>,
+) {
+  const [removed, setRemoved] = createSignal<readonly Removal<T>[]>([]);
+  const without = (item: T) => items().filter(({ id }) => id !== item.id);
+  const forget = (removal: Removal<T>) =>
+    setRemoved((all) => all.filter((other) => other !== removal));
+  return {
+    last: () => removed().at(-1),
+    async remove(item: T) {
+      if (removed().some((other) => other.item.id === item.id)) return;
+      const at = items().findIndex(({ id }) => id === item.id);
+      const removal = { item, at };
+      setRemoved((all) => [...all, removal]);
+      if (!(await store(without(item)))) forget(removal);
+    },
+    async restore(removal: Removal<T>) {
+      const { item, at } = removal;
+      forget(removal);
+      const rest = without(item);
+      if (!(await store([...rest.slice(0, at), item, ...rest.slice(at)])))
+        setRemoved((all) => [...all, removal]);
+    },
+  };
+}
 
 /** Says what was taken out of the list, with a way to bring it back. */
 export function Removed(props: { name: string; onUndo(): void }) {
