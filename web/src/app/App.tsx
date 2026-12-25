@@ -97,6 +97,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  flush,
   For,
   Loading,
   lazy,
@@ -790,7 +791,12 @@ export function App(props: {
     if (terminal?.cd) void runPaneAction(() => terminal.cd?.(path));
   };
   const shellHandlers: ShortcutHandlers = {
-    "terminal.folders": () => {
+    "terminal.folders": (event) => {
+      // The list hangs from the status bar, which zen mode hides.
+      if (zen() && activeTerminal()) {
+        shellHandlers["view.zenMode"]?.(event);
+        flush();
+      }
       if (folders?.isConnected) folders.click();
     },
     "terminal.typeTogether": () => setTogether((on) => !on),

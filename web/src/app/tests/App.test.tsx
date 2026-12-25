@@ -66,6 +66,7 @@ vi.mock("@/core/commands", () => ({
     scmOpen: vi.fn(async () => ({ summaryTopic: "git:1", repoRoot: "/work" })),
     ptyShellName: vi.fn(async () => "sh"),
     lspDetect: vi.fn(async () => "/bin/agent"),
+    listSubdirs: vi.fn(async () => []),
   },
 }));
 
@@ -281,6 +282,62 @@ it("says how to leave zen mode and keeps a place to drag the window by", () => {
   expect(header()).not.toBeNull();
   notify.mockRestore();
 });
+
+it.each([
+  ["with the status bar", false],
+  ["from zen mode, which hides its button", true],
+])(
+  "opens the list of folders with the keyboard %s",
+  async (_, zen) => {
+    const tree = { kind: "leaf", id: 2, cwd: "/work", slotId: null };
+    const tab = {
+      id: 1,
+      title: "Shell",
+      kind: "terminal",
+      activeLeafId: 2,
+      blocks: false,
+      private: false,
+      cold: false,
+      cwd: "/work",
+      customTitle: null,
+      tree,
+    };
+    const space = {
+      id: "a",
+      name: "Project",
+      root: "/work",
+      env: { kind: "local" },
+    };
+    const topics: Record<string, unknown> = {
+      workspace: { activeId: "a", spaces: [space] },
+      "space:a": { activeTabId: 1, tabMru: [1], tabs: [tab] },
+    };
+    vi.mocked(useTopic).mockImplementation(
+      (name) => ({ value: topics[name] }) as ReturnType<typeof useTopic>,
+    );
+    render(() => <App registry={{ terminal: () => null }} />);
+    flush();
+    const press = (key: string, code: string) => {
+      fireEvent.keyDown(document.body, {
+        key,
+        code,
+        ctrlKey: true,
+        shiftKey: true,
+      });
+      flush();
+    };
+    if (zen) press('"', "Quote");
+    press("J", "KeyJ");
+    expect(
+      await screen.findByRole(
+        "combobox",
+        { name: "Folder" },
+        { timeout: 10_000 },
+      ),
+    ).not.toBeNull();
+  },
+  20_000,
+);
 
 it("keeps local tabs, the shell shortcut and the workspace button on separate paths", async () => {
   const [selected, select] = createSignal(2);
