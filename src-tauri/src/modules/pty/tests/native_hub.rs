@@ -350,3 +350,62 @@ fn output_without_a_pause_settles_at_thirty_frames_and_a_key_still_shows_at_once
     let again = frames_in(&mut harness, 500);
     assert!(again >= 25, "{again}");
 }
+
+#[test]
+fn a_letter_comes_in_one_frame_when_the_shell_hides_the_cursor_first() {
+    let mut harness = Harness::new();
+    let token = harness.open();
+    let queue = register_native(&mut harness, PresentationClass::Focused);
+    draw_directly(&queue, harness.now, 8);
+    harness.attach(token, &[1]);
+    harness.frames();
+    harness.poll(token, &[ack(1, 8)]);
+    harness.advance(Duration::from_millis(100));
+
+    queue.expect_echo();
+    queue.native_cursor(Some(harness.now));
+    queue.dirty_native_output(harness.now, 9);
+    harness.advance(Duration::from_millis(9));
+    assert!(harness.frames().is_empty());
+    queue.native_cursor(None);
+    queue.dirty_native_output(harness.now, 30);
+    harness.step();
+    assert_eq!(harness.frames(), [(1, "native@8+8".into())]);
+
+    // A program that never shows it again waits once, and only once.
+    harness.poll(token, &[ack(1, 16)]);
+    harness.advance(Duration::from_millis(100));
+    let hidden = Some(harness.now);
+    queue.native_cursor(hidden);
+    queue.dirty_native_output(harness.now, 9);
+    harness.advance(SUSTAINED_COALESCE - Duration::from_micros(1));
+    assert!(harness.frames().is_empty());
+    harness.advance(Duration::from_micros(1));
+    assert_eq!(harness.frames(), [(1, "native@16+8".into())]);
+    harness.poll(token, &[ack(1, 24)]);
+    harness.advance(Duration::from_millis(100));
+    queue.native_cursor(hidden);
+    queue.dirty_native_output(harness.now, 9);
+    harness.advance(INTERACTIVE_COALESCE);
+    assert_eq!(harness.frames(), [(1, "native@24+8".into())]);
+}
+
+#[test]
+fn hiding_the_cursor_again_and_again_does_not_hold_a_frame_for_longer() {
+    let mut harness = Harness::new();
+    let token = harness.open();
+    let queue = register_native(&mut harness, PresentationClass::Focused);
+    draw_directly(&queue, harness.now, 8);
+    harness.attach(token, &[1]);
+    harness.frames();
+    harness.poll(token, &[ack(1, 8)]);
+    harness.advance(Duration::from_millis(100));
+    for _ in 0..16 {
+        assert!(harness.frames().is_empty());
+        queue.native_cursor(None);
+        queue.dirty_native_output(harness.now, 9);
+        queue.native_cursor(Some(harness.now));
+        harness.advance(Duration::from_millis(1));
+    }
+    assert_eq!(harness.frames(), [(1, "native@8+8".into())]);
+}

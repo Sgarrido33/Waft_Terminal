@@ -95,6 +95,8 @@ class:
 Native terminals have two exceptions. After a typed key, up to three frames skip the
 16 ms sustained wait, so the echo is not held back. When output has not paused for a
 second, frames are at least 33 ms apart; a pause of 100 ms ends that.
+A frame also waits up to 16 ms for a program that has just hidden the cursor to show it
+again, because PowerShell hides it some 9 ms before it writes a typed letter.
 
 A pending queue of 256 KiB or more is always due immediately. The frontend
 reports classes with `pty_set_presentation(ids, class, seq)` (async; `seq` grows per
