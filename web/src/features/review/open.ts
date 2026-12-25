@@ -15,6 +15,8 @@ export type ReviewTarget = {
   follow: boolean;
   /** Take the keyboard. Off when an agent opens it beside a terminal in use. */
   focus: boolean;
+  /** Show this file, out of everything since the last commit. */
+  file?: string;
   /** A pull request or issue takes the place of the changes. */
   item?: ItemRef;
 };

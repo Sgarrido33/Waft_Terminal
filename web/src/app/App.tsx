@@ -69,6 +69,7 @@ import {
 import {
   closeReview,
   loadReviewCard,
+  openReview,
   reviewDoor,
   reviewTarget,
 } from "@/features/review";
@@ -983,6 +984,12 @@ export function App(props: {
             env={environment() ?? null}
             editorFontSize={prefs?.value?.editorFontSize}
             editorTheme={prefs?.value?.editorTheme ?? "auto"}
+            onComment={
+              // The review cannot compare changes inside WSL.
+              native && environment()?.kind === "local"
+                ? (folder, file) => openReview({ folder, file })
+                : undefined
+            }
           />
         </Loading>
       </Show>

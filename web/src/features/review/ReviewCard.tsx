@@ -533,6 +533,30 @@ function Review(props: Props & { root: string; narrow: boolean }) {
       list?.bring(change.spot);
     }
   });
+  /** A file asked for from outside, until it is on screen. */
+  let asked: string | undefined;
+  createEffect(
+    () => props.target,
+    ({ file }) => {
+      asked = file;
+      if (!file) return;
+      setPick({ kind: "uncommitted" });
+      setFollowing({ on: false, paused: false });
+    },
+  );
+  createEffect(
+    () => [view(), props.target] as const,
+    ([view]) => {
+      if (!asked || view?.scope.kind !== "uncommitted") return;
+      const file = view.files.find(({ path }) => path === asked);
+      asked = undefined;
+      if (!file) return;
+      reveal(file);
+      const { path } = file;
+      const hunk = view.patches.get(path)?.hunks.at(0)?.id ?? "";
+      list?.bring({ path, hunk });
+    },
+  );
   const nothing: ReadonlySet<string> = new Set();
   const fresh = () => (following().on && review.change()?.fresh) || nothing;
 

@@ -7,6 +7,7 @@ import {
 } from "@/core/commands";
 import { onRepositoryChanged } from "@/core/gitChanges";
 import { Badge } from "@/ui/badge";
+import { Button } from "@/ui/button";
 import { ScrollArea } from "@/ui/scroll-area";
 import { Spinner } from "@/ui/spinner";
 import type { Extension } from "@codemirror/state";
@@ -65,6 +66,8 @@ export function GitDiffPane(props: {
   env: WorkspaceEnv | null;
   editorTheme: EditorTheme;
   editorFontSize?: number;
+  /** Opens the review on this file, where its lines take comments. */
+  onComment?(repoRoot: string, path: string): void;
 }) {
   const [repoRevision, setRepoRevision] = createSignal(0);
   onCleanup(
@@ -179,6 +182,18 @@ export function GitDiffPane(props: {
         </div>
         <div class="flex shrink-0 items-center gap-3 text-[10.5px] tabular-nums text-muted-foreground">
           <span class="max-w-80 truncate font-mono">{props.tab.repoRoot}</span>
+          <Show when={props.tab.kind === "git-diff" && props.onComment}>
+            {(comment) => (
+              <Button
+                size="xs"
+                variant="ghost"
+                title="Comment on these lines for an agent"
+                onClick={() => comment()(props.tab.repoRoot, props.tab.path)}
+              >
+                Comment
+              </Button>
+            )}
+          </Show>
           <Show when={fallback()}>
             <span class="text-emerald-600 dark:text-emerald-400">
               +{stats().added}

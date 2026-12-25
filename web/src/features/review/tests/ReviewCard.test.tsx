@@ -453,6 +453,16 @@ it("shows the unchanged lines above a change", async () => {
   expect(screen.queryByRole("button", { name: /unchanged/ })).toBeNull();
 });
 
+it("shows a file someone asks for, even one that was viewed", async () => {
+  const { setTarget } = card();
+  await screen.findByText("two");
+  fireEvent.click(screen.getByRole("button", { name: "Viewed a.ts" }));
+  await waitFor(() => expect(screen.queryByText("two")).toBeNull());
+  setTarget({ folder: root, follow: false, focus: true, file: "src/a.ts" });
+  await screen.findByText("two");
+  expect(lastScope()).toEqual({ kind: "uncommitted" });
+});
+
 it("offers the branch where nothing is new", async () => {
   turns = [];
   shown.files = [];

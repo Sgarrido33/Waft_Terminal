@@ -203,3 +203,25 @@ it("refreshes visible working diffs for matching repository changes and on react
   expect(await view.findByText("Binary / patch fallback")).toBeTruthy();
   expect(commands.gitDiffContent).toHaveBeenCalledTimes(3);
 });
+
+it("offers comments on working changes only", async () => {
+  commands.gitDiffContent.mockResolvedValue(textDiff);
+  commands.gitCommitFileDiff.mockResolvedValue(textDiff);
+  const onComment = vi.fn();
+  const [tab, setTab] = createSignal<WorkingTab | CommitTab>(working);
+  const { getByText, queryByText } = render(() => (
+    <ThemeProvider defaultMode="light">
+      <GitDiffPane
+        tab={tab()}
+        env={null}
+        editorTheme="auto"
+        onComment={onComment}
+      />
+    </ThemeProvider>
+  ));
+  getByText("Comment").click();
+  expect(onComment).toHaveBeenCalledWith("/repo", "file.ts");
+  setTab(commit);
+  flush();
+  expect(queryByText("Comment")).toBeNull();
+});
