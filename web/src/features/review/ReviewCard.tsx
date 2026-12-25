@@ -104,19 +104,22 @@ import "./review.css";
 
 const ItemView = lazy(() => import("@/features/github/ItemView"));
 
-/** An agent someone started in the terminal on screen. */
+/** An agent someone started in a terminal. */
 export type PaneAgent = {
+  id: number;
   name: string;
   /** Its question is on screen, so typed text would answer it. */
   asking: boolean;
   /** Puts text into its prompt without sending it. */
-  paste(text: string): boolean;
+  paste(text: string): boolean | Promise<boolean>;
+  /** Tells it apart from another one of the same name. */
+  title?: string;
 };
 
 type Props = {
   target: ReviewTarget;
   env: WorkspaceEnv | null;
-  pane?: PaneAgent;
+  panes?: readonly PaneAgent[];
   shortcut: string;
   /** Gives the keyboard back to what is beside the card. */
   onLeave(): void;
@@ -639,7 +642,8 @@ function Review(props: Props & { root: string; narrow: boolean }) {
       ),
     );
   }
-  const receiver = () => props.target.agent ?? props.pane;
+  const panes = () => props.panes ?? [];
+  const receiver = () => props.target.agent ?? panes().at(0);
   async function copy() {
     await writeClipboardText(asPrompt(placed()));
     toast(`${plural(comments().length, "comment")} copied`);
@@ -652,7 +656,7 @@ function Review(props: Props & { root: string; narrow: boolean }) {
         ...comments().filter((c) => !gone.some((g) => g.id === c.id)),
       ]),
   });
-  function sendComments() {
+  function sendComments(pane = panes().at(0)) {
     const { agent } = props.target;
     const sent = comments();
     const text = asPrompt(placed());
@@ -674,13 +678,12 @@ function Review(props: Props & { root: string; narrow: boolean }) {
           action: bringBack,
         });
       }
-      const { pane } = props;
       if (!pane) return copy();
       if (pane.asking)
         return void toast(`${pane.name} waits for an answer`, {
           description: "Answer it first, then send your comments.",
         });
-      if (!pane.paste(text))
+      if (!(await pane.paste(text)))
         return void toast(`${pane.name} cannot take text right now`, {
           description: "Your comments are still here. You can copy them.",
           action: { label: "Copy", onClick: () => void copy() },
@@ -1231,17 +1234,69 @@ function Review(props: Props & { root: string; narrow: boolean }) {
               </>
             )}
           </DropdownMenu>
-          <Button size="xs" disabled={busy()} onClick={sendComments}>
-            <Show when={receiver()} fallback="Copy as prompt">
-              {(to) => (
-                <span class="max-w-40 truncate">
-                  {props.target.agent
-                    ? `Send to ${to().name}`
-                    : `Put in ${to().name}'s prompt`}
-                </span>
+          <Show
+            when={!props.target.agent && panes().length > 1}
+            fallback={
+              <Button
+                size="xs"
+                disabled={busy()}
+                onClick={() => sendComments()}
+              >
+                <Show when={receiver()} fallback="Copy as prompt">
+                  {(to) => (
+                    <span class="max-w-40 truncate">
+                      {props.target.agent
+                        ? `Send to ${to().name}`
+                        : `Put in ${to().name}'s prompt`}
+                    </span>
+                  )}
+                </Show>
+              </Button>
+            }
+          >
+            <DropdownMenu
+              label="Agents in this folder"
+              side="top"
+              class="max-h-80 w-64 overflow-y-auto"
+              trigger={(trigger) => (
+                <Button
+                  id={trigger.triggerId}
+                  size="xs"
+                  disabled={busy()}
+                  aria-haspopup="menu"
+                  aria-expanded={trigger.open() ? "true" : "false"}
+                  aria-controls={trigger.open() ? trigger.id : undefined}
+                  onClick={trigger.toggle}
+                  onKeyDown={trigger.onKeyDown}
+                >
+                  Put in a prompt
+                  <Icon icon={ArrowUp01Icon} size={11} strokeWidth={2} />
+                </Button>
               )}
-            </Show>
-          </Button>
+            >
+              {() => (
+                <For each={panes()} keyed={(pane) => pane.id}>
+                  {(pane) => (
+                    <MenuItem
+                      label={pane().title ?? pane().name}
+                      onSelect={() => sendComments(pane())}
+                    >
+                      <span class="flex min-w-0 flex-1 flex-col">
+                        <span class="truncate">
+                          {pane().title ?? pane().name}
+                        </span>
+                        <span class="truncate text-xs font-normal text-muted-foreground">
+                          {pane().asking
+                            ? `${pane().name}, waits for an answer`
+                            : pane().name}
+                        </span>
+                      </span>
+                    </MenuItem>
+                  )}
+                </For>
+              )}
+            </DropdownMenu>
+          </Show>
         </div>
       </Show>
       <Show when={shown() && files().length && !review.problem()}>

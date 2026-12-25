@@ -126,7 +126,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function card(extra: Partial<ReviewTarget> = {}, pane?: PaneAgent) {
+function card(extra: Partial<ReviewTarget> = {}, ...panes: PaneAgent[]) {
   const calls = { onLeave: vi.fn(), onClose: vi.fn(), onOpenFile: vi.fn() };
   const [target, setTarget] = createSignal<ReviewTarget>({
     folder: root,
@@ -138,7 +138,7 @@ function card(extra: Partial<ReviewTarget> = {}, pane?: PaneAgent) {
     <ReviewCard
       target={target()}
       env={null}
-      pane={pane}
+      panes={panes}
       shortcut="R"
       onLayout={() => {}}
       onError={(error) => {
@@ -252,7 +252,7 @@ Use three.`;
 
 it("puts comments in the prompt of a terminal agent without sending", async () => {
   const paste = vi.fn(() => true);
-  const { onLeave } = card({}, { name: "Claude", asking: false, paste });
+  const { onLeave } = card({}, { id: 1, name: "Claude", asking: false, paste });
   await comment("Use three.");
   fireEvent.click(screen.getByText("Put in Claude's prompt"));
   await waitFor(() => expect(paste).toHaveBeenCalledWith(message));
@@ -262,12 +262,28 @@ it("puts comments in the prompt of a terminal agent without sending", async () =
 
 it("keeps comments while the agent asks something or cannot take text", async () => {
   const paste = vi.fn(() => false);
-  card({}, { name: "Claude", asking: true, paste });
+  card({}, { id: 1, name: "Claude", asking: true, paste });
   await comment("Use three.");
   fireEvent.click(screen.getByText("Put in Claude's prompt"));
   await waitFor(() => expect(host.toast).toHaveBeenCalled());
   expect(paste).not.toHaveBeenCalled();
   expect(screen.getByText("1 comment")).toBeTruthy();
+});
+
+it("asks which agent gets the comments when several work here", async () => {
+  const [first, second] = [vi.fn(), vi.fn(async () => true)];
+  const agent = { name: "Claude", asking: false };
+  card(
+    {},
+    { ...agent, id: 1, title: "Fix login", paste: first },
+    { ...agent, id: 2, title: "Write docs", paste: second },
+  );
+  await comment("Use three.");
+  fireEvent.click(screen.getByText("Put in a prompt"));
+  fireEvent.click(await screen.findByText("Write docs"));
+  await waitFor(() => expect(second).toHaveBeenCalledWith(message));
+  expect(first).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.queryByText("1 comment")).toBeNull());
 });
 
 it("sends comments to a worker, and keeps them when that fails", async () => {

@@ -10,8 +10,14 @@ afterEach(() => {
 });
 
 const tab = (id: number, kind = "terminal") => ({ id, kind }) as Tab_Serialize;
-const entity = (ptyId: number, state: string) =>
-  ({ ptyId, session: { agent: "claude", state } }) as AgentEntity_Serialize;
+const entity = (ptyId: number, state: string, cwd = "/a", title = "") =>
+  ({
+    ptyId,
+    leafId: ptyId + 100,
+    tabId: 1,
+    title,
+    session: { ptyId, agent: "claude", state, cwd, startedAt: ptyId },
+  }) as AgentEntity_Serialize;
 
 function setup() {
   const [active, setActive] = createSignal(tab(1));
@@ -20,17 +26,34 @@ function setup() {
     Record<string, AgentEntity_Serialize>
   >({});
   const pasteText = vi.fn(() => true);
+  const elsewhere = vi.fn(() => true);
+  const show = vi.fn(async () => ({ pasteText: elsewhere }));
+  const rootOf = vi.fn(async (path: string) =>
+    path === "/none" ? null : path.slice(0, 2),
+  );
   const [door, dispose] = createRoot((dispose) => [
     reviewDoor({
       folder,
       tab: active,
       pane: () => ({ ptyId: 7, pasteText }),
       agents,
+      tabs: () => [tab(1)],
+      rootOf,
+      show,
     }),
     dispose,
   ]);
   flush();
-  return { door, dispose, setActive, setFolder, setAgents, pasteText };
+  return {
+    door,
+    dispose,
+    setActive,
+    setFolder,
+    setAgents,
+    elsewhere,
+    show,
+    rootOf,
+  };
 }
 
 it("follows when an agent works in the terminal on screen", () => {
@@ -74,13 +97,13 @@ it("keeps a worker's checkout until another terminal comes to the front", () => 
 
 it("offers the agent of the terminal, and says when it asks something", () => {
   const { door, dispose, setAgents } = setup();
-  expect(door.agent()).toBeUndefined();
+  expect(door.agents()).toEqual([]);
   setAgents({ 7: entity(7, "needs-approval") });
   flush();
-  expect(door.agent()).toMatchObject({ name: "Claude", asking: true });
+  expect(door.agents()).toMatchObject([{ name: "Claude", asking: true }]);
   setAgents({ 7: entity(7, "exited") });
   flush();
-  expect(door.agent()).toBeUndefined();
+  expect(door.agents()).toEqual([]);
   dispose();
 });
 
@@ -96,5 +119,49 @@ it("keeps a pull request open when another terminal comes on screen", () => {
   setFolder("/b");
   flush();
   expect(reviewTarget()).toMatchObject({ folder: "/b", item });
+  dispose();
+});
+
+it("finds the agents of the checkout in other terminals", async () => {
+  const { door, dispose, setAgents, show, elsewhere, rootOf } = setup();
+  setAgents({
+    8: entity(8, "working", "/a/src", "✳ Fix login"),
+    9: entity(9, "idle", "/b"),
+    10: entity(10, "exited", "/a"),
+    11: entity(11, "idle", "/none"),
+  });
+  flush();
+  expect(rootOf).not.toHaveBeenCalled();
+  door.open();
+  flush();
+  await vi.waitFor(() =>
+    expect(door.agents()).toMatchObject([{ id: 8, title: "Fix login" }]),
+  );
+  const { length } = rootOf.mock.calls;
+  setAgents({ 8: entity(8, "idle", "/a/src", "Fix login") });
+  flush();
+  await expect(door.agents()[0].paste("text")).resolves.toBe(true);
+  expect(show).toHaveBeenCalledWith(1, 108, 8);
+  expect(elsewhere).toHaveBeenCalledWith("text");
+  setAgents({ 7: entity(7, "idle"), 8: entity(8, "idle", "/a/src") });
+  flush();
+  expect(door.agents()).toMatchObject([{ id: 7 }]);
+  expect(rootOf.mock.calls.length).toBeLessThanOrEqual(length + 2);
+  dispose();
+});
+
+it("does not paste into an agent that began to ask something", async () => {
+  const { door, dispose, setAgents, show, elsewhere } = setup();
+  setAgents({ 8: entity(8, "working") });
+  door.open();
+  flush();
+  await vi.waitFor(() => expect(door.agents()).toHaveLength(1));
+  show.mockImplementationOnce(async () => {
+    setAgents({ 8: entity(8, "needs-approval") });
+    flush();
+    return { pasteText: elsewhere };
+  });
+  await expect(door.agents()[0].paste("text")).resolves.toBe(false);
+  expect(elsewhere).not.toHaveBeenCalled();
   dispose();
 });

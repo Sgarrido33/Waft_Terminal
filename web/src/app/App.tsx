@@ -100,6 +100,7 @@ import {
   Loading,
   lazy,
   Show,
+  untrack,
 } from "solid-js";
 
 const LspStatusPill = lazy(loadLspStatusPill, {
@@ -281,6 +282,18 @@ export function App(props: {
     tab: active,
     pane: paneRuntime.terminal,
     agents: () => entities?.value,
+    tabs: () => space()?.tabs,
+    rootOf: async (folder) =>
+      (await commands.gitResolveRepo(folder, environment() ?? null))
+        ?.repoRoot ?? null,
+    async show(tabId, leafId, ptyId) {
+      await activateAgent(tabId, leafId);
+      for (let tries = 0; tries < 40; tries++) {
+        const pane = untrack(paneRuntime.terminal);
+        if (pane?.ptyId === ptyId) return pane;
+        await new Promise((done) => setTimeout(done, 25));
+      }
+    },
   });
   // The pane itself, not its search field. Without one the tab takes the keyboard.
   const focusPane = () => {
@@ -1247,7 +1260,7 @@ export function App(props: {
                   <ReviewCard
                     target={target()}
                     env={environment() ?? null}
-                    pane={changes.agent()}
+                    panes={changes.agents()}
                     shortcut={shortcut("review.toggle")}
                     onLeave={focusPane}
                     onClose={closeReview}
