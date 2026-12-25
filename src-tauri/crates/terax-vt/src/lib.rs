@@ -173,11 +173,15 @@ impl Terminal {
     /// Consume through at most one APC end. The caller can release its
     /// terminal lock here before parsing any more images in the same read.
     pub fn write_step(&mut self, bytes: &[u8]) -> usize {
-        if self.effects.get_mut().markers_enabled() {
+        let consumed = if self.effects.get_mut().markers_enabled() {
             self.write_block_bytes(bytes)
         } else {
             self.write_raw(bytes)
+        };
+        if self.effects.get_mut().left_keyboard != 0 {
+            self.drop_left_keyboard();
         }
+        consumed
     }
 
     pub fn resize(&mut self, cols: u16, rows: u16) -> Result<(), Error> {

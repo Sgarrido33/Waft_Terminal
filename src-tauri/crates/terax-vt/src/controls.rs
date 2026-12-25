@@ -4,15 +4,30 @@ use terax_vt_sys as sys;
 
 impl Terminal {
     pub fn kitty_flags(&self) -> Result<u8, Error> {
-        let mut flags = 0u8;
+        kitty_flags(self.raw)
+    }
+
+    /// A killed program leaves its Kitty keyboard mode on. Shells cannot read
+    /// keys sent that way: Ctrl+C would stop nothing. Waits for the end of a
+    /// sequence that is still arriving, and keeps a mode that the shell has
+    /// set for itself since.
+    pub(super) fn drop_left_keyboard(&mut self) {
+        let mut ground = false;
         unsafe {
-            check(sys::ghostty_terminal_get(
+            sys::ghostty_terminal_get(
                 self.raw,
-                sys::GHOSTTY_TERMINAL_DATA_KITTY_KEYBOARD_FLAGS,
-                ptr::from_mut(&mut flags).cast(),
-            ))?
-        };
-        Ok(flags)
+                sys::GHOSTTY_TERMINAL_DATA_VT_GROUND,
+                ptr::from_mut(&mut ground).cast(),
+            );
+        }
+        if !ground {
+            return;
+        }
+        let left = std::mem::take(&mut self.effects.get_mut().left_keyboard);
+        if self.kitty_flags() == Ok(left) {
+            // As many as the stack holds, which empties it.
+            self.write_raw(b"\x1b[<8u");
+        }
     }
 
     pub fn scroll_position(&self) -> Result<(usize, usize), Error> {
@@ -148,6 +163,18 @@ impl Terminal {
         self.effects.get_mut().clear_markers();
         Ok(())
     }
+}
+
+pub(super) fn kitty_flags(raw: sys::GhosttyTerminal) -> Result<u8, Error> {
+    let mut flags = 0u8;
+    unsafe {
+        check(sys::ghostty_terminal_get(
+            raw,
+            sys::GHOSTTY_TERMINAL_DATA_KITTY_KEYBOARD_FLAGS,
+            ptr::from_mut(&mut flags).cast(),
+        ))?;
+    }
+    Ok(flags)
 }
 
 pub(super) fn cursor(raw: sys::GhosttyTerminal) -> Result<(u16, u16), Error> {

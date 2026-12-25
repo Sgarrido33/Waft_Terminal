@@ -55,6 +55,52 @@ fn encoding_uses_live_terminal_modes() {
 }
 
 #[test]
+fn a_killed_program_does_not_leave_its_keyboard_mode_to_the_shell() {
+    let ctrl_c = |t: &Terminal| {
+        t.encode_key_event(
+            sys::GHOSTTY_KEY_C,
+            sys::GHOSTTY_KEY_ACTION_PRESS,
+            sys::GHOSTTY_MODS_CTRL as u16,
+            "",
+            u32::from('c'),
+        )
+        .unwrap()
+    };
+    let prompt = b"\x1b]133;D;1\x1b\\\x1b]133;A\x1b\\> \x1b]133;B\x1b\\";
+    for blocks in [false, true] {
+        for size in 1..=prompt.len() {
+            let mut term = Terminal::new(40, 4, 0).unwrap();
+            term.enable_markers(blocks);
+            term.write(b"\x1b]133;C;claude\x1b\\\x1b[>1u");
+            assert_eq!(ctrl_c(&term), b"\x1b[99;5u");
+            for chunk in prompt.chunks(size) {
+                term.write(chunk);
+            }
+            assert_eq!(term.kitty_flags().unwrap(), 0, "{blocks} {size}");
+            assert_eq!(ctrl_c(&term), b"\x03");
+        }
+    }
+}
+
+#[test]
+fn a_shell_keeps_the_keyboard_mode_it_sets_for_itself() {
+    // fish 4 reports the end, turns its mode on and then draws our prompt,
+    // which reports the end again.
+    let prompt = b"\x1b]133;D;0\x07\x1b[=5u\x1b]133;D;0\x1b\\\x1b]133;A\x1b\\> ";
+    for command in [b"ls\r\n".as_slice(), b"\x1b[>1u"] {
+        for size in 1..=prompt.len() {
+            let mut term = Terminal::new(40, 4, 0).unwrap();
+            term.write(b"\x1b]133;C\x07");
+            term.write(command);
+            for chunk in prompt.chunks(size) {
+                term.write(chunk);
+            }
+            assert_eq!(term.kitty_flags().unwrap(), 5, "{size}");
+        }
+    }
+}
+
+#[test]
 fn selection_ends_when_both_pins_leave_scrollback() {
     for rectangular in [false, true] {
         let mut term = Terminal::new(36, 9, 2_000).unwrap();

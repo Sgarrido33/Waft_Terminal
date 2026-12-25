@@ -1,7 +1,10 @@
 use std::{collections::VecDeque, ffi::c_void, mem, ptr, slice};
 use terax_vt_sys as sys;
 
-use crate::{Cell, Error, Terminal, TrackedCell, controls::cursor};
+use crate::{
+    Cell, Error, Terminal, TrackedCell,
+    controls::{cursor, kitty_flags},
+};
 
 const REPLY_LIMIT: usize = 256 * 1024;
 const EVENT_PAYLOAD_LIMIT: usize = 256 * 1024;
@@ -42,6 +45,9 @@ pub(super) struct Effects {
     clipboard_writer: Option<ClipboardWriter>,
     pub(super) light: bool,
     pub(super) direct_input: bool,
+    in_command: bool,
+    /// Kitty flags that were still on when the last command ended.
+    pub(super) left_keyboard: u8,
     replies: VecDeque<u8>,
     events: Vec<TerminalEvent>,
     event_bytes: usize,
@@ -64,6 +70,8 @@ impl Default for Effects {
             clipboard_writer: None,
             light: false,
             direct_input: false,
+            in_command: false,
+            left_keyboard: 0,
             replies: VecDeque::new(),
             events: Vec::new(),
             event_bytes: 0,
@@ -259,6 +267,15 @@ unsafe extern "C" fn prompt(
     unsafe {
         run_callback(userdata, |effects| {
             let event = &*event;
+            if event.kind == sys::GHOSTTY_SEMANTIC_PROMPT_OUTPUT_START {
+                effects.in_command = true;
+            } else if event.kind == sys::GHOSTTY_SEMANTIC_PROMPT_COMMAND_END
+                && mem::take(&mut effects.in_command)
+            {
+                // Only the first end counts. fish turns its own mode on before
+                // our prompt reports the same end again.
+                effects.left_keyboard = kitty_flags(terminal).unwrap_or(0);
+            }
             let marker = if event.kind == sys::GHOSTTY_SEMANTIC_PROMPT_INPUT_START {
                 None
             } else {
