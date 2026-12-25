@@ -94,6 +94,23 @@ it("asks for the parts and inserts the finished command", async () => {
   expect(onInsert).toHaveBeenCalledExactlyOnceWith("git checkout dev");
 });
 
+it("scrolls many parts and keeps Insert in view", async () => {
+  render(() => (
+    <FillCommand
+      command={{ id: "a", name: "Ask", command: "{{a}} {{b}} {{c}} {{d}}" }}
+      onInsert={vi.fn()}
+      onDismiss={vi.fn()}
+    />
+  ));
+  const insert = await screen.findByRole("button", { name: "Insert" });
+  const scroller = screen.getByLabelText("a").closest(".overflow-y-auto");
+  expect(scroller?.contains(screen.getByLabelText("d"))).toBe(true);
+  expect(scroller?.contains(screen.getByRole("status"))).toBe(true);
+  expect(scroller?.contains(insert)).toBe(false);
+  // No taller than the window, so there is something to scroll.
+  expect(insert.closest("form")?.className).toMatch(/max-h-\S*100vh/);
+});
+
 it("keeps, uses and deletes commands", async () => {
   vi.mocked(commands.settingsUpdate).mockResolvedValue(1);
   const saved: SavedCommand = { id: "a", name: "Logs", command: "tail -f x" };
