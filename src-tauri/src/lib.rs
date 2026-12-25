@@ -530,6 +530,7 @@ pub fn run() {
     // Keep raw IPC bodies, headers, responses and channels on their existing handlers.
     let raw_handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
         pty::pty_write,
+        pty::pty_latency_trace,
         lsp::lsp_spawn,
     ];
 
@@ -695,7 +696,7 @@ pub fn run() {
                 return bench_handler(invoke);
             }
             match invoke.message.command() {
-                "lsp_spawn" | "pty_write" => raw_handler(invoke),
+                "lsp_spawn" | "pty_write" | "pty_latency_trace" => raw_handler(invoke),
                 "settings_agent_setup"
                 | "settings_agent_install"
                 | "settings_claude_status_line"

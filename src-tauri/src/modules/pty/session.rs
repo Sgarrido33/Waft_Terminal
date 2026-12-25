@@ -87,6 +87,7 @@ impl InputMessage {
                         e.to_string()
                     })?;
                 }
+                super::trace::mark("written", bytes.len());
                 Ok(())
             })
         };
@@ -159,6 +160,7 @@ impl NativePane {
                 .capture(&self.output, refresh)
                 .map_err(NativeFailure::Fault)
         });
+        super::trace::mark("captured", 0);
     }
 
     fn run<T>(
@@ -365,7 +367,9 @@ impl Session {
             self.gate.lock().unwrap().input(enter);
             #[cfg(not(unix))]
             let _ = enter;
-            self.output.expect_echo();
+            if super::trace::on("echo") {
+                self.output.expect_echo();
+            }
         }
         let reserve = self.input.reserve();
         let permit = if let Some(token) = &mut cancel {
@@ -387,6 +391,22 @@ impl Session {
         result
             .await
             .map_err(|_| "PTY input is closed".to_string())?
+    }
+}
+
+#[cfg(feature = "native-vt")]
+impl Session {
+    pub(super) fn key_now(&self, input: super::native_input::NativeInput) -> bool {
+        if super::trace::on("echo") {
+            self.output.expect_echo();
+        }
+        self.input
+            .try_send(InputMessage {
+                payload: InputPayload::Native(input),
+                cancel: None,
+                done: None,
+            })
+            .is_ok()
     }
 }
 
@@ -783,11 +803,13 @@ pub(super) fn spawn_with(
         });
         // Weak, because the pane owns the queue.
         let pane = Arc::downgrade(&native);
-        output.set_native_capture(move || {
-            if let Some(pane) = pane.upgrade() {
-                pane.capture(false);
-            }
-        });
+        if super::trace::on("direct") {
+            output.set_native_capture(move || {
+                if let Some(pane) = pane.upgrade() {
+                    pane.capture(false);
+                }
+            });
+        }
         native
     });
     let (input, mut input_rx) = mpsc::channel::<InputMessage>(INPUT_QUEUE);
@@ -908,6 +930,7 @@ pub(super) fn spawn_with(
                             );
                         }
                         let read = &buf[..n];
+                        super::trace::mark("read", n);
                         agent_detect.process(read, |event| match event {
                             Signal::Title(text) => title(text),
                             Signal::Transition(t) => signal(t),

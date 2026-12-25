@@ -140,6 +140,10 @@ public static class Probe
         mouse_event(2, 0, 0, 0, UIntPtr.Zero); mouse_event(4, 0, 0, 0, UIntPtr.Zero); Thread.Sleep(80);
         SetCursorPos(2, 2);
     }
+    public static void Send(string keys) { SendKeys.SendWait(keys); }
+    // On the clock of the whole system, to compare with what the program notes.
+    public static readonly List<long> Pressed = new List<long>(), Seen = new List<long>();
+    static long Us() { return (long)(Stopwatch.GetTimestamp() * 1e6 / Stopwatch.Frequency); }
     public static void Key(byte vk) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); }
     public static void Type(string s) { foreach (char c in s) { SendKeys.SendWait(c == ' ' ? " " : "{" + c + "}"); Thread.Sleep(15); } }
 
@@ -196,7 +200,8 @@ public static class Probe
         if (top < 0) { note = "no echo"; return new double[0]; }
         note = "row " + top + "-" + bottom + ", x " + left;
         var result = new List<double>(); var rnd = new Random(7); var clock = new Stopwatch();
-        int perLine = 40, typed = 1;
+        // Few enough letters to stay on one row of a 960 wide window.
+        int perLine = 30, typed = 1; Pressed.Clear(); Seen.Clear();
         using (var a = new Area(r.L + left, r.T + top, w - left - 12, Math.Max(4, Math.Min(bottom - top + 1, 40))))
             while (result.Count < count)
             {
@@ -205,7 +210,7 @@ public static class Probe
                 // key would come at the same point of the frame and hide small gains.
                 double phase = rnd.NextDouble() * 1000 / 60; clock.Restart();
                 while (clock.Elapsed.TotalMilliseconds < phase) Thread.SpinWait(50);
-                clock.Restart(); Key((byte)(0x41 + rnd.Next(0, 26))); typed++;
+                Pressed.Add(Us()); clock.Restart(); Key((byte)(0x41 + rnd.Next(0, 26))); typed++;
                 double seen = -1;
                 while (clock.ElapsedMilliseconds < 1000)
                 {
@@ -213,7 +218,7 @@ public static class Probe
                     for (int i = 0; i < now.Length; i++) if (now[i] != was[i]) { diff = true; break; }
                     if (diff) { seen = clock.Elapsed.TotalMilliseconds; break; }
                 }
-                result.Add(seen);
+                result.Add(seen); Seen.Add(Us());
                 if (typed >= perLine) { for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); } Thread.Sleep(400); typed = 0; Check(h); }
             }
         for (int i = 0; i < typed + 2; i++) { Key(0x08); Thread.Sleep(12); }

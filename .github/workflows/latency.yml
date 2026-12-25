@@ -1,0 +1,95 @@
+name: Latency
+
+# Builds once and measures several ways to show a key, on the same machine.
+on:
+  push:
+    branches: [bench/latency]
+
+concurrency:
+  group: latency
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  latency:
+    runs-on: windows-latest
+    timeout-minutes: 100
+    env:
+      T3_VERSION: 0.1.17
+      CONPTY_VERSION: 1.25.261218001
+      CONPTY_SHA256: 86E2D70F26646B6D717471D31D3C66651DE9C2D96FD3E893A798E1682C9054ED
+      DO_NOT_TRACK: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          components: clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - uses: ./.github/actions/native-vt
+        with:
+          platform: windows-latest
+          target: x86_64-pc-windows-msvc
+      - run: mkdir results
+        shell: bash
+      - run: pnpm install --frozen-lockfile
+
+      # Git's bash puts its own link.exe, a file tool, before the MSVC linker.
+      - name: Choose the MSVC linker
+        shell: pwsh
+        run: |
+          $linker = Get-Command link.exe -All | Where-Object Source -Like '*\VC\Tools\MSVC\*' | Select-Object -First 1
+          if (!$linker) { throw 'The MSVC linker is not in PATH' }
+          "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER=$($linker.Source)" | Add-Content $env:GITHUB_ENV
+
+      - name: Build the installer
+        id: build
+        shell: bash
+        env:
+          CI: 'true'
+        run: |
+          set -o pipefail
+          pnpm tauri build --bundles nsis 2>&1 | tee results/build.log
+          mkdir -p out && cp src-tauri/target/release/bundle/nsis/*-setup.exe out/
+          ls -l out src-tauri/target/release/warp_alt.exe | tee results/sizes.txt
+
+      - name: Install what is measured
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          mkdir setup/console, setup/t3 | Out-Null
+          Start-Process (Get-ChildItem out/*-setup.exe)[0].FullName '/S' -Wait
+          $package = 'microsoft.windows.console.conpty'
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$package/$env:CONPTY_VERSION/$package.$env:CONPTY_VERSION.nupkg" -OutFile setup/console.zip
+          if ((Get-FileHash setup/console.zip).Hash -ne $env:CONPTY_SHA256) { throw 'the console package is not the expected one' }
+          Expand-Archive setup/console.zip setup/package
+          Copy-Item setup/package/runtimes/win-x64/native/conpty.dll, setup/package/build/native/runtimes/x64/OpenConsole.exe setup/console
+          gh release download "v$env:T3_VERSION" -R pingdotgg/t3code -p '*-x64.exe' -D setup/t3
+          Start-Process (Get-ChildItem setup/t3/*.exe)[0].FullName '/S' -Wait; Start-Sleep 5
+          $t3 = Get-ChildItem "$env:LOCALAPPDATA/Programs", $env:ProgramFiles -Recurse -Depth 2 -Filter 't3*.exe' -ErrorAction SilentlyContinue | Where-Object Length -gt 50MB | Select-Object -First 1
+          Get-Process -Name 't3*', 'warp_alt' -ErrorAction SilentlyContinue | Stop-Process -Force
+          "WARP=$(Join-Path $env:LOCALAPPDATA 'Warp_Alt/warp_alt.exe')", "T3=$($t3.FullName)" | Add-Content $env:GITHUB_ENV
+
+      - name: Measure
+        id: measure
+        continue-on-error: true
+        shell: pwsh
+        timeout-minutes: 55
+        run: ./scripts/windows/latency.ps1 -Out results
+
+      - name: Save the results
+        if: always()
+        shell: bash
+        run: GITHUB_RUN_NUMBER=latency-$GITHUB_RUN_NUMBER .github/save-results.sh latency build ${{ steps.build.outcome }} measure ${{ steps.measure.outcome }}

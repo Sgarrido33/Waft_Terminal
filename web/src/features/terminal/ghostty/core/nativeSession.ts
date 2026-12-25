@@ -4,7 +4,8 @@ import type { TerminalCoreSession } from "../terminalCoreSession";
 import type { PtySession } from "../../lib/ptyBridge";
 import type { BoundedPtyWriter } from "@/features/terminal/lib/BoundedPtyWriter";
 import type { NativeInput } from "@/features/terminal/ghostty/input/nativeInput";
-import { invoke } from "@tauri-apps/api/core";
+import { latencyFlag } from "@/features/terminal/lib/latencyTrace";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { Key, KeyAction, Mods } from "@terax/ghostty-core/protocol";
 import { NativeTerminalModel } from "./NativeTerminalModel";
 import { NativeFrameReceiver } from "./nativeFrame";
@@ -150,6 +151,21 @@ export function createNativeSession(
   };
 }
 
+async function sendKey(id: number, input: NativeInput): Promise<void> {
+  const text = textEncoder.encode(JSON.stringify(input));
+  const body = new Uint8Array(4 + text.length);
+  new DataView(body.buffer).setUint32(0, id, true);
+  body.set(text, 4);
+  const response = await fetch(convertFileSrc("input", "terax-pty"), {
+    method: "POST",
+    body,
+    cache: "no-store",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+  });
+  if (!response.ok) throw new Error("The key was refused");
+}
+
 function enqueueNativeTerminalInput(
   session: NativeTerminalState,
   input: NativeInput,
@@ -173,7 +189,10 @@ function enqueueNativeTerminalInput(
     !session.writer.enqueue(
       {
         byteLength: textEncoder.encode(JSON.stringify(input)).byteLength,
-        run: (id) => invoke("pty_native_input", { id, input }),
+        run: (id) =>
+          latencyFlag("keys")
+            ? sendKey(id, input)
+            : invoke("pty_native_input", { id, input }),
       },
       input.kind !== "paste" && input.kind !== "submit",
     )

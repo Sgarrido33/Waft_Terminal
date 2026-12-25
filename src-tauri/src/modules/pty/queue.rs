@@ -396,7 +396,8 @@ impl OutputQueue {
         let pending = state.pending.len();
         let last_sent_at = state.last_sent_at;
         let echo = state.echo_frames > 0 && class == PresentationClass::Focused;
-        let streaming = !echo
+        let streaming = super::trace::on("stream")
+            && !echo
             && state
                 .streaming_since
                 .is_some_and(|since| now.saturating_duration_since(since) >= STREAM_AFTER);

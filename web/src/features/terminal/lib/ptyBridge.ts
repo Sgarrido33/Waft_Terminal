@@ -18,6 +18,10 @@ import {
 } from "@/features/terminal/lib/ptyPresentation";
 import { tokenBytes } from "@/features/terminal/lib/ptyWire";
 import type { WorkspaceEnv } from "@/core/commands";
+import {
+  markLatency,
+  startLatencyTrace,
+} from "@/features/terminal/lib/latencyTrace";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 
 const textEncoder = new TextEncoder();
@@ -46,10 +50,9 @@ function tauriTransport(streamOpen: PtyIpc["streamOpen"]): PtyStreamTransport {
     open: async () => tokenBytes(await streamOpen()),
     poll: async (body, signal) => {
       const response = await request("poll", body, signal);
-      return {
-        status: response.status,
-        body: new Uint8Array(await response.arrayBuffer()),
-      };
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      markLatency("arrived", bytes.length);
+      return { status: response.status, body: bytes };
     },
     ack: async (body) => {
       const response = await request("ack", body);
@@ -211,6 +214,7 @@ export function createPtyBridge(deps: PtyBridgeServices) {
     try {
       await deps.ensureAgentActivity();
       await stream.ensureStream();
+      await startLatencyTrace();
     } catch (error) {
       releaseHandlers();
       throw error;
