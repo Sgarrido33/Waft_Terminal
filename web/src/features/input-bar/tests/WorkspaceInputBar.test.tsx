@@ -3,7 +3,7 @@ import {
   activeTerminalCwd,
   WorkspaceInputBar,
 } from "@/features/input-bar/WorkspaceInputBar";
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -11,6 +11,7 @@ vi.mock("@/core/commands", () => ({
   commands: {
     ptyShellName: vi.fn().mockResolvedValue("zsh"),
     ptySessionShell: vi.fn(),
+    listSubdirs: vi.fn().mockResolvedValue(["src"]),
   },
 }));
 vi.mock("@tauri-apps/plugin-os", () => ({ platform: () => "macos" }));
@@ -224,4 +225,33 @@ it("keeps the keyboard in the prompt after a click beside it", () => {
   bar.firstElementChild?.dispatchEvent(click);
   expect(click.defaultPrevented).toBe(true);
   expect(document.activeElement?.className).toBe("cm-content");
+});
+
+it("leaves the keyboard in the list of folders when one is pressed", async () => {
+  const onCd = vi.fn();
+  const ui = render(() => (
+    <WorkspaceInputBar
+      onCd={onCd}
+      native={false}
+      block
+      terminal
+      cwd="/work"
+      home={null}
+      focused
+      leafId={2}
+      prompt={() => <div class="cm-content" tabindex={0} />}
+    />
+  ));
+  fireEvent.click(ui.getByTitle("/work"));
+  const folder = await screen.findByRole(
+    "option",
+    { name: /src/ },
+    { timeout: 10_000 },
+  );
+  const field = screen.getByRole("combobox", { name: "Folder" });
+  await vi.waitFor(() => expect(document.activeElement).toBe(field));
+  fireEvent.mouseDown(folder);
+  expect(document.activeElement).toBe(field);
+  fireEvent.click(folder);
+  expect(onCd).toHaveBeenCalledExactlyOnceWith("/work/src");
 });

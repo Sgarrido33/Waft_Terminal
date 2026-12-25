@@ -118,7 +118,12 @@ export function WorkspaceInputBar(props: {
   // The space around the prompt belongs to it: a click there goes on typing.
   const onMouseDown = (event: MouseEvent & { currentTarget: HTMLElement }) => {
     const target = event.target as Element;
-    if (event.button !== 0 || target.closest("button, .cm-editor, input"))
+    if (
+      event.button !== 0 ||
+      // The list of folders sends its events here from outside the bar.
+      !event.currentTarget.contains(target) ||
+      target.closest("button, .cm-editor, input")
+    )
       return;
     event.preventDefault();
     event.currentTarget.querySelector<HTMLElement>(".cm-content")?.focus();
