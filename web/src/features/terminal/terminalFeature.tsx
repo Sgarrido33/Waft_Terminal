@@ -213,7 +213,7 @@ export function createTerminalFeature(options: {
     dispose(leaves: readonly number[]) {
       for (const leaf of leaves) disposeGhosttySession(leaf);
     },
-    Prompt(props: { leafId: number; focused: boolean; shortcut: string }) {
+    Prompt(props: { leafId: number; focused: boolean }) {
       return (
         <Loading>
           <BlockPrompt {...props} environment={options.environment()} />

@@ -58,10 +58,9 @@ function Chip(props: {
 /** The shell prompt of a block tab, with where it runs. */
 export function WorkspaceInputBar(props: {
   native: boolean;
-  prompt?: Component<{ leafId: number; focused: boolean; shortcut: string }>;
+  prompt?: Component<{ leafId: number; focused: boolean }>;
   leafId?: number;
   ptyId?: number;
-  shortcut?: string;
   block: boolean;
   focused: boolean;
   terminal: boolean;
@@ -176,11 +175,7 @@ export function WorkspaceInputBar(props: {
                 {(prompt) => {
                   const Shell = dynamic(() => prompt().Shell);
                   return (
-                    <Shell
-                      leafId={prompt().leaf}
-                      focused={props.focused}
-                      shortcut={props.shortcut ?? ""}
-                    />
+                    <Shell leafId={prompt().leaf} focused={props.focused} />
                   );
                 }}
               </Show>

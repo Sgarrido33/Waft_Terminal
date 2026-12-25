@@ -4,10 +4,7 @@ import { IS_MAC, IS_WINDOWS } from "@/core/platform";
 import { completeShellPath } from "@/features/terminal/block/lib/completeShellPath";
 import type { BlockMode } from "@/features/terminal/block/lib/modeMachine";
 import { shellPasteChange } from "@/features/terminal/block/lib/shellPaste";
-import {
-  createShellEditor,
-  shellPlaceholder,
-} from "@/features/terminal/block/lib/shellEditorCore";
+import { createShellEditor } from "@/features/terminal/block/lib/shellEditorCore";
 import { ensureGhosttyBlocks } from "@/features/terminal/ghostty/ghosttyBlockSessions";
 import { clipboardShortcut } from "@/features/terminal/ghostty/input/keyRouting";
 import {
@@ -40,7 +37,6 @@ const COMMAND_LIMIT = 2000;
 type PromptProps = {
   leafId: number;
   focused: boolean;
-  shortcut: string;
   environment?: WorkspaceEnv;
 };
 
@@ -51,7 +47,6 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
     createSignal<ReturnType<typeof createShellEditor>>();
   const { font, themeRevision } = createTerminalVisualSettings(false);
   const prompt = () => props.mode === "prompt";
-  const hint = () => shellPlaceholder(props.shortcut);
   onSettled(() => {
     const leaf = props.leafId;
     const state = ensureGhosttyBlocks(leaf);
@@ -78,7 +73,6 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
       fontFamily: font().family,
       fontSize: font().size,
       fontWeight: font().weight,
-      placeholderText: hint(),
       environment: {
         windows: () => IS_WINDOWS && props.environment?.kind === "local",
         paths(token, cwd) {
@@ -252,10 +246,6 @@ function ShellEditor(props: PromptProps & { mode: BlockMode }) {
       handle?.setEditable(editable);
       if (editable && focused) handle?.focus();
     },
-  );
-  createEffect(
-    () => [editor(), hint()] as const,
-    ([handle, text]) => handle?.setPlaceholder(text),
   );
   createEffect(
     () => [editor(), font(), themeRevision()] as const,

@@ -594,9 +594,13 @@ export function App(props: {
     terminalFeature?.typeTogether(enough ? panes : []);
     if (enough || !together()) return;
     setTogether(false);
+    const mixed =
+      shownPanes().reduce((count, { leaves }) => count + leaves.length, 0) > 1;
     toast.message("Typing in one pane only", {
       id: "type-together",
-      description: "Put two or more terminals side by side to type in all.",
+      description: mixed
+        ? "Terminals with and without blocks cannot share the keyboard."
+        : "Put two or more terminals side by side to type in all.",
     });
   });
   const paneSession = createMemo(() => {

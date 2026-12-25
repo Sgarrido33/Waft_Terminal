@@ -56,7 +56,6 @@ export type ShellEditorOptions = {
   fontFamily: string;
   fontSize: number;
   fontWeight: string;
-  placeholderText?: string;
   /** Clear the draft only when the session accepts the command. */
   onSubmit: (text: string) => boolean;
   onInterrupt: () => void;
@@ -76,9 +75,7 @@ export type ShellEditorOptions = {
   onPasteTargetChange?: () => void;
 };
 
-/** The empty-input hint; `hint` is the shortcut that opens the chat. */
-export const shellPlaceholder = (hint: string) =>
-  `Run a command  -  ↑ history  ${hint} ask Warp_Alt`;
+const EMPTY_HINT = "Run a command  -  ↑ history";
 
 export type ShellEditorHandle = {
   readonly view: EditorView;
@@ -89,7 +86,6 @@ export type ShellEditorHandle = {
   setValue(text: string): void;
   clear(): void;
   setEditable(editable: boolean): void;
-  setPlaceholder(text: string): void;
   retheme(fontFamily: string, fontSize: number, fontWeight: string): void;
   destroy(): void;
 };
@@ -379,7 +375,6 @@ export function createShellEditor(opts: ShellEditorOptions): ShellEditorHandle {
   const themeComp = new Compartment();
   const highlightComp = new Compartment();
   const editableComp = new Compartment();
-  const placeholderComp = new Compartment();
   let copiedLines: string | null = null;
 
   const clear = (view: EditorView) =>
@@ -454,7 +449,7 @@ export function createShellEditor(opts: ShellEditorOptions): ShellEditorHandle {
       completionNav,
       ...(opts.suggest ? inlineSuggestion(opts.suggest) : []),
       ...(opts.historyList ? historyPopover(opts.historyList) : []),
-      placeholderComp.of(placeholder(opts.placeholderText ?? "Run a command")),
+      placeholder(EMPTY_HINT),
       ...(opts.onChange || opts.onPasteTargetChange
         ? [
             EditorView.updateListener.of((u) => {
@@ -532,10 +527,6 @@ export function createShellEditor(opts: ShellEditorOptions): ShellEditorHandle {
           EditorView.editable.of(editable),
           EditorState.readOnly.of(!editable),
         ]),
-      }),
-    setPlaceholder: (text) =>
-      view.dispatch({
-        effects: placeholderComp.reconfigure(placeholder(text)),
       }),
     retheme: (fontFamily, fontSize, fontWeight) =>
       view.dispatch({
