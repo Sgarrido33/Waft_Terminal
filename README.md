@@ -56,8 +56,6 @@ Windows Terminal es más ligera y rápida que Waft, y Alacritty y WezTerm usan m
 
 La memoria no cuenta el shell. Waft y Terax usan WebView2, que ya viene con Windows 11: no cuenta en su tamaño, pero sí en su memoria. Warp se midió sin cuenta, así que sin sus funciones de IA.
 
-[T3 Code](https://github.com/pingdotgg/t3code) 0.1.17, una app para usar agentes de código, ocupa 438 MB de instalador y 989 MB instalada. En otra máquina, sin tarjeta gráfica y con versiones de Waft anteriores a la 1.0.0, usó unos 400 MB de memoria frente a unos 140 MB de Waft.
-
 El método y el resto de cifras están en [docs/performance/windows.md](docs/performance/windows.md).
 
 Fuentes: [Warp](https://docs.warp.dev), [Windows Terminal](https://learn.microsoft.com/windows/terminal/), [WezTerm](https://wezterm.org), [Tabby](https://github.com/Eugeny/tabby), [Wave](https://docs.waveterm.dev), [Terax](https://github.com/crynta/terax-ai).
@@ -82,4 +80,4 @@ Pruebas: `pnpm check-types`, `pnpm lint`, `pnpm test` y, dentro de `src-tauri`, 
 
 ## Origen y licencia
 
-Waft, que antes se llamaba Warp_Alt, parte de [Terax](https://github.com/crynta/terax-ai) 1.0.1, con licencia Apache 2.0. Los cambios están en [NOTICE](NOTICE) y la licencia en [LICENSE](LICENSE). No tiene relación con Warp, Terax ni Crynta.
+Waft parte de [Terax](https://github.com/crynta/terax-ai) 1.0.1, con licencia Apache 2.0. Los cambios están en [NOTICE](NOTICE) y la licencia en [LICENSE](LICENSE). No tiene relación con Warp, Terax ni Crynta.

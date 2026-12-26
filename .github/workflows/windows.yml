@@ -127,6 +127,16 @@ jobs:
         timeout-minutes: 6
         run: ./scripts/windows/check-install.ps1 -Setup (Get-ChildItem out/*-setup.exe)[0].FullName -Exe (Join-Path $env:LOCALAPPDATA 'Waft/waft.exe') -Identifier io.github.sgarrido33.waft -Out results/install
 
+      # A draft: only the owner sees it, until they publish it by hand.
+      - name: Leave the installer in a draft release
+        if: contains(github.event.head_commit.message, '[release]')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          gh release create "v$version" out/*-setup.exe --draft --target "$GITHUB_SHA" --title "Waft $version" --notes-file .github/release-notes.md
+
       # Windows minutes count double in a private repository, so this is on request.
       - name: Install and measure on Windows
         id: measure

@@ -5278,7 +5278,7 @@ dependencies = [
 
 [[package]]
 name = "waft"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.23.1",
  "block2",
@@ -5349,7 +5349,7 @@ dependencies = [
 
 [[package]]
 name = "waft-cli"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "dirs 7.0.0",
  "libc",
@@ -5361,7 +5361,7 @@ dependencies = [
 
 [[package]]
 name = "waft-control-protocol"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "libc",
  "serde",
@@ -5371,7 +5371,7 @@ dependencies = [
 
 [[package]]
 name = "waft-orchestrator"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "log",
  "serde",
@@ -5382,7 +5382,7 @@ dependencies = [
 
 [[package]]
 name = "waft-state"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "indexmap 2.14.0",
  "log",
