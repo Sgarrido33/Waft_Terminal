@@ -17,6 +17,7 @@ cifras de las máquinas virtuales de más abajo.
 
 | Programa | Memoria | Tras 200 000 líneas | Ventana con contenido | Letra, rondas 2 y 3 | 200 000 líneas, rondas 1 y 2 |
 |---|---|---|---|---|---|
+| Waft 1.0.1 (26 de diciembre) | 120 a 122 MB | 132 a 137 MB | 1034 a 1044 ms | 23,5 a 25,0 (p90 30,5 a 31,5) | 24,8 a 26,4 s |
 | Waft 1.0.0 | 145 a 147 MB | 164 a 170 MB | 919 a 957 ms | 24,8 (p90 31,4) y 23,4 (p90 30,6) | 23,5 y 23,4 s |
 | Windows Terminal 1.25.3551.0 | 21 MB | 25 MB | 620 a 670 ms | 17,6 (p90 25,8) y 18,0 (p90 26,2) | 22,5 y 22,1 s |
 | Alacritty 0.17.0 | 54 a 61 MB | 81 MB | 310 a 335 ms | 29,5 (p90 40,2) y 28,8 (p90 39,2) | 26,0 y 25,7 s |
@@ -40,6 +41,11 @@ cifras de las máquinas virtuales de más abajo.
   Wave se cerraron los paneles que no son la terminal.
 - Waft es el instalador de la ejecución 13 (`66c3b7f`), con el identificador
   cambiado en el ejecutable para no tocar los datos de la copia instalada.
+- Waft 1.0.1 es el instalador de la ejecución 17, medido un día después con el mismo
+  método, tres veces. Entre medias se repitió la 1.0.0 dos veces: 148 y 150 MB, 160 y
+  179 MB tras el texto, 985 y 1070 ms, 23,2 y 24,5 ms, y 25,5 y 26,6 s. Ese día el PC iba más lento,
+  y las 200 000 líneas no empeoran por la versión nueva. La apertura sí cuesta unos 70 ms
+  más, medidos aparte en «Bajar la memoria».
 - Tamaños: el instalador que ofrece winget (en Terax y Waft, el suyo) y la suma de
   los archivos instalados, en millones de bytes. En WezTerm, los del `.zip`.
 - Warp se midió después que los demás, el mismo día, sin cuenta y con la analítica

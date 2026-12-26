@@ -39,11 +39,11 @@ Waft tiene sentido si usas Windows, trabajas con agentes como Claude Code o Code
 
 ### Tamaño, memoria y velocidad
 
-Medido el 25 de diciembre de 2026 en un portátil con Windows 11, Ryzen 7 5700U, 14 GB de memoria y pantalla de 60 Hz. Cada programa, en su última versión estable, con una sola pestaña de Windows PowerShell. Menos es mejor en todas las columnas.
+Medido el 25 de diciembre de 2026 (Waft, el 26) en un portátil con Windows 11, Ryzen 7 5700U, 14 GB de memoria y pantalla de 60 Hz. Cada programa, en su última versión estable, con una sola pestaña de Windows PowerShell. Menos es mejor en todas las columnas.
 
 | | Instalador | Instalado | Memoria | Ventana con contenido | De la tecla a la letra | 200 000 líneas |
 |---|---|---|---|---|---|---|
-| **Waft 1.0.0** | 9,9 MB | 28 MB | 146 MB | 0,9 s | 24 ms | 23,5 s |
+| **Waft 1.0.1** | 9,9 MB | 28 MB | 122 MB | 1,0 s | 24 ms | 25,5 s |
 | Windows Terminal 1.25 | 23,8 MB | 19 MB | 21 MB | 0,6 s | 18 ms | 22,3 s |
 | Alacritty 0.17.0 | 2,4 MB | 6 MB | 59 MB | 0,3 s | 29 ms | 25,8 s |
 | WezTerm 20240203 | 42,3 MB | 188 MB | 72 MB | 0,6 s | 48 ms | 24,7 s |
@@ -52,7 +52,7 @@ Medido el 25 de diciembre de 2026 en un portátil con Windows 11, Ryzen 7 5700U,
 | Wave 0.14.5 | 180,1 MB | 646 MB | 429 MB | 2,2 s | 49 ms | 40,8 s |
 | Warp 2026.12.16 | 136,9 MB | 418 MB | 267 MB | 0,9 s | 19 ms | 22,8 s |
 
-Windows Terminal es más ligera y rápida que Waft, y Alacritty y WezTerm usan menos memoria. Warp muestra antes la letra, en un editor propio que no pasa por el shell, pero usa casi el doble de memoria y ocupa mucho más. Frente a las que también están hechas con tecnología web, Waft responde antes a la tecla y usa menos memoria: algo menos que Terax, y menos de la mitad que Tabby y Wave.
+Windows Terminal es más ligera y rápida que Waft, y Alacritty y WezTerm usan menos memoria. Warp muestra antes la letra, en un editor propio que no pasa por el shell, pero usa más del doble de memoria y ocupa mucho más. Frente a las que también están hechas con tecnología web, Waft responde antes a la tecla y usa menos memoria: una cuarta parte menos que Terax, y cerca de un tercio de la de Tabby y Wave.
 
 La memoria no cuenta el shell. Waft y Terax usan WebView2, que ya viene con Windows 11: no cuenta en su tamaño, pero sí en su memoria. Warp se midió sin cuenta, así que sin sus funciones de IA.
 
@@ -62,7 +62,7 @@ Fuentes: [Warp](https://docs.warp.dev), [Windows Terminal](https://learn.microso
 
 ## Descargar
 
-Cada compilación deja el instalador en la pestaña **Actions** del repositorio, en el artefacto `Waft-windows`. El instalador no está firmado, así que Windows puede mostrar un aviso la primera vez.
+El instalador está en [Releases](https://github.com/Sgarrido33/Waft_Terminal/releases/latest): es el archivo que termina en `-setup.exe`. El instalador no está firmado, así que Windows puede mostrar un aviso la primera vez.
 
 Con Git 2.41 o posterior se pueden comparar los cambios de cada turno de un agente. Con uno anterior, el resto de la revisión de cambios funciona igual.
 
