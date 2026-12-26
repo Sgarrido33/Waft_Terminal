@@ -1,12 +1,57 @@
 # Mediciones en Windows
 
-Máquinas virtuales de GitHub con Windows, sin tarjeta gráfica real, PowerShell 7
+Salvo la primera sección, son máquinas virtuales de GitHub con Windows, sin tarjeta gráfica real, PowerShell 7
 y pantalla de 60 Hz. Cada ejecución puede tocar otra máquina: solo se comparan
 cifras de la misma ejecución. En un PC con tarjeta gráfica pueden ser distintas.
 
 Los datos completos están en la rama `ci-results`. Se miden desde fuera del
 programa con `scripts/windows/measure.ps1`: teclas reales y los píxeles que
 muestra Windows.
+
+## Comparación con otras terminales en un PC real
+
+25 de diciembre de 2026. Portátil con Windows 11 (26300), Ryzen 7 5700U con su
+gráfica integrada, 13,8 GB de memoria, 60 Hz, enchufado y en modo equilibrado.
+Había otras aplicaciones abiertas, como en un uso normal. No se comparan con las
+cifras de las máquinas virtuales de más abajo.
+
+| Programa | Memoria | Tras 200 000 líneas | Ventana con contenido | Letra, rondas 2 y 3 | 200 000 líneas, rondas 1 y 2 |
+|---|---|---|---|---|---|
+| Waft 1.0.0 | 145 a 147 MB | 164 a 170 MB | 919 a 957 ms | 24,8 (p90 31,4) y 23,4 (p90 30,6) | 23,5 y 23,4 s |
+| Windows Terminal 1.25.3551.0 | 21 MB | 25 MB | 620 a 670 ms | 17,6 (p90 25,8) y 18,0 (p90 26,2) | 22,5 y 22,1 s |
+| Alacritty 0.17.0 | 54 a 61 MB | 81 MB | 310 a 335 ms | 29,5 (p90 40,2) y 28,8 (p90 39,2) | 26,0 y 25,7 s |
+| WezTerm 20240203-110809 | 72 MB | 92 a 93 MB | 594 a 615 ms | 47,7 (p90 58,8) y 47,5 (p90 56,9) | 24,8 y 24,5 s |
+| Terax 1.0.1 | 157 a 165 MB | 176 a 180 MB | 875 a 900 ms | 46,2 (p90 82,2) y 47,9 (p90 84,9) | 27,1 y 27,5 s |
+| Tabby 1.0.238 | 339 a 342 MB | 389 a 490 MB | 1819 a 1856 ms | 32,9 (p90 42,5) y 33,2 (p90 42,6) | 38,9 y 35,7 s |
+| Wave 0.14.5 | 428 a 431 MB | 384 a 388 MB | 2132 a 2304 ms | 49,3 (p90 58,4) y 47,9 (p90 56,2) | 41,3 y 40,4 s |
+| Warp 0.2026.12.16.08.18 | 265 a 267 MB | 279 a 283 MB | 893 a 996 ms | 19,6 (p90 27,3) y 18,6 (p90 26,3) | 22,7 y 22,9 s |
+| Consola de Windows | 2 MB | 6 MB | 323 a 327 ms | 31,1 (p90 41,4) y 30,5 (p90 38,2) | 23,1 y 23,0 s |
+
+- Tres rondas, un programa cada vez, con la sonda de `bench/latency-2`: 90 teclas
+  por ronda, en milisegundos, mediana hasta ver la letra. No se perdió ninguna.
+- La latencia de la ronda 1 se descartó para todos: en Waft y Terax el texto
+  saltaba de línea y se perdían teclas. Las rondas 2 y 3 usan `>` como prompt.
+- La memoria es el conjunto de trabajo privado de todos los procesos del programa,
+  incluido WebView2, sin el shell ni su consola. Una pestaña con Windows
+  PowerShell 5.1, ventana de 960 x 640 (Wave no baja de 1000 de ancho).
+- «Ventana con contenido» es el primer dibujo, no el shell listo. Son cuatro
+  arranques en caliente; el primero de cada ronda no cuenta.
+- Ajustes de fábrica, salvo la telemetría y la bienvenida de Tabby y Wave, y en
+  Wave se cerraron los paneles que no son la terminal.
+- Waft es el instalador de la ejecución 13 (`66c3b7f`), con el identificador
+  cambiado en el ejecutable para no tocar los datos de la copia instalada.
+- Tamaños: el instalador que ofrece winget (en Terax y Waft, el suyo) y la suma de
+  los archivos instalados, en millones de bytes. En WezTerm, los del `.zip`.
+- Warp se midió después que los demás, el mismo día, sin cuenta y con la analítica
+  apagada. Su letra no es del todo comparable: se escribe en un editor propio, sin
+  pasar por el shell, y Warp abre PowerShell sin PSReadLine.
+- En Warp la sonda cambia en tres cosas. No sustituye el `prompt`, que Warp necesita.
+  Busca la línea con la «q», porque la «x» traía una sugerencia que la movía. Y no
+  mira las cinco filas de abajo: ahí sale, un fotograma después de la letra, el
+  subrayado de comando desconocido, que contado como letra daba 35,5 ms.
+- En Alacritty, Wave y Terax se comprobó con los fotogramas que el primer cambio es
+  el cursor que se oculta y que la letra llega después. En Tabby no se comprobó.
+- T3 Code no se midió en marcha: pide permiso en el cortafuegos.
 
 ## De la tecla a la pantalla
 
@@ -111,5 +156,4 @@ cambia de signo entre ejecuciones, así que no hay una pérdida demostrada.
 
 ## Pendiente
 
-- Medir en un PC real.
 - Medir cada etapa entre la tecla y la pantalla.
