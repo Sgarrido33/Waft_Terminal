@@ -1,0 +1,63 @@
+[2026-12-26][04:52:32][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:52:32][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:52:32][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:52:38][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:52:38][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:52:38][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:55:15][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:55:15][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:55:15][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:55:18][waft_lib::modules::pty][INFO] pty session id=1 dropped in 0ms
+[2026-12-26][04:55:21][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:55:21][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:55:21][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:55:24][waft_lib::modules::pty][INFO] pty session id=1 dropped in 2ms
+[2026-12-26][04:55:27][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:55:27][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:55:27][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:55:30][waft_lib::modules::pty][INFO] pty session id=1 dropped in 7ms
+[2026-12-26][04:55:33][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:55:33][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:55:33][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:55:37][waft_lib::modules::pty][INFO] pty session id=1 dropped in 25ms
+[2026-12-26][04:55:40][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:55:40][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:55:40][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:56:53][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:56:53][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:56:53][waft_lib::modules::pty][INFO] pty opened id=2 cols=72 rows=30
+[2026-12-26][04:56:56][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:56:56][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:56:56][waft_lib::modules::pty][INFO] pty opened id=3 cols=72 rows=30
+[2026-12-26][04:56:59][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:56:59][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:56:59][waft_lib::modules::pty][INFO] pty opened id=4 cols=72 rows=30
+[2026-12-26][04:58:29][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:58:29][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:58:29][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:58:32][waft_lib::modules::pty][INFO] pty session id=1 dropped in 0ms
+[2026-12-26][04:58:35][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:58:35][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:58:35][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:58:38][waft_lib::modules::pty][INFO] pty session id=1 dropped in 0ms
+[2026-12-26][04:58:41][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:58:41][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:58:41][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:58:44][waft_lib::modules::pty][INFO] pty session id=1 dropped in 1ms
+[2026-12-26][04:58:47][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:58:47][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:58:47][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][04:58:50][waft_lib::modules::pty][INFO] pty session id=1 dropped in 1ms
+[2026-12-26][04:58:53][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][04:58:53][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][04:58:53][waft_lib::modules::pty][INFO] pty opened id=1 cols=78 rows=35
+[2026-12-26][05:00:06][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][05:00:06][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][05:00:06][waft_lib::modules::pty][INFO] pty opened id=2 cols=72 rows=30
+[2026-12-26][05:00:09][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][05:00:09][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][05:00:09][waft_lib::modules::pty][INFO] pty opened id=3 cols=72 rows=30
+[2026-12-26][05:00:12][waft_lib::modules::pty::shell_init][INFO] pty cwd: D:\a\Waft_Terminal\Waft_Terminal
+[2026-12-26][05:00:12][waft_lib::modules::pty::shell_init::windows][INFO] spawning Windows shell: C:\Program Files\PowerShell\7\pwsh.exe
+[2026-12-26][05:00:12][waft_lib::modules::pty][INFO] pty opened id=4 cols=72 rows=30
+[2026-12-26][05:01:08][waft_lib::modules::pty][INFO] pty session id=2 dropped in 0ms

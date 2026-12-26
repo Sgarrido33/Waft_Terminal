@@ -1,0 +1,17 @@
+
+  Length FullName
+  ------ --------
+  117048 C:\Users\runneradmin\AppData\Local\Waft\conpty.dll
+ 1084256 C:\Users\runneradmin\AppData\Local\Waft\OpenConsole.exe
+   82110 C:\Users\runneradmin\AppData\Local\Waft\uninstall.exe
+  624640 C:\Users\runneradmin\AppData\Local\Waft\waft-cli.exe
+26477056 C:\Users\runneradmin\AppData\Local\Waft\waft.exe
+   11537 C:\Users\runneradmin\AppData\Local\Waft\licenses\LICENSE.txt
+    1171 C:\Users\runneradmin\AppData\Local\Waft\licenses\NOTICE.txt
+    1083 C:\Users\runneradmin\AppData\Local\Waft\licenses\terminal\ghostty-web.txt
+    1118 C:\Users\runneradmin\AppData\Local\Waft\licenses\terminal\ghostty.txt
+    1086 C:\Users\runneradmin\AppData\Local\Waft\licenses\terminal\restty.txt
+    1116 C:\Users\runneradmin\AppData\Local\Waft\licenses\terminal\windows-console.txt
+    1282 C:\Users\runneradmin\AppData\Local\Waft\licenses\terminal\xterm-js.txt
+
+

@@ -1,0 +1,19 @@
+{
+  "name": "floor",
+  "when": "2026-12-26T04:52:42",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "cpu": "AMD EPYC 7763 64-Core Processor                ",
+  "gpu": [
+    "Microsoft Hyper-V Video"
+  ],
+  "latencyMs": {
+    "n": 120,
+    "min": 8.5,
+    "p50": 30.4,
+    "p90": 40.4,
+    "p99": 46.1,
+    "max": 46.1
+  },
+  "lost": 0,
+  "note": "row 76-85, x 20"
+}

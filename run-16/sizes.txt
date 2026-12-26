@@ -1,0 +1,5 @@
+-rwxr-xr-x 2 runneradmin 197121 26477056 Dec 26 04:45 src-tauri/target/release/waft.exe
+
+out:
+total 9668
+-rwxr-xr-x 1 runneradmin 197121 9896294 Dec 26 04:45 Waft_1.0.0_x64-setup.exe
