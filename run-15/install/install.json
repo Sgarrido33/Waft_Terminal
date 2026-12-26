@@ -1,0 +1,28 @@
+{
+  "the terminal uses the console of the installer": true,
+  "the settings of Warp_Alt are there": true,
+  "Warp_Alt keeps its own copy": true,
+  "it installs over an open app": true,
+  "files": [
+    "conpty.dll",
+    "OpenConsole.exe",
+    "uninstall.exe",
+    "waft-cli.exe",
+    "waft.exe",
+    "setup.lock",
+    "LICENSE.txt",
+    "NOTICE.txt",
+    "ghostty-web.txt",
+    "ghostty.txt",
+    "restty.txt",
+    "windows-console.txt",
+    "xterm-js.txt"
+  ],
+  "both files of the console are there": true,
+  "no old file is left": true,
+  "consoleCreated": "12/26/2026 01:36:38, then 12/26/2026 01:36:38",
+  "the terminal works after that": true,
+  "left": null,
+  "uninstalling leaves no file": true,
+  "failed": []
+}

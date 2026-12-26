@@ -1,0 +1,162 @@
+{
+  "every tab ran its command": true,
+  "closed tabs leave no process": true,
+  "closed tabs leave no handles": true,
+  "closed tabs give their memory back": true,
+  "the same window comes back each time": true,
+  "reopening leaves no process": true,
+  "reopening leaves no handles": true,
+  "reopening gives its memory back": true,
+  "the program in the terminal is still there": true,
+  "failed": [],
+  "samples": [
+    {
+      "when": "tabs 8",
+      "memoryMB": 162.5,
+      "processes": 9,
+      "handles": 944,
+      "threads": 27,
+      "byProcess": [
+        "waft=27.8",
+        "msedgewebview2=27.1",
+        "msedgewebview2#1=2.1",
+        "msedgewebview2#2=27.3",
+        "msedgewebview2#3=6.7",
+        "msedgewebview2#4=2.8",
+        "msedgewebview2#5=68.7",
+        "OpenConsole#1=1.7",
+        "cmd=0.8"
+      ]
+    },
+    {
+      "when": "tabs 16",
+      "memoryMB": 151.1,
+      "processes": 9,
+      "handles": 944,
+      "threads": 24,
+      "byProcess": [
+        "waft=27.8",
+        "msedgewebview2=25.2",
+        "msedgewebview2#1=1.8",
+        "msedgewebview2#2=26.4",
+        "msedgewebview2#3=6.4",
+        "msedgewebview2#4=2.7",
+        "msedgewebview2#5=60.7",
+        "OpenConsole#1=1.7",
+        "cmd=0.8"
+      ]
+    },
+    {
+      "when": "tabs 24",
+      "memoryMB": 152.6,
+      "processes": 9,
+      "handles": 941,
+      "threads": 24,
+      "byProcess": [
+        "waft=27.8",
+        "msedgewebview2=26.8",
+        "msedgewebview2#1=1.8",
+        "msedgewebview2#2=26.5",
+        "msedgewebview2#3=7.1",
+        "msedgewebview2#4=2.7",
+        "msedgewebview2#5=59.8",
+        "OpenConsole#1=1.7",
+        "cmd=0.8"
+      ]
+    },
+    {
+      "when": "tabs 32",
+      "memoryMB": 144.8,
+      "processes": 9,
+      "handles": 941,
+      "threads": 24,
+      "byProcess": [
+        "waft=24.8",
+        "msedgewebview2=25.5",
+        "msedgewebview2#1=1.8",
+        "msedgewebview2#2=24.1",
+        "msedgewebview2#3=6.2",
+        "msedgewebview2#4=2.1",
+        "msedgewebview2#5=60.2",
+        "OpenConsole#1=1.7",
+        "cmd=0.8"
+      ]
+    },
+    {
+      "when": "before closing the window",
+      "memoryMB": 143.2,
+      "processes": 10,
+      "handles": 939,
+      "threads": 23,
+      "byProcess": [
+        "waft=23.3",
+        "msedgewebview2=24.1",
+        "msedgewebview2#1=1.8",
+        "msedgewebview2#2=25.5",
+        "msedgewebview2#3=6.2",
+        "msedgewebview2#4=1.9",
+        "msedgewebview2#5=59.5",
+        "OpenConsole#1=1.7",
+        "cmd=1",
+        "PING=0.8"
+      ]
+    },
+    {
+      "when": "after 10 times",
+      "memoryMB": 134.5,
+      "processes": 10,
+      "handles": 980,
+      "threads": 28,
+      "byProcess": [
+        "waft=21.5",
+        "msedgewebview2=20.5",
+        "msedgewebview2#1=1.8",
+        "msedgewebview2#2=24.1",
+        "msedgewebview2#3=6",
+        "msedgewebview2#4=1.9",
+        "msedgewebview2#5=57.8",
+        "OpenConsole#1=1.7",
+        "cmd=1",
+        "PING=0.8"
+      ]
+    },
+    {
+      "when": "after 20 times",
+      "memoryMB": 127.0,
+      "processes": 10,
+      "handles": 980,
+      "threads": 28,
+      "byProcess": [
+        "waft=17.4",
+        "msedgewebview2=20.1",
+        "msedgewebview2#1=1.8",
+        "msedgewebview2#2=24.3",
+        "msedgewebview2#3=6",
+        "msedgewebview2#4=1.9",
+        "msedgewebview2#5=54.7",
+        "OpenConsole#1=1.7",
+        "cmd=1",
+        "PING=0.9"
+      ]
+    },
+    {
+      "when": "after 30 times",
+      "memoryMB": 122.9,
+      "processes": 10,
+      "handles": 976,
+      "threads": 27,
+      "byProcess": [
+        "waft=13.6",
+        "msedgewebview2=20.6",
+        "msedgewebview2#1=1.7",
+        "msedgewebview2#2=23.9",
+        "msedgewebview2#3=6",
+        "msedgewebview2#4=1.9",
+        "msedgewebview2#5=54.3",
+        "OpenConsole#1=1.7",
+        "cmd=1",
+        "PING=0.8"
+      ]
+    }
+  ]
+}
