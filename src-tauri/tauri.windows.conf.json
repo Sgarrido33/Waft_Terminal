@@ -14,7 +14,8 @@
         "decorations": false,
         "transparent": true,
         "visible": false,
-        "shadow": false
+        "shadow": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-gpu-shader-disk-cache --enable-features=NetworkServiceInProcess2"
       }
     ]
   },

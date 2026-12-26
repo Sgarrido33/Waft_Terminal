@@ -5340,8 +5340,10 @@ dependencies = [
  "waft-state",
  "waft-vt",
  "wasmparser",
+ "webview2-com",
  "which",
  "window-vibrancy",
+ "windows-core",
  "windows-sys 0.101.0",
 ]
 

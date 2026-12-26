@@ -3,7 +3,7 @@
  * Copyright (c) 2017-2019 The xterm.js authors. MIT licensed.
  */
 
-import { extendedSymbolsPending } from "@/core/fonts";
+import { glyphFacePending } from "@/core/fonts";
 import { CellFlags } from "@waft/ghostty-core/protocol";
 import {
   BuiltinGlyphRenderer,
@@ -14,7 +14,6 @@ import {
 import { hasIntrinsicColor } from "../gpu/glyphColor";
 import {
   drawGlyph,
-  isExtendedSymbol,
   isNeighbourAware,
   layoutGlyph,
   placeGlyph,
@@ -327,12 +326,7 @@ export class WebGlGlyphAtlas {
     flags: number,
     roomy = true,
   ): WebGlGlyphEntry {
-    if (
-      isExtendedSymbol(text.codePointAt(0) ?? 0) &&
-      extendedSymbolsPending()
-    ) {
-      return NULL_GLYPH;
-    }
+    if (glyphFacePending(text.codePointAt(0) ?? 0)) return NULL_GLYPH;
     const context = this.rasterContext;
     const bold = (flags & CellFlags.BOLD) !== 0;
     const italic = (flags & CellFlags.ITALIC) !== 0;

@@ -122,6 +122,9 @@ window-vibrancy = "0.8"
 # The icon by the clock while the window is put away.
 tauri = { version = "2", default-features = false, features = ["tray-icon"] }
 window-vibrancy = "0.8"
+# The versions that Tauri uses, to reach its WebView2.
+webview2-com = "0.39"
+windows-core = "0.62"
 windows-sys = { version = "0.101", features = [
 	"Wdk_Foundation",
 	"Wdk_Storage_FileSystem",

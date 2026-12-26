@@ -55,14 +55,39 @@ export function ensureMonoFontsLoaded(): Promise<void> {
   monoReady = Promise.allSettled([
     document.fonts.load('400 14px "JetBrains Mono"'),
     document.fonts.load('700 14px "JetBrains Mono"'),
-    document.fonts.load(`400 14px "${SYMBOLS_FAMILY}"`, "\ue0a0\ue718"),
   ]).then(() => undefined);
   return monoReady;
 }
 
 let symbolEpoch = 0;
 const symbolListeners = new Set<() => void>();
-let extendedSymbols: "idle" | "loading" | "settled" = "idle";
+
+/**
+ * Faces most sessions never draw with. A loaded face stays in the memory of the page
+ * and of the GPU process, about 4 MB for the icons alone, so each waits for its first glyph.
+ */
+const LAZY_FACES: {
+  readonly covers: (codepoint: number) => boolean;
+  readonly fonts: readonly string[];
+  state: "idle" | "loading" | "settled";
+}[] = [
+  {
+    // As the `unicode-range` of the Cyrillic faces in fonts.css.
+    covers: (code) => (code >= 0x400 && code <= 0x4b1) || code === 0x2116,
+    fonts: ['400 14px "JetBrains Mono"', '700 14px "JetBrains Mono"'],
+    state: "idle",
+  },
+  {
+    covers: (code) => code >= 0xe000 && code <= 0xf8ff,
+    fonts: [`400 14px "${SYMBOLS_FAMILY}"`],
+    state: "idle",
+  },
+  {
+    covers: (code) => code >= 0xf0000 && code <= 0xffffd,
+    fonts: [`400 14px "${EXTENDED_SYMBOLS_FAMILY}"`],
+    state: "idle",
+  },
+];
 
 /** Increments each time a lazily loaded glyph source arrives. */
 export function symbolFontEpoch(): number {
@@ -81,27 +106,27 @@ export function subscribeSymbolFonts(listener: () => void): () => void {
 }
 
 /**
- * True while the Material Design icon face is not yet usable, and starts loading it on
- * the first call. The face is a separate ~350 KB file that only a prompt or tool using
- * those icons ever needs, so it is fetched on demand; consumers draw nothing for such a
- * glyph meanwhile and are told to rebuild their atlases when it arrives (`symbolFontEpoch`).
- * A face that cannot load settles too, so the glyph falls back to the system.
+ * True while the face that draws this character is not yet usable, and starts loading it
+ * on the first call. Consumers draw nothing for the glyph meanwhile and are told to rebuild
+ * their atlases when it arrives (`symbolFontEpoch`). A face that cannot load settles too,
+ * so the glyph falls back to the system.
  */
-export function extendedSymbolsPending(): boolean {
-  if (extendedSymbols === "settled") return false;
-  if (extendedSymbols === "loading") return true;
+export function glyphFacePending(codepoint: number): boolean {
+  const face = LAZY_FACES.find(({ covers }) => covers(codepoint));
+  if (!face || face.state === "settled") return false;
+  if (face.state === "loading") return true;
   if (typeof document === "undefined" || !document.fonts?.load) {
-    extendedSymbols = "settled";
+    face.state = "settled";
     return false;
   }
-  extendedSymbols = "loading";
-  const settle = () => {
-    extendedSymbols = "settled";
+  face.state = "loading";
+  const text = String.fromCodePoint(codepoint);
+  void Promise.allSettled(
+    face.fonts.map((font) => document.fonts.load(font, text)),
+  ).then(() => {
+    face.state = "settled";
     notifySymbolFontsChanged();
-  };
-  document.fonts
-    .load(`400 14px "${EXTENDED_SYMBOLS_FAMILY}"`, "\u{f024b}")
-    .then(settle, settle);
+  });
   return true;
 }
 

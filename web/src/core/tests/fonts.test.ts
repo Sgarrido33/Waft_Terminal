@@ -92,7 +92,7 @@ describe("terminal font availability", () => {
     expect(detectMonoFontFamily()).toBe(FALLBACK);
   });
 
-  it("loads text and symbol fonts before rasterization, only once per window", async () => {
+  it("loads the text fonts before rasterization, only once per window", async () => {
     const load = vi.fn(async () => []);
     vi.stubGlobal("document", { fonts: { load } });
     const { ensureMonoFontsLoaded } = await import("../fonts");
@@ -101,29 +101,25 @@ describe("terminal font availability", () => {
     await first;
     expect(load).toHaveBeenCalledWith('400 14px "JetBrains Mono"');
     expect(load).toHaveBeenCalledWith('700 14px "JetBrains Mono"');
-    expect(load).toHaveBeenCalledWith(
-      '400 14px "Waft Terminal Symbols"',
-      "\ue0a0\ue718",
-    );
-    expect(load).toHaveBeenCalledTimes(3);
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
-  it("never loads the Material Design face with the text fonts", async () => {
+  it("never loads an icon face with the text fonts", async () => {
     const load = vi.fn(async () => []);
     vi.stubGlobal("document", { fonts: { load } });
     const { ensureMonoFontsLoaded } = await import("../fonts");
     await ensureMonoFontsLoaded();
     for (const [font] of load.mock.calls as unknown as [string][]) {
-      expect(font).not.toContain("MDI");
+      expect(font).not.toContain("Symbols");
     }
   });
 
-  it("waits for the symbol font before allowing canvas rasterization", async () => {
-    let resolveSymbols: () => void = () => undefined;
+  it("waits for the text fonts before allowing canvas rasterization", async () => {
+    let resolveBold: () => void = () => undefined;
     const load = vi.fn((font: string) =>
-      font.includes("Waft Terminal Symbols")
+      font.startsWith("700")
         ? new Promise<void>((resolve) => {
-            resolveSymbols = resolve;
+            resolveBold = resolve;
           })
         : Promise.resolve([]),
     );
@@ -134,14 +130,14 @@ describe("terminal font availability", () => {
     void ready.then(complete);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(complete).not.toHaveBeenCalled();
-    resolveSymbols();
+    resolveBold();
     await ready;
     expect(complete).toHaveBeenCalledOnce();
   });
 
-  it("allows rasterization if the symbol font cannot be loaded", async () => {
+  it("allows rasterization if a text font cannot be loaded", async () => {
     const load = vi.fn((font: string) =>
-      font.includes("Waft Terminal Symbols")
+      font.startsWith("700")
         ? Promise.reject(new Error("Font unavailable"))
         : Promise.resolve([]),
     );
@@ -151,7 +147,7 @@ describe("terminal font availability", () => {
   });
 });
 
-describe("Material Design icon face", () => {
+describe("faces that load on use", () => {
   it("loads on the first request only and announces its arrival", async () => {
     let finish: () => void = () => undefined;
     const load = vi.fn(
@@ -165,8 +161,8 @@ describe("Material Design icon face", () => {
     const heard = vi.fn();
     fonts.subscribeSymbolFonts(heard);
 
-    expect(fonts.extendedSymbolsPending()).toBe(true);
-    expect(fonts.extendedSymbolsPending()).toBe(true);
+    expect(fonts.glyphFacePending(0xf024b)).toBe(true);
+    expect(fonts.glyphFacePending(0xf024b)).toBe(true);
     expect(load).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledWith(
       '400 14px "Waft Terminal Symbols MDI"',
@@ -176,26 +172,45 @@ describe("Material Design icon face", () => {
 
     finish();
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(fonts.extendedSymbolsPending()).toBe(false);
+    expect(fonts.glyphFacePending(0xf024b)).toBe(false);
     expect(fonts.symbolFontEpoch()).toBe(1);
     expect(heard).toHaveBeenCalledOnce();
     expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads each face only for its own characters", async () => {
+    const load = vi.fn((_font: string, _text: string) => Promise.resolve([]));
+    vi.stubGlobal("document", { fonts: { load } });
+    const fonts = await import("../fonts");
+    for (const text of ["a", "\u2500", "\u4e2d", "\u{1f600}"])
+      expect(fonts.glyphFacePending(text.codePointAt(0) ?? 0)).toBe(false);
+    expect(load).not.toHaveBeenCalled();
+    for (const code of [0xe0a0, 0x416, 0x2116])
+      expect(fonts.glyphFacePending(code)).toBe(true);
+    expect(load.mock.calls).toEqual([
+      ['400 14px "Waft Terminal Symbols"', "\ue0a0"],
+      ['400 14px "JetBrains Mono"', "\u0416"],
+      ['700 14px "JetBrains Mono"', "\u0416"],
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fonts.symbolFontEpoch()).toBe(2);
+    expect(fonts.glyphFacePending(0x2116)).toBe(false);
   });
 
   it("settles when the face cannot load, so the glyph reaches the system fallback", async () => {
     const load = vi.fn(() => Promise.reject(new Error("missing")));
     vi.stubGlobal("document", { fonts: { load } });
     const fonts = await import("../fonts");
-    expect(fonts.extendedSymbolsPending()).toBe(true);
+    expect(fonts.glyphFacePending(0xf024b)).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(fonts.extendedSymbolsPending()).toBe(false);
+    expect(fonts.glyphFacePending(0xf024b)).toBe(false);
     expect(fonts.symbolFontEpoch()).toBe(1);
   });
 
   it("never waits where there is no font loading", async () => {
     vi.stubGlobal("document", {});
     const fonts = await import("../fonts");
-    expect(fonts.extendedSymbolsPending()).toBe(false);
+    expect(fonts.glyphFacePending(0xf024b)).toBe(false);
   });
 
   it("stops notifying an unsubscribed listener", async () => {
@@ -205,7 +220,7 @@ describe("Material Design icon face", () => {
     const heard = vi.fn();
     const stop = fonts.subscribeSymbolFonts(heard);
     stop();
-    fonts.extendedSymbolsPending();
+    fonts.glyphFacePending(0xf024b);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(heard).not.toHaveBeenCalled();
   });

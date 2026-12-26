@@ -359,8 +359,9 @@ async function settle(): Promise<void> {
     await sleep(300);
   }
   if (patternName === "icons") {
-    // The Material Design icon face loads on first use; its arrival rebuilds the atlas.
-    for (let attempt = 0; attempt < 100 && fonts.extendedSymbolsPending(); attempt += 1) await sleep(50);
+    // Both icon faces load on first use; their arrival rebuilds the atlas.
+    const pending = () => [0xe0a0, 0xf024b].filter(fonts.glyphFacePending).length > 0;
+    for (let attempt = 0; attempt < 100 && pending(); attempt += 1) await sleep(50);
     await sleep(300);
   }
   for (let attempt = 0; attempt < 200; attempt += 1) {

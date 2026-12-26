@@ -34,6 +34,8 @@ pub mod state_stream;
 pub(crate) mod stream_admission;
 pub mod turns;
 pub mod vibrancy;
+#[cfg(windows)]
+pub(crate) mod webview_memory;
 pub mod window_presentation;
 pub mod workspace;
 pub(crate) mod workspace_state;

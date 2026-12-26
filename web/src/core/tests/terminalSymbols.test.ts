@@ -9,7 +9,6 @@ const FACES = [
     family: "Waft Terminal Symbols",
     range: "U+E000-F8FF",
     sha256: "08107a419bbbc0d24ea11fdbae136bc7fa1943a0fc2b3495975a8b3082428081",
-    // The face every terminal loads: small enough to be part of first paint.
     maxBytes: 400_000,
   },
   {

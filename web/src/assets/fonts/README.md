@@ -11,9 +11,8 @@ platform fallback.
 | Waft Terminal Symbols | `waft-terminal-symbols.woff2` | U+E000-F8FF | 3,175 | 365,080 B |
 | Waft Terminal Symbols MDI | `waft-terminal-symbols-mdi.woff2` | U+F0000-FFFFD | 6,896 | 349,072 B |
 
-The first face loads with the first terminal. The MDI face (about 350 kB) loads
-only when a glyph in U+F0000-FFFFD is first drawn, and the terminal rebuilds its
-glyph atlas when it arrives. Neither is part of the startup graph: the
+Each face loads only when a glyph in its range is first drawn, and the terminal
+rebuilds its glyph atlas when it arrives (`glyphFacePending` in `core/fonts.ts`). Neither is part of the startup graph: the
 `@font-face` rules in `web/src/app/styles/fonts.css` fetch a file only on use.
 
 Source: Ghostty revision `349f026087d948f8f898dca3231ff91438f83ab8`,

@@ -74,6 +74,12 @@ impl Default for PtyState {
 }
 
 impl PtyState {
+    /// Terminal output given to the pages since the start.
+    #[cfg(windows)]
+    pub(crate) fn sent_bytes(&self) -> u64 {
+        self.hub.diagnostics().data_bytes
+    }
+
     /// Removes a session from the registry and from the hub's delivery set.
     pub(super) fn take(&self, id: u32) -> Option<Arc<Session>> {
         let session = self.sessions.write().unwrap().remove(&id);

@@ -133,6 +133,70 @@ app usa unos 26 MB. Cada pestaña más cuesta unos 39 MB, casi todos de PowerShe
 Con cuatro pestañas en la ejecución 10, la primera ronda dio 140,7 MB y
 138,0 MB en Terax. La segunda no vale: el script sumó programas ajenos.
 
+## Bajar la memoria
+
+25 y 26 de diciembre de 2026, en el PC real de la primera sección. Conjunto de
+trabajo privado en MB, sin el shell, ventana de 1200 x 760 y una pestaña de Windows PowerShell 5.1.
+No se compara con la tabla de las otras terminales, que usa otra ventana.
+
+| | 1.0.0 | Ahora |
+|---|---|---|
+| En reposo | 155 a 160 | 120 a 128 |
+| 11 s después de 30 000 líneas | 174 y 182 | 136 y 140 |
+| Minimizada, después de esas líneas | 174 y 182 | 117 y 121 |
+| Con Ajustes abierto | 210 y 215 | 159 y 161 |
+| Hasta ver contenido en la ventana (mediana) | 885 ms | 930 ms |
+
+La memoria reservada en reposo baja menos: de unos 270 a 280 MB a unos 250 a 260. En reposo son medianas de varias tandas; en lo demás, dos arranques de cada una.
+La columna «Ahora» se midió con la opción de los shaders puesta desde fuera, por
+la variable de entorno de WebView2. Escribir va igual (5,3 ms de mediana dentro de la página,
+frente a 5,5 y 6,3).
+
+| Cambio | Ahorro |
+|---|---|
+| Sin caché de shaders en disco (`--disable-gpu-shader-disk-cache`) | 15 MB del proceso gráfico, también con el uso. Cada arranque tarda unos 70 ms más |
+| La red va dentro del proceso principal de WebView2 | 5 MB y un proceso menos. Un fallo de la red cerraría WebView2 entero |
+| Las fuentes de iconos y cirílico se cargan cuando aparece el primer carácter | De 1 a 5 MB |
+| La basura de la página se recoge cuando la terminal se calla | 4 MB en reposo y de 10 a 12 tras mucho texto. Para la página de 16 a 36 ms |
+| Minimizada, la página se oculta y WebView2 pasa a su nivel bajo de memoria | Unos 19 MB. Antes, minimizar no ahorraba nada |
+
+El proceso gráfico de la 1.0.0 cambia solo, entre 49 y 65 MB según el arranque.
+Por eso una diferencia de menos de 10 MB en ese proceso no demuestra nada.
+
+### Hasta dónde se puede bajar
+
+Una ventana con WebView2 y una línea de texto, sin nada de Waft y con la misma
+opción de shaders, ya ocupa 76 MB (tres veces: 75,7, 75,8 y 75,7):
+
+| Proceso | Ventana mínima | Waft en reposo |
+|---|---|---|
+| Programa en Rust | 3 | 11 |
+| WebView2: principal y red | 30 | 30 |
+| WebView2: gráficos | 25 | 38 |
+| WebView2: página | 14 | 37 |
+| WebView2: almacenamiento y avisos de fallos | 4 | 5 |
+| Total | 76 | 120 |
+
+- Mientras Waft use WebView2, no puede bajar de esos 76 MB. Eso sí está demostrado.
+- Los otros 44 MB son la interfaz y la terminal. No está demostrado que sean el
+  mínimo, pero ninguna opción probada los baja sin perder algo. De ellos, unos 8 MB
+  son objetos de JavaScript. Vaciar la página entera no devuelve el resto.
+- Quitar toda la interfaz bajaba el proceso gráfico en unos 22 MB, pero ningún estilo
+  por separado (iconos, sombras, máscaras, transparencias, fondos) lo explica.
+- Bajar mucho más exige otra interfaz, sin WebView2.
+
+### Qué se probó y no se adoptó
+
+| Prueba | Resultado |
+|---|---|
+| Modo para equipos modestos (`--enable-low-end-device-mode`) | 15 MB menos, pero 30 000 líneas pasan de 3,7 a 5,5 s y JavaScript queda limitado a 259 MB |
+| Sin rasterizado por GPU, sin Graphite, sin copia o sin composición directa | El proceso no baja y la memoria de la gráfica sube: de 172 a unos 193 MB en total |
+| Gráficos dentro del proceso principal | Sin ahorro, y un fallo del controlador cerraría WebView2 |
+| JavaScript en modo ligero (`--lite-mode`) | 3,5 MB menos, pero ejecuta JavaScript más despacio |
+| Sin actualizar los componentes de WebView2 | 3 MB menos, pero sin sus listas de seguridad al día |
+| Almacenamiento dentro del proceso principal, caché de disco pequeña, sin extensiones ni sincronización | Sin ahorro medible |
+| Vaciar a la fuerza el conjunto de trabajo | Marca 3 MB, pero es engañoso: 44 MB vuelven en 25 s y la memoria reservada no cambia |
+
 ## Seguir con la ventana cerrada
 
 Ejecución 10, una ventana con dos paneles y un programa que escribe dos veces por segundo:

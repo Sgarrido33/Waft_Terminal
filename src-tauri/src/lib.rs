@@ -174,6 +174,18 @@ async fn open_settings_window(app: tauri::AppHandle, tab: Option<String>) -> Res
     #[cfg(windows)]
     let builder = builder.prevent_overflow();
 
+    // Windows that share a profile must start WebView2 in the same way, or the
+    // second one does not open.
+    #[cfg(windows)]
+    let builder = {
+        let windows = &app.config().app.windows;
+        let main = windows.iter().find(|window| window.label == "main");
+        match main.and_then(|window| window.additional_browser_args.as_deref()) {
+            Some(args) => builder.additional_browser_args(args),
+            None => builder,
+        }
+    };
+
     #[cfg(target_os = "macos")]
     let builder = builder
         .title_bar_style(tauri::TitleBarStyle::Overlay)
@@ -649,6 +661,8 @@ pub fn run() {
                 log::warn!("could not start Waft control server: {error}");
             }
             modules::awake::start(_app.handle().clone());
+            #[cfg(windows)]
+            modules::webview_memory::start(_app.handle().clone());
             #[cfg(target_os = "macos")]
             if let Some(main) = _app.get_webview_window("main") {
                 let handle = _app.handle().clone();
@@ -724,6 +738,12 @@ pub fn run() {
                     event: tauri::WindowEvent::Focused(true),
                     ..
                 } => modules::scm::window_focused(app, &label),
+                #[cfg(windows)]
+                tauri::RunEvent::WindowEvent {
+                    label,
+                    event: tauri::WindowEvent::Resized(_),
+                    ..
+                } => modules::webview_memory::resized(app, &label),
                 tauri::RunEvent::WindowEvent {
                     label,
                     event: tauri::WindowEvent::Destroyed,

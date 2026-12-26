@@ -1,4 +1,4 @@
-import { extendedSymbolsPending } from "@/core/fonts";
+import { glyphFacePending } from "@/core/fonts";
 import {
   BuiltinGlyphRenderer,
   builtinGlyphPending,
@@ -6,12 +6,7 @@ import {
   isBuiltinGlyph,
 } from "./BuiltinGlyphs";
 import { hasIntrinsicColor } from "./glyphColor";
-import {
-  drawGlyph,
-  isExtendedSymbol,
-  layoutGlyph,
-  placeGlyph,
-} from "./GlyphPlacement";
+import { drawGlyph, layoutGlyph, placeGlyph } from "./GlyphPlacement";
 import { fontCss, type TerminalFontMetrics } from "./terminalVisuals";
 
 const RASTER_SIZE = 256;
@@ -96,12 +91,9 @@ export class GlyphRasterizer {
   rasterize(text: string, style: number, roomy = true): RasterizedGlyph {
     const builtin = this.#rasterizeBuiltin(text);
     if (builtin) return builtin;
-    // Until the icon face has loaded the glyph would be a missing-glyph box; the atlas
+    // Until its face has loaded the glyph would be a missing-glyph box; the atlas
     // is rebuilt when the face arrives (`TerminalFontSpec.symbols`).
-    const codepoint = text.codePointAt(0) ?? 0;
-    if (isExtendedSymbol(codepoint) && extendedSymbolsPending()) {
-      return EMPTY_GLYPH;
-    }
+    if (glyphFacePending(text.codePointAt(0) ?? 0)) return EMPTY_GLYPH;
     const context = this.#ensureContext();
     context.clearRect(0, 0, this.#dirtyWidth, this.#dirtyHeight);
     const layout = this.#layout(context, text, style, roomy);

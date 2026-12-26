@@ -55,11 +55,15 @@ fn put_away(app: &AppHandle) -> tauri::Result<()> {
     main.hide()?;
     // A page that knows it is hidden stops drawing.
     let _ = AsRef::<Webview>::as_ref(&main).hide();
+    #[cfg(windows)]
+    super::webview_memory::set_low(&main, true);
     Ok(())
 }
 
 /// On the main thread.
 pub(crate) fn bring_back(app: &AppHandle, main: &WebviewWindow) -> tauri::Result<()> {
+    #[cfg(windows)]
+    super::webview_memory::set_low(main, false);
     let _ = AsRef::<Webview>::as_ref(main).show();
     let _ = main.unminimize();
     main.show()?;

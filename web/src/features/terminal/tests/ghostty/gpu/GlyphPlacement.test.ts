@@ -5,7 +5,6 @@ import {
   type GlyphMeasure,
   GLYPH_CONSTRAINTS,
   IDENTITY_PLACEMENT,
-  isExtendedSymbol,
   isNeighbourAware,
   isNonGraphicsSymbol,
   isPrivateUse,
@@ -45,12 +44,6 @@ describe("private-use ranges", () => {
     ]) {
       expect(isPrivateUse(codepoint), codepoint.toString(16)).toBe(false);
     }
-  });
-
-  it("names the Material Design plane for the lazily loaded face", () => {
-    expect(isExtendedSymbol(0xf024b)).toBe(true);
-    expect(isExtendedSymbol(0xe0a0)).toBe(false);
-    expect(isExtendedSymbol(0x100000)).toBe(false);
   });
 });
 

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const fonts = vi.hoisted(() => ({ pending: true }));
+const fonts = vi.hoisted(() => ({ pending: false }));
 vi.mock("@/core/fonts", () => ({
-  extendedSymbolsPending: () => fonts.pending,
+  glyphFacePending: () => fonts.pending,
 }));
 
 import { GlyphRasterizer } from "../../../ghostty/gpu/GlyphRasterizer";
@@ -57,10 +57,11 @@ function stub(ink: { left: number; right: number; advance: number }) {
 describe("GlyphRasterizer private-use symbols", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    fonts.pending = true;
+    fonts.pending = false;
   });
 
-  it("draws nothing for a Material Design icon until its face has loaded", () => {
+  it("draws nothing for an icon until its face has loaded", () => {
+    fonts.pending = true;
     const { drawn } = stub({ left: 0, right: 8, advance: 8.4 });
     const glyph = new GlyphRasterizer(METRICS).rasterize("\u{f024b}", 0);
     expect(glyph.width * glyph.height).toBe(1);
@@ -69,30 +70,19 @@ describe("GlyphRasterizer private-use symbols", () => {
   });
 
   it("rasterizes the icon once the face has loaded", () => {
-    fonts.pending = false;
     const { drawn } = stub({ left: 0, right: 8, advance: 8.4 });
     const glyph = new GlyphRasterizer(METRICS).rasterize("\u{f024b}", 0);
     expect(drawn).toHaveLength(1);
     expect(glyph.width).toBeGreaterThan(1);
   });
 
-  it("never waits for the face on other private-use icons or text", () => {
-    const { drawn } = stub({ left: 0, right: 8, advance: 8.4 });
-    const rasterizer = new GlyphRasterizer(METRICS);
-    rasterizer.rasterize("\ue0a0", 0);
-    rasterizer.rasterize("a", 0);
-    expect(drawn.map(([text]) => text)).toEqual(["\ue0a0", "a"]);
-  });
-
   it("keeps an icon about an em wide at its designed size", () => {
-    fonts.pending = false;
     const { transforms } = stub({ left: 0, right: 16.8, advance: 8.4 });
     new GlyphRasterizer(METRICS).rasterize("\ueb99", 0);
     expect(transforms).toEqual([]);
   });
 
   it("shrinks an icon only when it is wider than two cells", () => {
-    fonts.pending = false;
     const { transforms } = stub({ left: 0, right: 27, advance: 8.4 });
     const glyph = new GlyphRasterizer(METRICS).rasterize("\ueb99", 0);
     expect(transforms).toContain("scale 0.667");

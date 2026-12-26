@@ -125,11 +125,6 @@ export function isPrivateUse(codepoint: number): boolean {
   );
 }
 
-/** A glyph whose font is the supplementary-plane icon face (Material Design icons). */
-export function isExtendedSymbol(codepoint: number): boolean {
-  return codepoint >= 0xf0000 && codepoint <= 0xffffd;
-}
-
 export function placeGlyph(
   text: string,
   measure: GlyphMeasure,
