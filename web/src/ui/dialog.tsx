@@ -25,8 +25,15 @@ const DialogSurface = lazy(() => import("@/ui/dialog-surface"), {
   export: "DialogSurface",
 });
 
+/** Where a dialog that just closed will put focus, until it does. */
+export const returning: { to: globalThis.Element | null } = { to: null };
+
 function Modal(props: DialogProps & { alert?: boolean }) {
-  const previous = props.returnFocus ?? document.activeElement;
+  const active = document.activeElement;
+  // One that opens as another closes takes over where that one came from.
+  const previous =
+    props.returnFocus ??
+    (active === document.body ? (returning.to ?? active) : active);
   return (
     <Loading>
       <DialogSurface {...props} restoreFocus={previous} />

@@ -225,3 +225,53 @@ it("tears down a dialog immediately when reduced motion is enabled", async () =>
     vi.unstubAllGlobals();
   }
 });
+
+it("returns focus past a dialog that opened as another one closed", async () => {
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  try {
+    await quietSolid(async () => {
+      const [shown, setShown] = createSignal<"first" | "second">();
+      const view = render(() => (
+        <>
+          <input aria-label="Terminal" />
+          <Show when={shown() === "first"}>
+            <WaftDialog title="First" onDismiss={() => setShown(undefined)}>
+              <button type="button">First action</button>
+            </WaftDialog>
+          </Show>
+          <Show when={shown() === "second"}>
+            <WaftDialog title="Second" onDismiss={() => setShown(undefined)}>
+              <button type="button">Second action</button>
+            </WaftDialog>
+          </Show>
+        </>
+      ));
+      try {
+        const terminal = screen.getByRole("textbox", { name: "Terminal" });
+        terminal.focus();
+        setShown("first");
+        const first = await screen.findByRole("button", {
+          name: "First action",
+        });
+        await waitFor(() => expect(document.activeElement).toBe(first));
+
+        // As the command palette does: the next one opens before focus is back.
+        fireEvent.keyDown(first, { key: "Escape" });
+        flush();
+        expect(document.activeElement).toBe(document.body);
+        setShown("second");
+        const second = await screen.findByRole("button", {
+          name: "Second action",
+        });
+        await waitFor(() => expect(document.activeElement).toBe(second));
+
+        fireEvent.keyDown(second, { key: "Escape" });
+        await waitFor(() => expect(document.activeElement).toBe(terminal));
+      } finally {
+        view.unmount();
+      }
+    });
+  } finally {
+    scrollTo.mockRestore();
+  }
+});
