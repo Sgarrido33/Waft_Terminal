@@ -1,0 +1,23 @@
+name: Publish
+
+# Makes public the draft release that the Windows workflow left with [release].
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          tag="v$(node -p "require('./package.json').version")"
+          gh release view "$tag" --json isDraft,assets,targetCommitish
+          gh release edit "$tag" --draft=false --latest
