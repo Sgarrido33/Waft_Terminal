@@ -84,5 +84,11 @@ Var WarpAltDesktop
   ${EndIf}
   Delete "$INSTDIR\OpenConsole.old.exe"
   Delete "$INSTDIR\conpty.old.dll"
+  ; Waft keeps the setup of the agents beside the program. The lock is only a
+  ; leftover, but the receipts and backups of a connected agent have to stay, so
+  ; these folders only go when they are empty.
+  Delete "$LOCALAPPDATA\Waft\bridges\${BUNDLEID}\setup.lock"
+  RMDir "$LOCALAPPDATA\Waft\bridges\${BUNDLEID}"
+  RMDir "$LOCALAPPDATA\Waft\bridges"
   RMDir "$INSTDIR"
 !macroend
