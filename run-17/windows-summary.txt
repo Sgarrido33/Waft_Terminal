@@ -1,0 +1,1 @@
+io.github.sgarrido33.waft: 0 foreign windows, agent started 1 times
